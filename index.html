@@ -43,6 +43,12 @@
       .tnum { font-variant-numeric: tabular-nums; }
       main { width: 100%; max-width: 42rem; margin: 0 auto; padding: 0.75rem 0.75rem 2rem; }
       @media (min-width: 640px) { main { padding-left: 1rem; padding-right: 1rem; } }
+      @media (min-width: 768px) { main { max-width: 48rem; } }
+      /* Escritorio: ancho cómodo centrado, sin perder la vista móvil. */
+      @media (min-width: 1024px) {
+        main { max-width: 72rem; padding: 1.5rem 1.5rem 2.5rem; }
+      }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
       .demo-band {
         display: flex; align-items: center; gap: 0.6rem;
@@ -54,21 +60,44 @@
       .demo-band strong { white-space: nowrap; }
       .demo-band span { color: #e8d9b0; }
 
-      .panels { display: flex; flex-direction: column; gap: 0.75rem; }
+      .panels { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 0.75rem; }
+      /* Escritorio: dos columnas en el orden guardado, con «Uso de Muse»
+         a todo el ancho; plegar un panel solo acorta su celda. */
+      @media (min-width: 1024px) {
+        .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+        section.panel[data-panel="anillos"] { grid-column: span 2; }
+      }
       section.panel {
         background: var(--surface); border-radius: var(--radius);
         padding: 0.9rem; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
       }
       @media (min-width: 640px) { section.panel { padding: 1rem; } }
+      @media (min-width: 1024px) {
+        section.panel { padding: 1.25rem; }
+        section.panel[data-panel="anillos"] { padding: 1.5rem; }
+      }
       section.panel[hidden] { display: none; }
 
       .panel-head { display: flex; align-items: center; gap: 0.25rem; }
       .panel-head h2 { font-size: 0.95rem; line-height: 1.35; font-weight: 700; margin: 0; }
       .panel-head.compact { align-items: flex-start; }
       .panel-head.compact h2 {
-        flex-shrink: 0; padding-top: 0.4rem; font-size: 0.9rem; white-space: nowrap;
+        flex-shrink: 0; font-size: 0.9rem; white-space: nowrap;
       }
       @media (min-width: 640px) { .panel-head.compact h2 { font-size: 0.95rem; } }
+      @media (min-width: 1024px) {
+        .panel-head h2, .toggle-head .panel-title { font-size: 1rem; }
+        .panel-head.compact h2 { font-size: 1rem; }
+        .toggle-head .summary { white-space: normal; overflow: visible; text-overflow: clip; }
+      }
+      /* Iconito con el avatar de Muse junto a «Uso de Muse». */
+      .muse-avatar {
+        height: 2.5rem; width: 2.5rem; flex-shrink: 0; border-radius: 999px;
+        object-fit: cover; box-shadow: 0 0 0 1px var(--border);
+      }
+      @media (min-width: 1024px) { .muse-avatar { height: 2.75rem; width: 2.75rem; } }
+      .summary-config { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.5; }
+      .summary-config span { display: block; }
       .controls { display: flex; flex-shrink: 0; align-items: center; margin-left: auto; }
       .icon-btn {
         display: flex; height: 2.25rem; width: 2rem; flex-shrink: 0;
@@ -78,7 +107,7 @@
       .icon-btn:hover:not(:disabled) { background: var(--surface-alt); color: var(--text); }
       .icon-btn:disabled { opacity: 0.3; }
 
-      /* Cabecera plegable: tocar para abrir/cerrar (todos salvo «Anillo de uso») */
+      /* Cabecera plegable: tocar para abrir/cerrar (todos salvo «Uso de Muse») */
       .toggle-head {
         display: flex; flex: 1; min-width: 0; align-items: center; gap: 0.5rem;
         border: 0; background: transparent; color: inherit; text-align: left;
@@ -109,25 +138,35 @@
         transition: grid-template-rows 0.35s ease, opacity 0.3s ease, visibility 0s linear 0.35s;
       }
 
-      .refresh-wrap { display: flex; flex-shrink: 0; flex-direction: column; align-items: flex-end; gap: 0.25rem; }
+      /* «Actualizar ahora» centrado: en PC entre los anillos, un poco más
+         abajo de las etiquetas «queda…»; en móvil debajo de la píldora de
+         saldo, un pelín más grande. Solo se ve uno según el ancho. */
+      .refresh-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.375rem; }
+      .refresh-desktop { display: none; }
+      .refresh-mobile { margin-top: 1rem; }
+      @media (min-width: 1024px) {
+        .refresh-desktop { display: flex; margin-top: 0.75rem; position: relative; z-index: 1; }
+        .refresh-mobile { display: none; }
+      }
       .btn-accent {
         flex-shrink: 0; border: 0; border-radius: 999px;
         background: var(--accent); color: var(--on-accent);
-        padding: 0.4rem 0.65rem; font-size: 0.75rem; font-weight: 600; white-space: nowrap;
+        padding: 0.5rem 1rem; font-size: 0.85rem; font-weight: 600; white-space: nowrap;
       }
-      @media (min-width: 640px) { .btn-accent { padding: 0.4rem 0.75rem; font-size: 0.8rem; } }
-      .btn-accent .long { display: none; }
-      @media (min-width: 400px) {
-        .btn-accent .long { display: inline; }
-        .btn-accent .short { display: none; }
-      }
+      @media (min-width: 1024px) { .btn-accent { padding: 0.5rem 1.25rem; font-size: 0.875rem; } }
       .data-time { font-size: 0.68rem; line-height: 1; white-space: nowrap; color: var(--dim); }
+      @media (min-width: 1024px) { .data-time { font-size: 0.75rem; } }
 
       .rings { margin-top: 0.75rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; align-items: start; }
       @media (min-width: 640px) { .rings { gap: 0.75rem; } }
+      @media (min-width: 1024px) {
+        .rings { margin: 1.25rem auto 0; max-width: 42rem; gap: 2.5rem; }
+      }
       .ring-cell { min-width: 0; text-align: center; }
       .ring { position: relative; margin: 0 auto; width: min(6.75rem, 38vw); aspect-ratio: 1; }
       @media (min-width: 640px) { .ring { width: 7.5rem; } }
+      @media (min-width: 768px) { .ring { width: 8.5rem; } }
+      @media (min-width: 1024px) { .ring { width: 10rem; } }
       .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
       .ring .center {
         position: absolute; inset: 0; display: flex; flex-direction: column;
@@ -135,12 +174,21 @@
       }
       .ring .pct { font-size: 1.45rem; line-height: 1; font-weight: 700; }
       @media (min-width: 640px) { .ring .pct { font-size: 1.65rem; } }
+      @media (min-width: 1024px) {
+        .ring .pct { font-size: 2.2rem; }
+        .ring .used { font-size: 0.875rem; }
+      }
       .ring .used { margin-top: 0.25rem; font-size: 0.75rem; color: var(--dim); }
       .ring-label { margin: 0.5rem 0 0; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
       @media (min-width: 640px) { .ring-label { font-size: 0.875rem; } }
+      @media (min-width: 1024px) {
+        .ring-label { margin-top: 0.75rem; font-size: 1rem; }
+        .ring-left { font-size: 0.875rem; }
+      }
       .ring-left { margin: 0; font-size: 0.75rem; color: var(--dim); white-space: nowrap; }
 
       .reset-block { margin-top: 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
+      @media (min-width: 1024px) { .reset-block { margin-top: 1.5rem; } .reset-text, .week-text { font-size: 0.875rem; } }
       .reset-text { margin: 0; font-size: 0.75rem; line-height: 1.6; color: var(--dim); }
       .reset-text .when { font-weight: 500; white-space: nowrap; color: var(--text); }
       .week-bar { margin-top: 0.4rem; height: 0.375rem; overflow: hidden; border-radius: 999px; background: var(--border); }
@@ -150,6 +198,9 @@
         margin: 0; border-radius: 999px; background: var(--teal-soft); color: var(--teal);
         padding: 0.4rem 0.75rem; text-align: center; font-size: 0.75rem;
         line-height: 1.4; font-weight: 600;
+      }
+      @media (min-width: 1024px) {
+        .balance-pill { margin: 0 auto; width: 100%; max-width: 32rem; padding: 0.375rem 0.75rem; font-size: 0.875rem; }
       }
 
       .sub-block { margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 0.75rem; }
@@ -176,7 +227,36 @@
       .pill.script { background: var(--teal-soft); color: var(--teal); }
       .pill.amber { background: var(--amber-soft); color: var(--amber); }
 
+      /* Listas con scroll interno: 2 elementos visibles en móvil y 3 en
+         escritorio; con ese número o menos, altura natural sin scroll.
+         Barra discreta en rosa, turquesa en las programadas. */
+      .row-scroll-wrap { position: relative; margin-top: 0.25rem; }
+      .row-scroll { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+      .row-scroll.scrollable {
+        overflow-y: auto; padding-right: 0.5rem;
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in srgb, var(--accent) 55%, transparent) transparent;
+      }
+      .row-scroll.scrollable.teal {
+        scrollbar-color: color-mix(in srgb, var(--teal) 55%, transparent) transparent;
+      }
+      .row-scroll.scrollable::-webkit-scrollbar { width: 6px; }
+      .row-scroll.scrollable::-webkit-scrollbar-track { background: transparent; }
+      .row-scroll.scrollable::-webkit-scrollbar-thumb {
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--accent) 55%, transparent);
+      }
+      .row-scroll.scrollable.teal::-webkit-scrollbar-thumb {
+        background: color-mix(in srgb, var(--teal) 55%, transparent);
+      }
+      .scroll-fade {
+        pointer-events: none; position: absolute; right: 0.75rem; bottom: 0; left: 0;
+        height: 1.25rem; background: linear-gradient(to top, var(--surface), transparent);
+      }
+      .scroll-fade[hidden] { display: none; }
+
       .foot-note { margin: 0; font-size: 0.75rem; line-height: 1.6; color: var(--dim); }
+      @media (min-width: 1024px) { .foot-note, .note { font-size: 0.8rem; } .task-row .title { font-size: 0.95rem; } .task-row .desc { font-size: 0.8rem; } }
       .status-line { margin: 0.5rem 0 0; font-size: 0.875rem; font-weight: 500; color: var(--accent); }
       .updated-line { margin: 0.5rem 0 0; font-size: 0.75rem; color: var(--dim); }
 
@@ -250,6 +330,48 @@
         font-size: 1rem; color: var(--text); font-family: inherit;
       }
       .next-auto { margin: 0; font-size: 0.875rem; color: var(--dim); }
+      /* Seleccionable de zona horaria tipo Google Calendar, con buscador. */
+      .tz-block { margin-top: 0.75rem; }
+      .tz-block .title { margin: 0; font-size: 0.875rem; font-weight: 600; }
+      .tz-block .desc { margin: 0 0 0.5rem; font-size: 0.75rem; line-height: 1.5; color: var(--dim); }
+      .tz-button {
+        display: flex; width: 100%; align-items: center; gap: 0.5rem;
+        border: 1px solid var(--border); border-radius: 0.75rem;
+        background: var(--surface-alt); color: var(--text);
+        padding: 0.625rem 0.75rem; font-size: 0.875rem; text-align: left;
+      }
+      .tz-button .tz-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .tz-button .chev { flex-shrink: 0; color: var(--dim); display: flex; transition: transform 0.3s ease; }
+      .tz-button[aria-expanded="true"] .chev { transform: rotate(180deg); }
+      .tz-dropdown {
+        margin-top: 0.5rem; overflow: hidden; border: 1px solid var(--border);
+        border-radius: 0.75rem; background: var(--surface);
+      }
+      .tz-dropdown[hidden] { display: none; }
+      .tz-search {
+        display: block; width: 100%; border: 0; border-bottom: 1px solid var(--border);
+        background: var(--surface-alt); color: var(--text);
+        padding: 0.625rem 0.75rem; font: inherit; font-size: 0.875rem; outline: none;
+      }
+      .tz-search::placeholder { color: var(--dim); }
+      .tz-list {
+        max-height: 16rem; overflow-y: auto; overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+        scrollbar-color: color-mix(in srgb, var(--accent) 55%, transparent) transparent;
+      }
+      .tz-list::-webkit-scrollbar { width: 6px; }
+      .tz-list::-webkit-scrollbar-track { background: transparent; }
+      .tz-list::-webkit-scrollbar-thumb {
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--accent) 55%, transparent);
+      }
+      .tz-option {
+        display: block; width: 100%; border: 0; background: transparent; color: var(--text);
+        padding: 0.625rem 0.75rem; font-size: 0.875rem; text-align: left;
+      }
+      .tz-option:hover { background: var(--surface-alt); }
+      .tz-option[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+      .tz-empty { margin: 0; padding: 0.75rem; font-size: 0.875rem; color: var(--dim); }
 
       .layout-box {
         margin-top: 1.25rem; border: 1px dashed var(--border);
@@ -304,7 +426,7 @@
       }
       .demo-foot { margin: 1rem 0 0; text-align: center; font-size: 0.75rem; color: var(--dim); }
       @media (prefers-reduced-motion: reduce) {
-        .switch, .switch .knob, .panel-body, .toggle-head .chev { transition: none; }
+        .switch, .switch .knob, .panel-body, .toggle-head .chev, .tz-button .chev { transition: none; }
       }
     </style>
   </head>
@@ -316,17 +438,11 @@
       </div>
 
       <div class="panels" id="panels">
-        <!-- 1 · Anillo de uso (siempre desplegado) -->
-        <section class="panel" data-panel="anillos" aria-label="Anillo de uso">
+        <!-- 1 · Uso de Muse (siempre desplegado) -->
+        <section class="panel" data-panel="anillos" aria-label="Uso de Muse">
           <div class="panel-head compact">
-            <h2>Anillo de uso</h2>
-            <div class="refresh-wrap">
-              <button type="button" class="btn-accent" id="refresh-btn" aria-label="Actualizar ahora">
-                <span class="short" id="refresh-short">Actualizar</span>
-                <span class="long" id="refresh-long">Actualizar ahora</span>
-              </button>
-              <span class="data-time tnum" id="data-time"></span>
-            </div>
+            <img class="muse-avatar" src="data:image/webp;base64,UklGRkoFAABXRUJQVlA4ID4FAABwGgCdASpUAFQAPpE8mUiloyIhLHN8uLASCWMAyjCAUbXU+Dlbz7TZfkQ9lGK0h5T/R8mH1T7BHSN9BP9nUWj5h9kgZKxT8Z+Nps7Rw6OQFwi1CDFuDZelKCpOGyanroVnzJvpSfyYJRpOp1ET+bKXOW2ehrV2uGk/RvgMvz+lphJN4a3G1Mzus7nsQvhxK9gzSIyPk53nP6Kh/uVfVOcCxfO7I1lssbg09UHTPmrxSzMBps7jTiVifDFECtH3R/fcs1ssd7Y60NL65/s6QqfXQv/PHpvzDZczr0kAAP79mfGAcuNZhfCJZRu8CmbeRMRrVqruC7LYJO+EJjE18CVxpo2qvj6FzIyGqlML1baZJIiGlv4HpVtLxyVTwvIAaWfX67TbXcUIBkF/R2wIfZK9e3CY0jL3OXcIJqvlIt5S+pu/KJ0OUfv+VS3oQ0T11RTaaAn7KKPrRQSRish0PCnmDLQbCTM4+V6oM0xmzws9OUXkb5T+vwNDdKh3ThZbkPdf5bI0YhxauAf+rqcQljU+mdfYM0P/rdB98HP6zCuY8PaEC+mxAig8WVhjosS9ibTqP0RkSbBmnddwURE0QTb+eKozr9fnL5xAABSR3SVRegSwCRKUzWUckJk1m/nexkPSxQ7jAuFbG/6rWnV79iJ+eQfAZHoG4T6Tsl3/Vl3NHI7hoJRGwQBXNO/KmW3/8q6N/+5Af1nypjxHbijApkbHS5G/i3KgQgoUkzF5t/4onQA1XRgKSkBAJipIxmjqfHEPZET0Jo0kAlh8YuhDl/Yql0vZQPCMj1dOf0b8NldbT105lra8GnkSncSAuRCoBZRUQIBB7OJ7+ZH0R5tFJ+J/Njp/lqWztG1Wp2Ow/fkg6fWXB48tMlZy4JPwaRihxwxWgy4iXjsNd+QRl8fWPcaQeccDxg10QiaXxFHAYRb95vbtV13jayryZXxsOt2Le5iw9lbpIiVuVjx6l98WlfLd1se2V+le4xO7kMztC1TR4nOWNpK98YG/58BZ8a6U01qH+MQkAM69bORuLlfesS8bMlGnvtSRQpQbhWid5+zIKZ6/vtxod+D9ia0x93F1tVLQ5noCoK/gGVjWajqxSw7b05ByG0QxrfopHmXvBkEDxzQRxZwu2wchINzrF3mna/1SFqQP11sD8/msUEIdoT9tdpxi2Rfu2C6sZtPP6EDPhija7SBsDOb/TuSfzPrXSz8RO5wSpl14RzSBMlevqWQygf4cDUE/+pghhO2Yk+NmdJk7xfla9S6m0p13VvHCEg55iXsJFg46udCcSgFAjVhISQEFWtPM/a/EGwqRVNhzlVsoWRJI14i8Jh7S8klCC1UNMh0a+SSW058SWpron9U66LTdEnRBzA+rx6R/4rQ1yk11J5ArFNhOVZBDl0MHqJDhd0xLQ1cwfaejufrlYPIz69skYRQHIjmHDWgn7S1KyZk1fLCsxzDTMzS952HGKnJR1zAVibWWIAh5Qme8GfNXb0GQ8n1py5SuvhoeOtJrYq6z7670g7dvB1iLeJZD5XDMvc5DRpAjx/+KppCwlUFr8DvsUZcBaQXG7eO2kTVdxVzpC4rOpcOtKbKQx43RqzHSyCiOirvqTEx24+REG2+wWk3wK977C3orKzhJBkC5wsAQBCl3jF5V9e+TyImDqkf0y2aABOBqoR++bNSekyzUkqPO4zU9fjpVh3GY0nCXZFquS4qP1bOYLsuhjiozoErai+Pm4UmrGnfx6jACRmSM+at4KAA/MGH8BIgQZ8XsduAaB1K6GjYBkGehAAAA" alt="Avatar de tu Muse" width="84" height="84" />
+            <h2>Uso de Muse</h2>
             <div class="controls" data-controls="anillos"></div>
           </div>
 
@@ -363,6 +479,13 @@
             </div>
           </div>
 
+          <div class="refresh-wrap refresh-desktop">
+            <button type="button" class="btn-accent refresh-btn" aria-label="Actualizar ahora">
+              <span class="refresh-label">Actualizar ahora</span>
+            </button>
+            <span class="data-time tnum"></span>
+          </div>
+
           <div class="reset-block">
             <div>
               <p class="reset-text">
@@ -375,6 +498,13 @@
               <p class="week-text tnum" id="week-text"></p>
             </div>
             <p class="balance-pill tnum" id="balance-pill"></p>
+          </div>
+
+          <div class="refresh-wrap refresh-mobile">
+            <button type="button" class="btn-accent refresh-btn" aria-label="Actualizar ahora">
+              <span class="refresh-label">Actualizar ahora</span>
+            </button>
+            <span class="data-time tnum"></span>
           </div>
 
           <div class="sub-block">
@@ -402,10 +532,15 @@
           </div>
           <div class="panel-body" id="body-ejecuciones"><div class="panel-body-inner">
             <p class="note">
-              Trabajos pedidos a mano, como un registro. Horas de Madrid. Los tokens por tarea
+              Trabajos pedidos a mano, como un registro. <span class="hours-phrase">Horas de Madrid</span>. Los tokens por tarea
               son una estimación orientativa: no hay un conteo exacto de cada tarea.
             </p>
-            <ul class="rows" id="manual-list"></ul>
+            <div class="row-scroll-wrap">
+              <div class="row-scroll" data-scroll data-count="6" data-label="Últimas ejecuciones">
+                <ul class="rows" id="manual-list"></ul>
+              </div>
+              <div class="scroll-fade" hidden aria-hidden="true"></div>
+            </div>
           </div></div>
         </section>
 
@@ -424,10 +559,15 @@
           </div>
           <div class="panel-body" id="body-programadas"><div class="panel-body-inner">
             <p class="note">
-              Tareas automáticas y detectores, separados de los trabajos a petición. Horas de
-              Madrid. Las comprobaciones hechas solo por script no gastan tokens del agente.
+              Tareas automáticas y detectores, separados de los trabajos a petición. <span class="hours-phrase">Horas de Madrid</span>.
+              Las comprobaciones hechas solo por script no gastan tokens del agente.
             </p>
-            <ul class="rows" id="scheduled-list"></ul>
+            <div class="row-scroll-wrap">
+              <div class="row-scroll teal" data-scroll data-count="6" data-label="Ejecuciones programadas">
+                <ul class="rows" id="scheduled-list"></ul>
+              </div>
+              <div class="scroll-fade" hidden aria-hidden="true"></div>
+            </div>
           </div></div>
         </section>
 
@@ -468,7 +608,12 @@
             <div class="controls" data-controls="unicas"></div>
           </div>
           <div class="panel-body" id="body-unicas"><div class="panel-body-inner">
-            <ul class="rows" id="oneoff-list"></ul>
+            <div class="row-scroll-wrap">
+              <div class="row-scroll" data-scroll data-count="3" data-label="Tareas programadas para una fecha y hora concretas">
+                <ul class="rows" id="oneoff-list"></ul>
+              </div>
+              <div class="scroll-fade" hidden aria-hidden="true"></div>
+            </div>
             <p class="note" style="margin-top: 0.5rem">
               Al pulsar «Cancelar» se registra la solicitud; la tarea se cancela de verdad en la
               siguiente comprobación, al actualizar el uso.
@@ -490,14 +635,21 @@
             <div class="controls" data-controls="candidatos"></div>
           </div>
           <div class="panel-body" id="body-candidatos"><div class="panel-body-inner">
-            <ul class="rows" id="candidates-list"></ul>
-            <div class="sub-block">
-              <h3>Conversión incompatible</h3>
-              <p class="note">
-                Tareas evaluadas que hoy no se pueden convertir en script. Se reevaluarán si
-                cambian las circunstancias.
-              </p>
-              <ul class="rows" id="incompatible-list"></ul>
+            <div class="row-scroll-wrap">
+              <div class="row-scroll" data-scroll data-count="8" data-label="Candidatos a convertirse en scripts">
+                <div>
+                  <ul class="rows" id="candidates-list"></ul>
+                  <div class="sub-block">
+                    <h3>Conversión incompatible</h3>
+                    <p class="note">
+                      Tareas evaluadas que hoy no se pueden convertir en script. Se reevaluarán si
+                      cambian las circunstancias.
+                    </p>
+                    <ul class="rows" id="incompatible-list"></ul>
+                  </div>
+                </div>
+              </div>
+              <div class="scroll-fade" hidden aria-hidden="true"></div>
             </div>
           </div></div>
         </section>
@@ -509,7 +661,7 @@
               aria-expanded="true" aria-controls="body-configuracion">
               <span class="titles">
                 <span class="panel-title">Configuración de actualización automática</span>
-                <span class="summary tnum" id="summary-configuracion"></span>
+                <span class="summary summary-config tnum" id="summary-configuracion"></span>
               </span>
               <span class="chev" aria-hidden="true"></span>
             </button>
@@ -517,6 +669,29 @@
           </div>
           <div class="panel-body" id="body-configuracion"><div class="panel-body-inner">
             <div class="config-body">
+              <div>
+                <div class="config-row">
+                  <label class="body" for="auto-time">
+                    <span class="title">Hora de actualización</span>
+                    <span class="desc" style="display: block">Cada día, en la zona horaria elegida.</span>
+                  </label>
+                  <input class="time-input tnum" id="auto-time" type="time" value="08:00" />
+                </div>
+                <div class="tz-block">
+                  <p class="title">Zona horaria</p>
+                  <p class="desc">La hora de arriba y las horas de la app se muestran en esta zona.</p>
+                  <button type="button" class="tz-button" id="tz-button" aria-haspopup="listbox"
+                    aria-expanded="false" aria-label="Zona horaria">
+                    <span class="tz-label tnum" id="tz-label"></span>
+                    <span class="chev" id="tz-chev" aria-hidden="true"></span>
+                  </button>
+                  <div class="tz-dropdown" id="tz-dropdown" hidden>
+                    <input class="tz-search" id="tz-search" type="search"
+                      placeholder="Buscar zona horaria…" aria-label="Buscar zona horaria" />
+                    <div class="tz-list" id="tz-list" role="listbox" aria-label="Zonas horarias"></div>
+                  </div>
+                </div>
+              </div>
               <div class="config-row">
                 <div class="body">
                   <p class="title">Actualización automática diaria</p>
@@ -526,13 +701,6 @@
                   aria-checked="true" aria-label="Activar o desactivar la actualización automática">
                   <span class="knob"></span>
                 </button>
-              </div>
-              <div class="config-row">
-                <label class="body" for="auto-time">
-                  <span class="title">Hora de actualización</span>
-                  <span class="desc" style="display: block">Hora de Madrid, cada día.</span>
-                </label>
-                <input class="time-input tnum" id="auto-time" type="time" value="08:00" />
               </div>
               <div class="config-row">
                 <div class="body">
@@ -578,13 +746,82 @@
         </div>
       </section>
 
-      <p class="demo-foot">Demostración con datos inventados · Horas de Madrid</p>
+      <p class="demo-foot">Demostración con datos inventados · <span class="hours-phrase">Horas de Madrid</span></p>
     </main>
 
     <script>
       (function () {
         "use strict";
-        var TZ = "Europe/Madrid";
+        var TZ = "Europe/Madrid"; /* zona de los datos de ejemplo */
+        var DEFAULT_TZ = "Europe/Madrid";
+        function currentTz() {
+          return (typeof state !== "undefined" && state && state.timezone) || DEFAULT_TZ;
+        }
+        function validTimezone(value) {
+          if (!value) return DEFAULT_TZ;
+          try {
+            new Intl.DateTimeFormat("es-ES", { timeZone: value });
+            return value;
+          } catch (e) { return DEFAULT_TZ; }
+        }
+        function zonePhrase(tz) {
+          if (tz === DEFAULT_TZ) return "hora de Madrid";
+          var city = String(tz.split("/").pop() || tz).replace(/_/g, " ");
+          return "hora de " + city + " (" + tz + ")";
+        }
+        function hoursPhrase(tz) {
+          return tz === DEFAULT_TZ ? "Horas de Madrid" : "Horas en " + tz;
+        }
+        function gmtOffsetMinutes(tz, nowMs) {
+          try {
+            var parts = new Intl.DateTimeFormat("en-GB", {
+              timeZone: tz, timeZoneName: "longOffset"
+            }).formatToParts(new Date(nowMs));
+            var part = parts.filter(function (x) { return x.type === "timeZoneName"; })[0];
+            var match = part && part.value.match(/GMT([+-])(\d{2}):(\d{2})/);
+            if (!match) return 0;
+            return (match[1] === "-" ? -1 : 1) * (Number(match[2]) * 60 + Number(match[3]));
+          } catch (e) { return 0; }
+        }
+        function timezoneLabel(tz, nowMs) {
+          var offset = gmtOffsetMinutes(tz, nowMs);
+          var abs = Math.abs(offset);
+          var hh = String(Math.floor(abs / 60)).padStart(2, "0");
+          var mm = String(abs % 60).padStart(2, "0");
+          return "(GMT" + (offset < 0 ? "-" : "+") + hh + ":" + mm + ") " + tz;
+        }
+        function timezoneOptions(selected, nowMs) {
+          var supported = null;
+          try { supported = Intl.supportedValuesOf("timeZone"); } catch (e) {}
+          var seen = {}, values = [];
+          (supported && supported.length ? supported : [DEFAULT_TZ, "UTC"])
+            .concat([selected, DEFAULT_TZ]).forEach(function (v) {
+              if (!seen[v]) { seen[v] = true; values.push(v); }
+            });
+          return values.map(function (value) {
+            return { value: value, label: timezoneLabel(value, nowMs),
+              offset: gmtOffsetMinutes(value, nowMs) };
+          }).sort(function (a, b) {
+            return a.offset - b.offset || a.value.localeCompare(b.value);
+          });
+        }
+        function wallToUtc(tz, year, month, day, hour, minute) {
+          var target = Date.UTC(year, month - 1, day, hour, minute);
+          var utc = target;
+          for (var i = 0; i < 3; i++) {
+            var parts = new Intl.DateTimeFormat("en-GB", {
+              timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit",
+              hour: "2-digit", minute: "2-digit", hour12: false
+            }).formatToParts(new Date(utc));
+            var get = function (type) {
+              var part = parts.filter(function (x) { return x.type === type; })[0];
+              return Number(part ? part.value : "0");
+            };
+            var asUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour") % 24, get("minute"));
+            utc += target - asUtc;
+          }
+          return utc;
+        }
         var HOUR = 3600000;
         var DAY = 24 * HOUR;
         var now0 = Date.now();
@@ -620,7 +857,7 @@
         }
         function fmtDateTime(ms) {
           return new Intl.DateTimeFormat("es-ES", {
-            timeZone: TZ, weekday: "short", day: "numeric", month: "short",
+            timeZone: currentTz(), weekday: "short", day: "numeric", month: "short",
             hour: "2-digit", minute: "2-digit"
           }).format(new Date(ms));
         }
@@ -635,11 +872,11 @@
         function dataTimeLabel(ms) {
           var dayKey = function (t) {
             return new Intl.DateTimeFormat("en-CA", {
-              timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit"
+              timeZone: currentTz(), year: "numeric", month: "2-digit", day: "2-digit"
             }).format(new Date(t));
           };
           var time = new Intl.DateTimeFormat("es-ES", {
-            timeZone: TZ, hour: "2-digit", minute: "2-digit"
+            timeZone: currentTz(), hour: "2-digit", minute: "2-digit"
           }).format(new Date(ms));
           return dayKey(ms) === dayKey(Date.now())
             ? "datos de las " + time
@@ -657,8 +894,17 @@
             (restHours ? " y " + restHours + " h" : "");
         }
         function nextAutoUpdate(autoTime) {
+          var tz = currentTz();
           var bits = autoTime.split(":").map(Number);
-          var candidate = madridDaysAhead(0, bits[0] || 0, bits[1] || 0);
+          var parts = new Intl.DateTimeFormat("en-GB", {
+            timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit"
+          }).formatToParts(new Date());
+          var get = function (type) {
+            var part = parts.filter(function (x) { return x.type === type; })[0];
+            return Number(part ? part.value : "0");
+          };
+          var candidate = wallToUtc(tz, get("year"), get("month"), get("day"),
+            bits[0] || 0, bits[1] || 0);
           if (candidate <= Date.now()) candidate += DAY;
           return candidate;
         }
@@ -776,7 +1022,7 @@
         var PANELS = ["anillos", "ejecuciones", "programadas", "clasificacion",
           "unicas", "candidatos", "configuracion"];
         var TITLES = {
-          anillos: "Anillo de uso",
+          anillos: "Uso de Muse",
           ejecuciones: "Últimas ejecuciones",
           programadas: "Ejecuciones programadas",
           clasificacion: "Clasificación de consumo de tokens",
@@ -787,6 +1033,7 @@
         var state = {
           order: PANELS.slice(), hidden: [], open: {},
           showAllRanking: false, autoEnabled: true, autoTime: "08:00",
+          timezone: DEFAULT_TZ,
           cleanupEnabled: true, cancelled: {}, requested: {}
         };
         PANELS.forEach(function (p) { state.open[p] = true; });
@@ -812,6 +1059,9 @@
             });
             if (typeof saved.autoTime === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(saved.autoTime)) {
               state.autoTime = saved.autoTime;
+            }
+            if (typeof saved.timezone === "string") {
+              state.timezone = validTimezone(saved.timezone);
             }
             if (saved.cancelled && typeof saved.cancelled === "object") state.cancelled = saved.cancelled;
             if (saved.requested && typeof saved.requested === "object") state.requested = saved.requested;
@@ -854,20 +1104,27 @@
           el("week-fill").style.width = (progress * 100) + "%";
           el("week-bar").setAttribute("aria-valuenow", String(Math.round(progress * 100)));
           el("week-text").textContent = "Semana actual: " + fmtPct(progress * 100) + " transcurrido";
-          el("data-time").textContent = dataTimeLabel(usage.updatedAt);
+          Array.prototype.forEach.call(document.querySelectorAll(".data-time"), function (node) {
+            node.textContent = dataTimeLabel(usage.updatedAt);
+          });
           el("updated-line").textContent =
-            "Última actualización: " + fmtDateTime(usage.updatedAt) + " (hora de Madrid)";
+            "Última actualización: " + fmtDateTime(usage.updatedAt) +
+            " (" + zonePhrase(currentTz()) + ")";
         }
 
         var refreshing = false;
-        el("refresh-btn").addEventListener("click", function () {
+        function setRefreshUi(label, disabled) {
+          Array.prototype.forEach.call(document.querySelectorAll(".refresh-btn"), function (btn) {
+            btn.disabled = disabled;
+            btn.setAttribute("aria-label", label);
+            btn.querySelector(".refresh-label").textContent = label;
+          });
+        }
+        Array.prototype.forEach.call(document.querySelectorAll(".refresh-btn"), function (btn) {
+          btn.addEventListener("click", function () {
           if (refreshing) return;
           refreshing = true;
-          var btn = el("refresh-btn");
-          btn.disabled = true;
-          btn.setAttribute("aria-label", "Actualizando");
-          el("refresh-short").textContent = "Actualizando…";
-          el("refresh-long").textContent = "Actualizando…";
+          setRefreshUi("Actualizando…", true);
           var status = el("refresh-status");
           status.hidden = false;
           status.textContent = "Actualizando… consultando el uso de ejemplo.";
@@ -878,13 +1135,63 @@
             usage.updatedAt = Date.now();
             renderUsage();
             refreshing = false;
-            btn.disabled = false;
-            btn.setAttribute("aria-label", "Actualizar ahora");
-            el("refresh-short").textContent = "Actualizar";
-            el("refresh-long").textContent = "Actualizar ahora";
+            setRefreshUi("Actualizar ahora", false);
             status.textContent = "Datos de ejemplo actualizados (simulación).";
           }, 1100);
+          });
         });
+
+        /* ---------- Listas con scroll interno (2 en móvil, 3 en escritorio) ---------- */
+        function visibleRows() {
+          return window.matchMedia("(min-width: 1024px)").matches ? 3 : 2;
+        }
+        function measureScrolls() {
+          var rows = visibleRows();
+          Array.prototype.forEach.call(document.querySelectorAll("[data-scroll]"), function (box) {
+            var count = Number(box.getAttribute("data-count") || "0");
+            var fade = box.parentElement.querySelector(".scroll-fade");
+            if (count <= rows) {
+              box.classList.remove("scrollable");
+              box.style.maxHeight = "";
+              box.removeAttribute("tabindex");
+              box.removeAttribute("role");
+              box.removeAttribute("aria-label");
+              if (fade) fade.hidden = true;
+              return;
+            }
+            box.classList.add("scrollable");
+            box.setAttribute("tabindex", "0");
+            box.setAttribute("role", "region");
+            box.setAttribute("aria-label", "Lista desplazable: " +
+              box.getAttribute("data-label") + ". Se muestran " + rows +
+              " elementos; desplázate para ver el resto.");
+            var items = box.querySelectorAll("li");
+            var last = items[Math.min(rows, items.length) - 1];
+            if (last) {
+              var height = box.scrollTop + last.getBoundingClientRect().bottom -
+                box.getBoundingClientRect().top;
+              if (height > 0) box.style.maxHeight = height + "px";
+            }
+            if (fade) {
+              fade.hidden = !(box.scrollHeight - box.scrollTop - box.clientHeight > 4);
+            }
+          });
+        }
+        Array.prototype.forEach.call(document.querySelectorAll("[data-scroll]"), function (box) {
+          box.addEventListener("scroll", function () {
+            var fade = box.parentElement.querySelector(".scroll-fade");
+            if (fade) {
+              fade.hidden = !(box.scrollHeight - box.scrollTop - box.clientHeight > 4);
+            }
+          });
+          if (window.ResizeObserver && box.firstElementChild) {
+            new ResizeObserver(function () { measureScrolls(); }).observe(box.firstElementChild);
+          }
+        });
+        window.addEventListener("resize", measureScrolls);
+        if (window.matchMedia("(min-width: 1024px)").addEventListener) {
+          window.matchMedia("(min-width: 1024px)").addEventListener("change", measureScrolls);
+        }
 
         /* ---------- Registros de ejecuciones ---------- */
         function runRows(list) {
@@ -903,7 +1210,11 @@
           el("summary-ejecuciones").textContent =
             manualRuns.length + " trabajos a petición · último: " + manualRuns[0].title;
           el("summary-programadas").textContent =
-            scheduledRuns.length + " ejecuciones automáticas · limpieza de caché a las 08:00";
+            scheduledRuns.length + " ejecuciones automáticas · limpieza de caché a las " + state.autoTime;
+          Array.prototype.forEach.call(document.querySelectorAll(".hours-phrase"), function (node) {
+            node.textContent = hoursPhrase(currentTz());
+          });
+          measureScrolls();
         }
 
         /* ---------- Clasificación ---------- */
@@ -936,7 +1247,8 @@
               : '<button type="button" class="btn-outline" data-cancel="' + t.id +
                 '" aria-label="Cancelar la tarea «' + esc(t.title) + '»">Cancelar</button>';
             return '<li class="oneoff-row"><div class="body"><p class="title">' + esc(t.title) +
-              '</p><p class="when tnum">' + esc(fmtDateTime(t.at)) + " (hora de Madrid)</p></div>" +
+              '</p><p class="when tnum">' + esc(fmtDateTime(t.at)) +
+              " (" + esc(zonePhrase(currentTz())) + ")</p></div>" +
               action + "</li>";
           }).join("");
           Array.prototype.forEach.call(
@@ -951,6 +1263,7 @@
             ? pending.length + (pending.length === 1 ? " tarea" : " tareas") +
               " · próxima: " + fmtDateTime(pending[0].at)
             : "Sin tareas pendientes";
+          measureScrolls();
         }
 
         /* ---------- Candidatos ---------- */
@@ -968,7 +1281,7 @@
             return "Ahora mismo está desactivada en la configuración de actualización automática.";
           }
           return "Próxima limpieza: " + fmtDateTime(nextAutoUpdate(state.autoTime)) +
-            " (hora de Madrid), junto con la actualización.";
+            " (" + zonePhrase(currentTz()) + "), junto con la actualización.";
         }
         function candidateRow(c) {
           var st = STATUS[c.status];
@@ -1001,6 +1314,7 @@
           el("summary-candidatos").textContent =
             impl + " implementados · " + cand + " candidatos · " +
             incompatible.length + " incompatibles";
+          measureScrolls();
         }
 
         /* ---------- Configuración ---------- */
@@ -1017,21 +1331,27 @@
               ? "Un script borra la caché y los temporales antiguos a la hora de la actualización."
               : "Desactivada: no se borrará la caché en la actualización automática.";
           el("auto-time").value = state.autoTime;
-          el("next-auto").textContent = state.autoEnabled
-            ? "Próxima actualización automática: " + next + " (hora de Madrid)"
+          var tzLabel = timezoneLabel(currentTz(), Date.now());
+          el("tz-label").textContent = tzLabel;
+          el("tz-button").setAttribute("aria-label",
+            "Zona horaria: " + tzLabel + ". Toca para cambiarla.");
+          var nextAutoText = state.autoEnabled
+            ? "Próxima actualización automática: " + next + " (" + zonePhrase(currentTz()) + ")"
             : "Actualización automática desactivada: solo se actualiza con «Actualizar ahora».";
-          el("next-cleanup").textContent = !state.autoEnabled
-            ? "Limpieza de caché en pausa: se reanuda si activas la actualización automática."
-            : state.cleanupEnabled
-              ? "Próxima limpieza de caché: " + next + " (hora de Madrid), junto con la actualización."
-              : "Limpieza de caché desactivada.";
-          el("summary-configuracion").textContent = !state.autoEnabled
-            ? "Automática desactivada · solo manual · limpieza en pausa"
-            : "Automática diaria · " + state.autoTime + " · limpieza " +
-              (state.cleanupEnabled ? "activada" : "desactivada");
+          var nextCleanupText = !state.cleanupEnabled
+            ? "No se hará la limpieza hasta que actives este interruptor."
+            : !state.autoEnabled
+              ? "No se hará la limpieza hasta que actives la actualización automática."
+              : "Próxima limpieza de caché: " + next + " (" + zonePhrase(currentTz()) +
+                "), junto con la actualización automática.";
+          el("next-auto").textContent = nextAutoText;
+          el("next-cleanup").textContent = nextCleanupText;
+          el("summary-configuracion").innerHTML =
+            "<span>" + esc(nextAutoText) + "</span><span>" + esc(nextCleanupText) + "</span>";
         }
         function configChanged() {
           persist(); renderConfig(); renderCandidates();
+          renderUsage(); renderRuns(); renderOneoff();
           el("config-notice").textContent = "Ajuste guardado en este navegador.";
         }
         el("auto-switch").addEventListener("click", function () {
@@ -1047,7 +1367,57 @@
           }
         });
 
-        /* ---------- Plegar/desplegar tocando la cabecera (salvo «Anillo de uso») ---------- */
+        /* Seleccionable de zona horaria como el de Google Calendar: lista
+           IANA completa con su GMT actual, buscador y scroll interno. */
+        el("tz-chev").innerHTML = CHEV_DOWN;
+        var tzOptionsCache = null;
+        function renderTzList() {
+          if (!tzOptionsCache) tzOptionsCache = timezoneOptions(currentTz(), Date.now());
+          var query = el("tz-search").value.trim().toLowerCase();
+          var filtered = query
+            ? tzOptionsCache.filter(function (o) { return o.label.toLowerCase().indexOf(query) >= 0; })
+            : tzOptionsCache;
+          el("tz-list").innerHTML = filtered.length === 0
+            ? '<p class="tz-empty">Ninguna zona coincide con «' + esc(el("tz-search").value.trim()) + "».</p>"
+            : filtered.map(function (o) {
+                return '<button type="button" class="tz-option tnum" role="option" data-tz="' +
+                  esc(o.value) + '" aria-selected="' + String(o.value === currentTz()) +
+                  '" aria-label="' + esc(o.label) + '">' + esc(o.label) + "</button>";
+              }).join("");
+          Array.prototype.forEach.call(el("tz-list").querySelectorAll("[data-tz]"), function (btn) {
+            btn.addEventListener("click", function () {
+              var value = btn.getAttribute("data-tz");
+              closeTz();
+              if (value !== currentTz()) {
+                state.timezone = validTimezone(value);
+                configChanged();
+              }
+            });
+          });
+        }
+        function closeTz() {
+          el("tz-dropdown").hidden = true;
+          el("tz-button").setAttribute("aria-expanded", "false");
+          el("tz-search").value = "";
+        }
+        el("tz-button").addEventListener("click", function () {
+          var open = el("tz-dropdown").hidden;
+          if (!open) { closeTz(); return; }
+          el("tz-dropdown").hidden = false;
+          el("tz-button").setAttribute("aria-expanded", "true");
+          renderTzList();
+          var list = el("tz-list");
+          var selected = list.querySelector('[aria-selected="true"]');
+          if (selected) {
+            var delta = selected.getBoundingClientRect().top -
+              list.getBoundingClientRect().top -
+              (list.clientHeight - selected.clientHeight) / 2;
+            list.scrollTop = Math.max(0, list.scrollTop + delta);
+          }
+        });
+        el("tz-search").addEventListener("input", renderTzList);
+
+        /* ---------- Plegar/desplegar tocando la cabecera (salvo «Uso de Muse») ---------- */
         function renderOpen() {
           PANELS.forEach(function (panel) {
             if (panel === "anillos") return;
@@ -1066,6 +1436,7 @@
             var panel = head.getAttribute("data-toggle");
             state.open[panel] = state.open[panel] === false;
             persist(); renderOpen();
+            window.setTimeout(measureScrolls, 380);
           });
         });
 
@@ -1147,28 +1518,28 @@
           "Crea para mí un medidor de uso de tokens como el de esta demostración:",
           "https://medidor-uso-tokens-demo-lucia-mejias-projects.vercel.app",
           "",
-          "Úsala solo como referencia visual y de funcionamiento. Todos los datos de la demo son de ejemplo e inventados: no los copies. Usa los datos reales de mi cuenta (mi uso, mis tareas programadas y mis ejecuciones) y, si algún dato no lo puedes obtener, dilo en la página en lugar de inventarlo. Muestra todas las horas en mi zona horaria.",
+          "Úsala solo como referencia visual y de funcionamiento. Todos los datos de la demo son de ejemplo e inventados: no los copies. Usa los datos reales de mi cuenta (mi uso, mis tareas programadas y mis ejecuciones) y, si algún dato no lo puedes obtener, dilo en la página en lugar de inventarlo. Muestra todas las horas en la zona horaria que elija en la configuración (por defecto, la mía).",
           "",
           "El medidor debe llevar estas secciones, en este orden inicial:",
           "",
-          "1. «Anillo de uso», siempre desplegado: dos anillos, uno con el porcentaje usado de mi límite semanal y otro con el de mis tokens adicionales, indicando cuánto queda de cada uno, el saldo de tokens adicionales, cuándo se reinicia el límite semanal (con cuánto falta y una barra de progreso de la semana) y un botón «Actualizar ahora». Al actualizar, además de consultar el uso, comprueba también las solicitudes pendientes de cancelación y de conversión a script.",
+          "1. «Uso de Muse», siempre desplegado, con un iconito pequeño y que se aprecie bien junto al título con el avatar de mi Muse (el de mi asistente, con el nombre que yo le haya puesto; no copies el avatar genérico de la demo). Dos anillos, uno con el porcentaje usado de mi límite semanal y otro con el de mis tokens adicionales, indicando cuánto queda de cada uno, el saldo de tokens adicionales y cuándo se reinicia el límite semanal (con cuánto falta y una barra de progreso de la semana). El botón «Actualizar ahora» va centrado entre los dos anillos en la versión de escritorio, un poco más abajo de las etiquetas de cuánto queda, y en el móvil centrado debajo del aviso del saldo de tokens, un pelín más grande. Al actualizar, además de consultar el uso, comprueba también las solicitudes pendientes de cancelación y de conversión a script.",
           "",
-          "2. «Últimas ejecuciones»: solo los trabajos que te pido a mano, como un registro con fecha, hora, descripción breve y una estimación orientativa de tokens por tarea, aclarando que no hay un conteo exacto por tarea.",
+          "2. «Últimas ejecuciones»: solo los trabajos que te pido a mano, como un registro con fecha, hora, descripción breve y una estimación orientativa de tokens por tarea, aclarando que no hay un conteo exacto por tarea. Se ven 3 elementos en escritorio y 2 en el móvil, y el resto se alcanza con un desplazamiento interno discreto; si hay ese número o menos, la lista tiene su altura natural, sin desplazamiento interno.",
           "",
-          "3. «Ejecuciones programadas»: solo las tareas automáticas y los detectores. Esta sección y la anterior deben estar siempre separadas y no mezclarse nunca: ningún trabajo a petición en la de programadas y ninguna tarea automática en la de últimas ejecuciones. Las comprobaciones hechas solo por script deben marcarse como 0 tokens.",
+          "3. «Ejecuciones programadas»: solo las tareas automáticas y los detectores. Esta sección y la anterior deben estar siempre separadas y no mezclarse nunca: ningún trabajo a petición en la de programadas y ninguna tarea automática en la de últimas ejecuciones (en escritorio van lado a lado, cada una en su columna). Las comprobaciones hechas solo por script deben marcarse como 0 tokens. También aquí se ven 3 elementos en escritorio y 2 en el móvil, con desplazamiento interno para el resto.",
           "",
           "4. «Clasificación de consumo de tokens»: ranking de mis tareas periódicas ordenado por consumo estimado, calculado a partir de la frecuencia de cada tarea y aclarando que es una estimación, no una medición real. Cada puesto con su frecuencia, la base del cálculo y una sugerencia para reducir el consumo. Que se recalcula en cada actualización del uso y se pueda ver entero o solo hasta el quinto puesto.",
           "",
-          "5. «Tareas programadas para una fecha y hora concretas»: mis tareas únicas pendientes, cada una cancelable desde la página. Al pulsar «Cancelar» se registra la solicitud y la tarea se cancela de verdad en la siguiente comprobación, al actualizar el uso.",
+          "5. «Tareas programadas para una fecha y hora concretas»: mis tareas únicas pendientes, cada una cancelable desde la página. Al pulsar «Cancelar» se registra la solicitud y la tarea se cancela de verdad en la siguiente comprobación, al actualizar el uso. Si hay más de 3 en escritorio o más de 2 en el móvil, el resto se ve con desplazamiento interno; si no, altura natural.",
           "",
-          "6. «Candidatos a convertirse en scripts»: qué tareas periódicas podrían pasar a script para no gastar tokens, con el efecto esperado y un botón para solicitar la conversión, que se implementa en la siguiente comprobación. Incluye una subsección «Conversión incompatible» con las tareas evaluadas que no se pueden convertir y el motivo de cada una, también en el futuro.",
+          "6. «Candidatos a convertirse en scripts»: qué tareas periódicas podrían pasar a script para no gastar tokens, con el efecto esperado y un botón para solicitar la conversión, que se implementa en la siguiente comprobación. Incluye una subsección «Conversión incompatible» con las tareas evaluadas que no se pueden convertir y el motivo de cada una, también en el futuro. Se ven 3 tarjetas en escritorio y 2 en el móvil, contando candidatos, implementados e incompatibles, y el resto —incluida la subsección de incompatibles— se alcanza con desplazamiento interno.",
           "",
-          "7. «Configuración de actualización automática»: actualización automática diaria activada de inicio, con interruptor y hora configurable (por defecto a las 8:00 de mi zona). Dentro de esta misma sección, una fila «Limpieza diaria de caché» con su interruptor, ligada a esa configuración: la limpieza se hace a la misma hora que la actualización automática; si cambio la hora, cambia conmigo; si desactivo la actualización automática o la limpieza, no se hace, y la página lo dice claramente. El resultado de la limpieza aparece en «Ejecuciones programadas».",
+          "7. «Configuración de actualización automática»: lo primero es la «Hora de actualización» (por defecto a las 8:00), con un seleccionable de zona horaria como el de Google Calendar justo debajo —lista completa de zonas con su GMT actual y buscador, también en el móvil— en vez de una hora fija de una ciudad. Después, el interruptor de actualización automática diaria, activada de inicio, y dentro de esta misma sección una fila «Limpieza diaria de caché» con su interruptor, ligada a esa configuración: la limpieza se hace a la misma hora y en la misma zona que la actualización automática; si cambio la hora o la zona, cambia conmigo; si desactivo la actualización automática o la limpieza, no se hace, y la página lo dice claramente, con la próxima actualización y la próxima limpieza según la zona elegida. El resultado de la limpieza aparece en «Ejecuciones programadas».",
           "",
           "Además:",
-          "- Todas las secciones se abren y se cierran tocando su cabecera, con una animación suave, salvo «Anillo de uso», que queda siempre abierto. Al cerrar una sección se ve su título con un resumen cortito, y se guarda cómo las dejo.",
+          "- Todas las secciones se abren y se cierran tocando su cabecera, con una animación suave, salvo «Uso de Muse», que queda siempre abierto. Al cerrar una sección se ve su título con un resumen cortito, y se guarda cómo las dejo.",
           "- Los paneles se pueden reordenar con flechas y ocultar, con forma de restaurarlos y de volver al orden inicial; la disposición se guarda para la próxima vez.",
-          "- Diseño oscuro, limpio y responsive, pensado para verse bien en el móvil sin desplazamiento lateral.",
+          "- Diseño oscuro, limpio y responsive, sin desplazamiento lateral: en el móvil una sola columna como la de la demo, y en pantallas anchas el contenido centrado con un ancho cómodo, el panel «Uso de Muse» a todo el ancho con los anillos más grandes y el resto de paneles en dos columnas en el orden guardado, sin mezclar secciones.",
           "",
           "Cuando esté creado, enséñamelo y dime qué datos son reales y cuáles, si los hay, no has podido obtener."
         ].join("\n");
@@ -1228,6 +1599,8 @@
         renderConfig();
         renderOpen();
         renderLayout();
+        measureScrolls();
+        window.setTimeout(measureScrolls, 60);
         window.setInterval(function () { renderUsage(); renderConfig(); }, 60000);
       })();
     </script>

@@ -1,0 +1,1235 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Copia pública de demostración del Medidor de uso de tokens, con datos de ejemplo."
+    />
+    <link rel="icon" href="data:," />
+    <title>Medidor de uso de tokens (demo)</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #171114;
+        --surface: #221a1f;
+        --surface-alt: #2c2128;
+        --text: #f5ecef;
+        --dim: #b8a3ad;
+        --border: #3a2c34;
+        --accent: #e87dab;
+        --accent-soft: #3d2431;
+        --on-accent: #2b1220;
+        --teal: #2dd4bf;
+        --teal-soft: #123330;
+        --amber: #fbbf24;
+        --amber-soft: #3a2c10;
+        --radius: 16px;
+        font-family: "Avenir Next", Avenir, system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        -webkit-font-smoothing: antialiased;
+      }
+      button, select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      button { font: inherit; cursor: pointer; }
+      button:disabled { cursor: default; opacity: 0.45; }
+      .tnum { font-variant-numeric: tabular-nums; }
+      main { width: 100%; max-width: 42rem; margin: 0 auto; padding: 0.75rem 0.75rem 2rem; }
+      @media (min-width: 640px) { main { padding-left: 1rem; padding-right: 1rem; } }
+
+      .demo-band {
+        display: flex; align-items: center; gap: 0.6rem;
+        background: var(--amber-soft); color: var(--amber);
+        border: 1px solid #57451a; border-radius: var(--radius);
+        padding: 0.65rem 0.9rem; margin-bottom: 0.75rem;
+        font-size: 0.85rem; line-height: 1.4;
+      }
+      .demo-band strong { white-space: nowrap; }
+      .demo-band span { color: #e8d9b0; }
+
+      .panels { display: flex; flex-direction: column; gap: 0.75rem; }
+      section.panel {
+        background: var(--surface); border-radius: var(--radius);
+        padding: 0.9rem; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      }
+      @media (min-width: 640px) { section.panel { padding: 1rem; } }
+      section.panel[hidden] { display: none; }
+
+      .panel-head { display: flex; align-items: center; gap: 0.25rem; }
+      .panel-head h2 { font-size: 0.95rem; line-height: 1.35; font-weight: 700; margin: 0; }
+      .panel-head.compact { align-items: flex-start; }
+      .panel-head.compact h2 {
+        flex-shrink: 0; padding-top: 0.4rem; font-size: 0.9rem; white-space: nowrap;
+      }
+      @media (min-width: 640px) { .panel-head.compact h2 { font-size: 0.95rem; } }
+      .controls { display: flex; flex-shrink: 0; align-items: center; margin-left: auto; }
+      .icon-btn {
+        display: flex; height: 2.25rem; width: 2rem; flex-shrink: 0;
+        align-items: center; justify-content: center;
+        border: 0; border-radius: 999px; background: transparent; color: var(--dim);
+      }
+      .icon-btn:hover:not(:disabled) { background: var(--surface-alt); color: var(--text); }
+      .icon-btn:disabled { opacity: 0.3; }
+
+      /* Cabecera plegable: tocar para abrir/cerrar (todos salvo «Anillo de uso») */
+      .toggle-head {
+        display: flex; flex: 1; min-width: 0; align-items: center; gap: 0.5rem;
+        border: 0; background: transparent; color: inherit; text-align: left;
+        padding: 0.25rem 0; border-radius: 0.5rem;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .toggle-head:active { opacity: 0.75; }
+      .toggle-head .titles { flex: 1; min-width: 0; }
+      .toggle-head .panel-title { display: block; font-size: 0.95rem; line-height: 1.35; font-weight: 700; }
+      .toggle-head .summary {
+        display: block; font-size: 0.75rem; color: var(--dim);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 0.1rem;
+      }
+      section.panel:not(.collapsed) .toggle-head .summary { display: none; }
+      .toggle-head .chev {
+        flex-shrink: 0; color: var(--dim); display: flex;
+        transition: transform 0.3s ease;
+      }
+      section.panel:not(.collapsed) .toggle-head .chev { transform: rotate(180deg); }
+
+      .panel-body {
+        display: grid; grid-template-rows: 1fr; visibility: visible;
+        transition: grid-template-rows 0.35s ease, opacity 0.3s ease, visibility 0s;
+      }
+      .panel-body > .panel-body-inner { overflow: hidden; min-height: 0; }
+      section.panel.collapsed .panel-body {
+        grid-template-rows: 0fr; opacity: 0; visibility: hidden;
+        transition: grid-template-rows 0.35s ease, opacity 0.3s ease, visibility 0s linear 0.35s;
+      }
+
+      .refresh-wrap { display: flex; flex-shrink: 0; flex-direction: column; align-items: flex-end; gap: 0.25rem; }
+      .btn-accent {
+        flex-shrink: 0; border: 0; border-radius: 999px;
+        background: var(--accent); color: var(--on-accent);
+        padding: 0.4rem 0.65rem; font-size: 0.75rem; font-weight: 600; white-space: nowrap;
+      }
+      @media (min-width: 640px) { .btn-accent { padding: 0.4rem 0.75rem; font-size: 0.8rem; } }
+      .btn-accent .long { display: none; }
+      @media (min-width: 400px) {
+        .btn-accent .long { display: inline; }
+        .btn-accent .short { display: none; }
+      }
+      .data-time { font-size: 0.68rem; line-height: 1; white-space: nowrap; color: var(--dim); }
+
+      .rings { margin-top: 0.75rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; align-items: start; }
+      @media (min-width: 640px) { .rings { gap: 0.75rem; } }
+      .ring-cell { min-width: 0; text-align: center; }
+      .ring { position: relative; margin: 0 auto; width: min(6.75rem, 38vw); aspect-ratio: 1; }
+      @media (min-width: 640px) { .ring { width: 7.5rem; } }
+      .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
+      .ring .center {
+        position: absolute; inset: 0; display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+      }
+      .ring .pct { font-size: 1.45rem; line-height: 1; font-weight: 700; }
+      @media (min-width: 640px) { .ring .pct { font-size: 1.65rem; } }
+      .ring .used { margin-top: 0.25rem; font-size: 0.75rem; color: var(--dim); }
+      .ring-label { margin: 0.5rem 0 0; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+      @media (min-width: 640px) { .ring-label { font-size: 0.875rem; } }
+      .ring-left { margin: 0; font-size: 0.75rem; color: var(--dim); white-space: nowrap; }
+
+      .reset-block { margin-top: 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
+      .reset-text { margin: 0; font-size: 0.75rem; line-height: 1.6; color: var(--dim); }
+      .reset-text .when { font-weight: 500; white-space: nowrap; color: var(--text); }
+      .week-bar { margin-top: 0.4rem; height: 0.375rem; overflow: hidden; border-radius: 999px; background: var(--border); }
+      .week-bar > div { height: 100%; border-radius: 999px; background: var(--accent); }
+      .week-text { margin: 0.25rem 0 0; font-size: 0.75rem; color: var(--dim); }
+      .balance-pill {
+        margin: 0; border-radius: 999px; background: var(--teal-soft); color: var(--teal);
+        padding: 0.4rem 0.75rem; text-align: center; font-size: 0.75rem;
+        line-height: 1.4; font-weight: 600;
+      }
+
+      .sub-block { margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 0.75rem; }
+      .sub-block h3 { margin: 0; font-size: 0.875rem; font-weight: 700; }
+      .note { margin: 0.15rem 0 0; font-size: 0.75rem; line-height: 1.6; color: var(--dim); }
+      .panel-body-inner > .note:first-child { margin-top: 0.4rem; }
+      ul.rows, ol.rows { list-style: none; margin: 0.25rem 0 0; padding: 0; }
+      ul.rows > li, ol.rows > li { border-top: 1px solid var(--border); }
+      ul.rows > li:first-child, ol.rows > li:first-child { border-top: 0; }
+
+      .task-row {
+        display: grid; grid-template-columns: minmax(0, 1fr) auto;
+        align-items: start; gap: 0.75rem; padding: 0.65rem 0;
+      }
+      .task-row .when { margin: 0; font-size: 0.75rem; color: var(--dim); }
+      .task-row .title { margin: 0.15rem 0 0; font-size: 0.875rem; line-height: 1.4; font-weight: 600; overflow-wrap: break-word; }
+      .task-row .desc { margin: 0.15rem 0 0; font-size: 0.75rem; line-height: 1.6; color: var(--dim); overflow-wrap: break-word; }
+      .pill {
+        flex-shrink: 0; align-self: start; border-radius: 999px;
+        padding: 0.25rem 0.65rem; font-size: 0.75rem; line-height: 1.4;
+        font-weight: 600; white-space: nowrap;
+      }
+      .pill.agent { background: var(--accent-soft); color: var(--accent); }
+      .pill.script { background: var(--teal-soft); color: var(--teal); }
+      .pill.amber { background: var(--amber-soft); color: var(--amber); }
+
+      .foot-note { margin: 0; font-size: 0.75rem; line-height: 1.6; color: var(--dim); }
+      .status-line { margin: 0.5rem 0 0; font-size: 0.875rem; font-weight: 500; color: var(--accent); }
+      .updated-line { margin: 0.5rem 0 0; font-size: 0.75rem; color: var(--dim); }
+
+      .estimate-note {
+        margin: 0.5rem 0 0; border-radius: 0.75rem; background: var(--accent-soft);
+        padding: 0.5rem 0.75rem; font-size: 0.75rem; line-height: 1.6;
+      }
+      .rank-row { display: flex; gap: 0.75rem; padding: 0.75rem 0; }
+      .rank-pos {
+        display: flex; height: 1.75rem; width: 1.75rem; flex-shrink: 0;
+        align-items: center; justify-content: center; border-radius: 999px;
+        background: var(--surface-alt); font-size: 0.875rem; font-weight: 700; color: var(--accent);
+      }
+      .rank-body { flex: 1; min-width: 0; }
+      .rank-body .title { margin: 0; font-size: 0.875rem; font-weight: 600; overflow-wrap: break-word; }
+      .rank-body .freq { margin: 0.15rem 0 0; font-size: 0.75rem; color: var(--dim); }
+      .rank-body .detail { margin: 0.25rem 0 0; font-size: 0.75rem; line-height: 1.6; color: var(--dim); }
+      .rank-body .detail .k { font-weight: 500; color: var(--text); }
+      .rank-body .detail .k.teal { color: var(--teal); }
+      .btn-wide {
+        margin-top: 0.5rem; width: 100%; border: 0; border-radius: 999px;
+        background: var(--surface-alt); padding: 0.5rem 1rem;
+        font-size: 0.875rem; font-weight: 600; color: var(--accent);
+      }
+
+      .oneoff-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0; }
+      .oneoff-row .body { flex: 1; min-width: 0; }
+      .oneoff-row .title { margin: 0; font-size: 0.875rem; font-weight: 600; overflow-wrap: break-word; }
+      .oneoff-row .when { margin: 0.15rem 0 0; font-size: 0.75rem; color: var(--dim); }
+      .btn-outline {
+        flex-shrink: 0; border-radius: 999px; border: 1px solid var(--accent);
+        background: transparent; padding: 0.4rem 0.9rem;
+        font-size: 0.875rem; font-weight: 600; color: var(--accent);
+      }
+      .sent-pill {
+        flex-shrink: 0; border-radius: 999px; background: var(--amber-soft); color: var(--amber);
+        padding: 0.4rem 0.75rem; font-size: 0.75rem; font-weight: 600; white-space: nowrap;
+      }
+
+      .cand-row { padding: 0.75rem 0; }
+      .cand-head { display: flex; align-items: flex-start; gap: 0.5rem; }
+      .cand-head .title { flex: 1; min-width: 0; margin: 0; font-size: 0.875rem; font-weight: 600; overflow-wrap: break-word; }
+      .cand-effect { margin: 0.25rem 0 0; font-size: 0.75rem; line-height: 1.6; color: var(--dim); }
+      .cand-effect .k { font-weight: 500; color: var(--text); }
+      .btn-teal {
+        margin-top: 0.5rem; border: 0; border-radius: 999px; background: #0f766e; color: #fff;
+        padding: 0.4rem 0.9rem; font-size: 0.875rem; font-weight: 600;
+      }
+      .cand-sent { margin: 0.5rem 0 0; font-size: 0.75rem; font-weight: 500; color: var(--amber); }
+
+      .config-body { margin-top: 0.75rem; display: flex; flex-direction: column; gap: 1rem; }
+      .config-row { display: flex; align-items: center; gap: 0.75rem; }
+      .config-row .body { flex: 1; min-width: 0; }
+      .config-row .title { margin: 0; font-size: 0.875rem; font-weight: 600; }
+      .config-row .desc { margin: 0; font-size: 0.75rem; line-height: 1.5; color: var(--dim); }
+      .switch {
+        position: relative; height: 2rem; width: 3.5rem; flex-shrink: 0;
+        border: 0; border-radius: 999px; background: var(--border);
+        transition: background 0.15s ease; padding: 0;
+      }
+      .switch[aria-checked="true"] { background: var(--accent); }
+      .switch .knob {
+        position: absolute; top: 0.25rem; left: 0.25rem; height: 1.5rem; width: 1.5rem;
+        border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+        transition: left 0.15s ease;
+      }
+      .switch[aria-checked="true"] .knob { left: 1.75rem; }
+      .time-input {
+        flex-shrink: 0; border-radius: 0.75rem; border: 1px solid var(--border);
+        background: var(--surface-alt); padding: 0.5rem 0.75rem;
+        font-size: 1rem; color: var(--text); font-family: inherit;
+      }
+      .next-auto { margin: 0; font-size: 0.875rem; color: var(--dim); }
+
+      .layout-box {
+        margin-top: 1.25rem; border: 1px dashed var(--border);
+        border-radius: var(--radius); padding: 1rem;
+      }
+      .layout-box .title { margin: 0; font-size: 0.875rem; font-weight: 600; }
+      .layout-box .desc { margin: 0.15rem 0 0; font-size: 0.75rem; line-height: 1.6; color: var(--dim); }
+      .restore-row { margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+      .btn-restore {
+        border: 0; border-radius: 999px; background: var(--surface);
+        padding: 0.4rem 0.9rem; font-size: 0.875rem; font-weight: 500; color: var(--accent);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.35); text-align: left;
+      }
+      .btn-reset {
+        margin-top: 0.75rem; border: 0; border-radius: 999px; background: var(--surface-alt);
+        padding: 0.4rem 0.9rem; font-size: 0.875rem; font-weight: 600; color: var(--text);
+      }
+      .use-muse {
+        margin-top: 0.75rem; background: var(--surface); border-radius: var(--radius);
+        padding: 1rem; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      }
+      .use-muse h2 { margin: 0; font-size: 1rem; line-height: 1.35; font-weight: 700; }
+      .use-muse .desc { margin: 0.35rem 0 0; font-size: 0.85rem; line-height: 1.6; color: var(--dim); }
+      .btn-use-muse {
+        margin-top: 0.85rem; display: flex; min-height: 3rem; width: 100%;
+        align-items: center; justify-content: center; gap: 0.5rem;
+        border-radius: 999px; background: var(--accent); color: var(--on-accent);
+        padding: 0.75rem 1.25rem; font-size: 1rem; font-weight: 700;
+        text-decoration: none; text-align: center;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .btn-use-muse:active { opacity: 0.8; }
+      .use-muse-status {
+        margin: 0.65rem 0 0; font-size: 0.875rem; font-weight: 600;
+        line-height: 1.5; color: var(--teal); text-align: center;
+      }
+      .use-muse-status[hidden] { display: none; }
+      .btn-show-prompt {
+        margin-top: 0.5rem; width: 100%; border: 0; background: transparent;
+        padding: 0.4rem 0.5rem; font-size: 0.8rem; font-weight: 600; color: var(--accent);
+      }
+      .prompt-fallback { margin-top: 0.5rem; }
+      .prompt-fallback[hidden] { display: none; }
+      .prompt-fallback label {
+        display: block; margin-bottom: 0.4rem; font-size: 0.8rem; font-weight: 600;
+      }
+      .prompt-fallback textarea {
+        display: block; width: 100%; min-height: 11rem; resize: vertical;
+        border: 1px solid var(--border); border-radius: 0.75rem;
+        background: var(--surface-alt); color: var(--text);
+        padding: 0.75rem; font: inherit; font-size: 0.85rem; line-height: 1.55;
+      }
+      .demo-foot { margin: 1rem 0 0; text-align: center; font-size: 0.75rem; color: var(--dim); }
+      @media (prefers-reduced-motion: reduce) {
+        .switch, .switch .knob, .panel-body, .toggle-head .chev { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="demo-band" role="note">
+        <strong>Datos de ejemplo</strong>
+        <span>Copia de demostración: ningún dato es real ni pertenece a ninguna cuenta.</span>
+      </div>
+
+      <div class="panels" id="panels">
+        <!-- 1 · Anillo de uso (siempre desplegado) -->
+        <section class="panel" data-panel="anillos" aria-label="Anillo de uso">
+          <div class="panel-head compact">
+            <h2>Anillo de uso</h2>
+            <div class="refresh-wrap">
+              <button type="button" class="btn-accent" id="refresh-btn" aria-label="Actualizar ahora">
+                <span class="short" id="refresh-short">Actualizar</span>
+                <span class="long" id="refresh-long">Actualizar ahora</span>
+              </button>
+              <span class="data-time tnum" id="data-time"></span>
+            </div>
+            <div class="controls" data-controls="anillos"></div>
+          </div>
+
+          <div class="rings">
+            <div class="ring-cell">
+              <div class="ring" role="img" id="ring-weekly" aria-label="">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <circle cx="60" cy="60" r="52" fill="none" stroke="var(--border)" stroke-width="11" />
+                  <circle id="ring-weekly-arc" cx="60" cy="60" r="52" fill="none" stroke="var(--accent)"
+                    stroke-width="11" stroke-linecap="round" />
+                </svg>
+                <div class="center">
+                  <span class="pct tnum" id="weekly-pct"></span>
+                  <span class="used">usado</span>
+                </div>
+              </div>
+              <p class="ring-label">Límite semanal</p>
+              <p class="ring-left tnum" id="weekly-left"></p>
+            </div>
+            <div class="ring-cell">
+              <div class="ring" role="img" id="ring-extra" aria-label="">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <circle cx="60" cy="60" r="52" fill="none" stroke="var(--border)" stroke-width="11" />
+                  <circle id="ring-extra-arc" cx="60" cy="60" r="52" fill="none" stroke="var(--teal)"
+                    stroke-width="11" stroke-linecap="round" />
+                </svg>
+                <div class="center">
+                  <span class="pct tnum" id="extra-pct"></span>
+                  <span class="used">usado</span>
+                </div>
+              </div>
+              <p class="ring-label">Tokens adicionales</p>
+              <p class="ring-left tnum" id="extra-left"></p>
+            </div>
+          </div>
+
+          <div class="reset-block">
+            <div>
+              <p class="reset-text">
+                Se reinicia el <span class="when" id="reset-when"></span><span class="tnum" id="reset-until"></span>
+              </p>
+              <div class="week-bar" role="progressbar" aria-label="Progreso de la semana actual"
+                aria-valuemin="0" aria-valuemax="100" id="week-bar">
+                <div id="week-fill"></div>
+              </div>
+              <p class="week-text tnum" id="week-text"></p>
+            </div>
+            <p class="balance-pill tnum" id="balance-pill"></p>
+          </div>
+
+          <div class="sub-block">
+            <p class="foot-note">
+              Al actualizar, el medidor consulta el uso y comprueba también las solicitudes
+              pendientes de cancelación y de conversión a script, así que puede tardar un poco.
+            </p>
+            <p class="status-line" id="refresh-status" role="status" hidden></p>
+            <p class="updated-line tnum" id="updated-line"></p>
+          </div>
+        </section>
+
+        <!-- 2 · Últimas ejecuciones (solo trabajos a petición) -->
+        <section class="panel" data-panel="ejecuciones" aria-label="Últimas ejecuciones">
+          <div class="panel-head">
+            <button type="button" class="toggle-head" data-toggle="ejecuciones"
+              aria-expanded="true" aria-controls="body-ejecuciones">
+              <span class="titles">
+                <span class="panel-title">Últimas ejecuciones</span>
+                <span class="summary tnum" id="summary-ejecuciones"></span>
+              </span>
+              <span class="chev" aria-hidden="true"></span>
+            </button>
+            <div class="controls" data-controls="ejecuciones"></div>
+          </div>
+          <div class="panel-body" id="body-ejecuciones"><div class="panel-body-inner">
+            <p class="note">
+              Trabajos pedidos a mano, como un registro. Horas de Madrid. Los tokens por tarea
+              son una estimación orientativa: no hay un conteo exacto de cada tarea.
+            </p>
+            <ul class="rows" id="manual-list"></ul>
+          </div></div>
+        </section>
+
+        <!-- 3 · Ejecuciones programadas (solo tareas automáticas y detectores) -->
+        <section class="panel" data-panel="programadas" aria-label="Ejecuciones programadas">
+          <div class="panel-head">
+            <button type="button" class="toggle-head" data-toggle="programadas"
+              aria-expanded="true" aria-controls="body-programadas">
+              <span class="titles">
+                <span class="panel-title">Ejecuciones programadas</span>
+                <span class="summary tnum" id="summary-programadas"></span>
+              </span>
+              <span class="chev" aria-hidden="true"></span>
+            </button>
+            <div class="controls" data-controls="programadas"></div>
+          </div>
+          <div class="panel-body" id="body-programadas"><div class="panel-body-inner">
+            <p class="note">
+              Tareas automáticas y detectores, separados de los trabajos a petición. Horas de
+              Madrid. Las comprobaciones hechas solo por script no gastan tokens del agente.
+            </p>
+            <ul class="rows" id="scheduled-list"></ul>
+          </div></div>
+        </section>
+
+        <!-- 4 · Clasificación de consumo -->
+        <section class="panel" data-panel="clasificacion" aria-label="Clasificación de consumo de tokens">
+          <div class="panel-head">
+            <button type="button" class="toggle-head" data-toggle="clasificacion"
+              aria-expanded="true" aria-controls="body-clasificacion">
+              <span class="titles">
+                <span class="panel-title">Clasificación de consumo de tokens</span>
+                <span class="summary tnum" id="summary-clasificacion"></span>
+              </span>
+              <span class="chev" aria-hidden="true"></span>
+            </button>
+            <div class="controls" data-controls="clasificacion"></div>
+          </div>
+          <div class="panel-body" id="body-clasificacion"><div class="panel-body-inner">
+            <p class="estimate-note">
+              Es una <strong>estimación basada en la frecuencia</strong> de cada tarea, no una
+              medición real del consumo. Se recalcula en cada actualización del uso.
+            </p>
+            <ol class="rows" id="ranking-list"></ol>
+            <button type="button" class="btn-wide" id="ranking-more"></button>
+          </div></div>
+        </section>
+
+        <!-- 5 · Tareas únicas -->
+        <section class="panel" data-panel="unicas" aria-label="Tareas programadas para una fecha y hora concretas">
+          <div class="panel-head">
+            <button type="button" class="toggle-head" data-toggle="unicas"
+              aria-expanded="true" aria-controls="body-unicas">
+              <span class="titles">
+                <span class="panel-title">Tareas programadas para una fecha y hora concretas</span>
+                <span class="summary tnum" id="summary-unicas"></span>
+              </span>
+              <span class="chev" aria-hidden="true"></span>
+            </button>
+            <div class="controls" data-controls="unicas"></div>
+          </div>
+          <div class="panel-body" id="body-unicas"><div class="panel-body-inner">
+            <ul class="rows" id="oneoff-list"></ul>
+            <p class="note" style="margin-top: 0.5rem">
+              Al pulsar «Cancelar» se registra la solicitud; la tarea se cancela de verdad en la
+              siguiente comprobación, al actualizar el uso.
+            </p>
+          </div></div>
+        </section>
+
+        <!-- 6 · Candidatos a script -->
+        <section class="panel" data-panel="candidatos" aria-label="Candidatos a convertirse en scripts">
+          <div class="panel-head">
+            <button type="button" class="toggle-head" data-toggle="candidatos"
+              aria-expanded="true" aria-controls="body-candidatos">
+              <span class="titles">
+                <span class="panel-title">Candidatos a convertirse en scripts</span>
+                <span class="summary tnum" id="summary-candidatos"></span>
+              </span>
+              <span class="chev" aria-hidden="true"></span>
+            </button>
+            <div class="controls" data-controls="candidatos"></div>
+          </div>
+          <div class="panel-body" id="body-candidatos"><div class="panel-body-inner">
+            <ul class="rows" id="candidates-list"></ul>
+            <div class="sub-block">
+              <h3>Conversión incompatible</h3>
+              <p class="note">
+                Tareas evaluadas que hoy no se pueden convertir en script. Se reevaluarán si
+                cambian las circunstancias.
+              </p>
+              <ul class="rows" id="incompatible-list"></ul>
+            </div>
+          </div></div>
+        </section>
+
+        <!-- 7 · Configuración -->
+        <section class="panel" data-panel="configuracion" aria-label="Configuración de actualización automática">
+          <div class="panel-head">
+            <button type="button" class="toggle-head" data-toggle="configuracion"
+              aria-expanded="true" aria-controls="body-configuracion">
+              <span class="titles">
+                <span class="panel-title">Configuración de actualización automática</span>
+                <span class="summary tnum" id="summary-configuracion"></span>
+              </span>
+              <span class="chev" aria-hidden="true"></span>
+            </button>
+            <div class="controls" data-controls="configuracion"></div>
+          </div>
+          <div class="panel-body" id="body-configuracion"><div class="panel-body-inner">
+            <div class="config-body">
+              <div class="config-row">
+                <div class="body">
+                  <p class="title">Actualización automática diaria</p>
+                  <p class="desc" id="auto-desc"></p>
+                </div>
+                <button type="button" class="switch" id="auto-switch" role="switch"
+                  aria-checked="true" aria-label="Activar o desactivar la actualización automática">
+                  <span class="knob"></span>
+                </button>
+              </div>
+              <div class="config-row">
+                <label class="body" for="auto-time">
+                  <span class="title">Hora de actualización</span>
+                  <span class="desc" style="display: block">Hora de Madrid, cada día.</span>
+                </label>
+                <input class="time-input tnum" id="auto-time" type="time" value="08:00" />
+              </div>
+              <div class="config-row">
+                <div class="body">
+                  <p class="title">Limpieza diaria de caché</p>
+                  <p class="desc" id="cleanup-desc"></p>
+                </div>
+                <button type="button" class="switch" id="cleanup-switch" role="switch"
+                  aria-checked="true" aria-label="Activar o desactivar la limpieza diaria de caché">
+                  <span class="knob"></span>
+                </button>
+              </div>
+              <p class="next-auto tnum" id="next-auto"></p>
+              <p class="next-auto tnum" id="next-cleanup"></p>
+              <p class="note" id="config-notice" role="status"></p>
+            </div>
+          </div></div>
+        </section>
+      </div>
+
+      <div class="layout-box">
+        <div id="hidden-box"></div>
+        <button type="button" class="btn-reset" id="reset-layout">Volver al orden inicial</button>
+      </div>
+
+      <section class="use-muse" aria-label="Usar este medidor con tu Muse">
+        <h2>¿Lo quieres en tu Muse?</h2>
+        <p class="desc">
+          Al pulsar el botón se copia un mensaje listo con todo lo que debe llevar el medidor
+          y se abre Muse en una pestaña nueva: solo tienes que pegarlo en tu chat y tu Muse
+          lo creará con los datos reales de tu cuenta.
+        </p>
+        <a class="btn-use-muse" id="use-muse-btn" href="https://muse.ai"
+          target="_blank" rel="noopener">Usar con tu Muse</a>
+        <p class="use-muse-status" id="use-muse-status" role="status" aria-live="polite" hidden></p>
+        <button type="button" class="btn-show-prompt" id="show-prompt-btn"
+          aria-expanded="false" aria-controls="prompt-fallback">
+          Ver el mensaje para copiarlo a mano
+        </button>
+        <div class="prompt-fallback" id="prompt-fallback" hidden>
+          <label for="prompt-text">Mensaje para tu Muse (tócalo para seleccionarlo entero)</label>
+          <textarea id="prompt-text" readonly aria-label="Mensaje para tu Muse"></textarea>
+          <button type="button" class="btn-wide" id="copy-prompt-btn">Copiar el mensaje</button>
+        </div>
+      </section>
+
+      <p class="demo-foot">Demostración con datos inventados · Horas de Madrid</p>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+        var TZ = "Europe/Madrid";
+        var HOUR = 3600000;
+        var DAY = 24 * HOUR;
+        var now0 = Date.now();
+
+        /* ---------- Formato y fechas (es-ES, Europe/Madrid) ---------- */
+        function madridWallToUtc(year, month, day, hour, minute) {
+          var target = Date.UTC(year, month - 1, day, hour, minute);
+          var utc = target;
+          for (var i = 0; i < 3; i++) {
+            var parts = new Intl.DateTimeFormat("en-GB", {
+              timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit",
+              hour: "2-digit", minute: "2-digit", hour12: false
+            }).formatToParts(new Date(utc));
+            var get = function (type) {
+              var p = parts.filter(function (x) { return x.type === type; })[0];
+              return Number(p ? p.value : "0");
+            };
+            var asUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour") % 24, get("minute"));
+            utc += target - asUtc;
+          }
+          return utc;
+        }
+        /* Fecha relativa al día del visitante, a una hora de pared de Madrid. */
+        function madridDaysAhead(days, hour, minute) {
+          var parts = new Intl.DateTimeFormat("en-GB", {
+            timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit"
+          }).formatToParts(new Date(now0 + days * DAY));
+          var get = function (type) {
+            var p = parts.filter(function (x) { return x.type === type; })[0];
+            return Number(p ? p.value : "0");
+          };
+          return madridWallToUtc(get("year"), get("month"), get("day"), hour, minute);
+        }
+        function fmtDateTime(ms) {
+          return new Intl.DateTimeFormat("es-ES", {
+            timeZone: TZ, weekday: "short", day: "numeric", month: "short",
+            hour: "2-digit", minute: "2-digit"
+          }).format(new Date(ms));
+        }
+        function fmtPct(pct) {
+          return new Intl.NumberFormat("es-ES", {
+            maximumFractionDigits: pct % 1 === 0 ? 0 : 1
+          }).format(pct) + " %";
+        }
+        function fmtNum(v) {
+          return new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1 }).format(v);
+        }
+        function dataTimeLabel(ms) {
+          var dayKey = function (t) {
+            return new Intl.DateTimeFormat("en-CA", {
+              timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit"
+            }).format(new Date(t));
+          };
+          var time = new Intl.DateTimeFormat("es-ES", {
+            timeZone: TZ, hour: "2-digit", minute: "2-digit"
+          }).format(new Date(ms));
+          return dayKey(ms) === dayKey(Date.now())
+            ? "datos de las " + time
+            : "datos del " + fmtDateTime(ms);
+        }
+        function untilLabel(targetMs) {
+          var diff = targetMs - Date.now();
+          if (diff <= 0) return "ya debería haberse reiniciado; pulsa «Actualizar ahora»";
+          var mins = Math.round(diff / 60000);
+          if (mins < 60) return "faltan " + mins + " min";
+          var hours = Math.floor(mins / 60), restMins = mins % 60;
+          if (hours < 24) return "faltan " + hours + " h" + (restMins ? " " + restMins + " min" : "");
+          var days = Math.floor(hours / 24), restHours = hours % 24;
+          return "faltan " + days + (days === 1 ? " día" : " días") +
+            (restHours ? " y " + restHours + " h" : "");
+        }
+        function nextAutoUpdate(autoTime) {
+          var bits = autoTime.split(":").map(Number);
+          var candidate = madridDaysAhead(0, bits[0] || 0, bits[1] || 0);
+          if (candidate <= Date.now()) candidate += DAY;
+          return candidate;
+        }
+
+        /* ---------- Datos de ejemplo (inventados, genéricos) ---------- */
+        var usage = {
+          weeklyUsedPct: 37,
+          extraUsedPct: 12,
+          balanceMillions: 120,
+          resetAt: madridDaysAhead(3, 19, 30),
+          updatedAt: now0 - 42 * 60000
+        };
+
+        /* Solo trabajos a petición/manual */
+        var manualRuns = [
+          { at: now0 - 0.9 * HOUR, title: "Comparar precios de unos auriculares",
+            desc: "Comparativa de modelos con buen aislamiento y su precio en varias tiendas.",
+            kind: "agent", label: "≈0,4–0,6 millones" },
+          { at: now0 - 2.6 * HOUR, title: "Crear una página de demostración",
+            desc: "Copia pública de una app con datos de ejemplo para compartirla.",
+            kind: "agent", label: "≈0,8–1,1 millones" },
+          { at: now0 - 5.2 * HOUR, title: "Resumir un documento largo",
+            desc: "Resumen con los puntos clave y las fechas importantes.",
+            kind: "agent", label: "≈0,3–0,5 millones" },
+          { at: now0 - 8.4 * HOUR, title: "Organizar la lista de la compra",
+            desc: "Lista semanal agrupada por pasillos del supermercado.",
+            kind: "agent", label: "≈0,1–0,2 millones" },
+          { at: now0 - 27 * HOUR, title: "Preparar un itinerario de fin de semana",
+            desc: "Plan de dos días con visitas, comidas y tiempos de desplazamiento.",
+            kind: "agent", label: "≈0,9–1,3 millones" },
+          { at: now0 - 31 * HOUR, title: "Clasificar correos antiguos",
+            desc: "Archivo de promociones viejas y baja de suscripciones ruidosas.",
+            kind: "agent", label: "≈0,5–0,7 millones" }
+        ];
+
+        /* Solo tareas programadas y detectores */
+        var cleanupAt = madridDaysAhead(0, 8, 0);
+        if (cleanupAt > now0) cleanupAt -= DAY;
+        var scheduledRuns = [
+          { at: now0 - 0.6 * HOUR, title: "Avisos de eventos del calendario",
+            desc: "Revisión horaria del calendario, sin aviso vencido.",
+            kind: "agent", label: "≈0,1–0,2 millones" },
+          { at: now0 - 2.3 * HOUR, title: "Vigilancia de precio de unos auriculares",
+            desc: "Comprobación por script: sin bajada de precio.",
+            kind: "script", label: "0 tokens (script)" },
+          { at: now0 - 4.8 * HOUR, title: "Seguimiento de un paquete",
+            desc: "Consulta del estado del envío: en reparto.",
+            kind: "agent", label: "≈0,2–0,3 millones" },
+          { at: cleanupAt + 4 * 60000, title: "Actualización diaria del medidor",
+            desc: "Recopilación del uso y de las tareas programadas.",
+            kind: "agent", label: "≈0,3–0,5 millones" },
+          { at: cleanupAt, title: "Limpieza de caché",
+            desc: "Se liberaron 24,6 MB de caché y temporales antiguos.",
+            kind: "script", label: "0 tokens (script)" },
+          { at: now0 - 26 * HOUR, title: "Resumen semanal de noticias",
+            desc: "Selección y redacción del resumen de la semana.",
+            kind: "agent", label: "≈0,8–1,2 millones" }
+        ].sort(function (a, b) { return b.at - a.at; });
+
+        var ranking = [
+          { title: "Avisos de eventos del calendario", freq: "Cada hora · 168 ejecuciones/semana", share: 46,
+            basis: "Es la tarea más frecuente: se ejecuta 168 veces por semana.",
+            suggestion: "Espaciar la revisión o pasar a un sistema híbrido con script." },
+          { title: "Actualización diaria del medidor", freq: "1 vez al día · 7 ejecuciones/semana", share: 18,
+            basis: "Cada actualización recopila uso, tareas y candidatos.",
+            suggestion: "Mantenerla diaria; es la que mantiene el medidor al día." },
+          { title: "Seguimiento de un paquete", freq: "Cada 6 horas · 28 ejecuciones/semana", share: 14,
+            basis: "Consulta el estado del envío cuatro veces al día.",
+            suggestion: "Convertir la comprobación en script y avisar solo si cambia." },
+          { title: "Resumen semanal de noticias", freq: "1 vez por semana", share: 9,
+            basis: "Pocas ejecuciones, pero cada una lee y redacta mucho.",
+            suggestion: "Limitar el número de fuentes del resumen." },
+          { title: "Revisión de la bandeja de correo", freq: "Cada mañana · 7 ejecuciones/semana", share: 8,
+            basis: "Clasifica los correos nuevos una vez al día.",
+            suggestion: "Revisar solo los correos marcados como importantes." },
+          { title: "Informe de gastos del mes", freq: "1 vez al mes", share: 3,
+            basis: "Una sola ejecución mensual con bastante lectura.",
+            suggestion: "Generar el informe solo cuando se pida." },
+          { title: "Vigilancia de precio de unos auriculares", freq: "Diaria, por script · 7 ejecuciones/semana", share: 0,
+            basis: "La hace un script: no gasta tokens del agente.",
+            suggestion: "Nada que reducir: ya es un script." },
+          { title: "Limpieza diaria de caché", freq: "Diaria, por script · 7 ejecuciones/semana", share: 0,
+            basis: "La hace un script junto a la actualización automática: 0 tokens.",
+            suggestion: "Nada que reducir: ya es un script." }
+        ];
+
+        var oneoffTasks = [
+          { id: "cena", title: "Reservar mesa para cenar", at: madridDaysAhead(2, 12, 0) },
+          { id: "abono", title: "Recordar renovar el abono de transporte", at: madridDaysAhead(4, 9, 0) },
+          { id: "cumple", title: "Preparar el regalo de cumpleaños", at: madridDaysAhead(6, 18, 0) }
+        ];
+
+        var candidates = [
+          { id: "limpieza", title: "Limpieza diaria de caché", status: "implemented", dynamic: "cleanup",
+            effect: "Un script borra la caché y los temporales antiguos junto a la actualización automática: 0 tokens del agente." },
+          { id: "auriculares", title: "Vigilancia de precio de unos auriculares", status: "implemented",
+            effect: "Un script comprueba el precio a diario y avisa solo si baja: 0 tokens del agente." },
+          { id: "entradas", title: "Comprobación de disponibilidad de entradas", status: "implemented",
+            effect: "Un script revisa la disponibilidad y avisa cuando salen entradas: 0 tokens del agente." },
+          { id: "paquete", title: "Seguimiento de un paquete", status: "candidate",
+            effect: "Un script consultaría el estado del envío y avisaría solo cuando cambie, sin gastar tokens en cada comprobación." },
+          { id: "ofertas", title: "Revisión de ofertas del supermercado", status: "candidate",
+            effect: "Un script compararía los precios de la lista habitual y avisaría de las bajadas." }
+        ];
+        var incompatible = [
+          { id: "calendario", title: "Avisos de eventos del calendario", status: "incompatible",
+            effect: "No se puede convertir: necesita leer el calendario con la cuenta conectada y redactar cada aviso; un script aislado no tiene acceso a esas credenciales." },
+          { id: "noticias", title: "Resumen semanal de noticias", status: "incompatible",
+            effect: "No se puede convertir: requiere leer, seleccionar y redactar con criterio, que es justo el trabajo del agente." },
+          { id: "correo", title: "Revisión de la bandeja de correo", status: "incompatible",
+            effect: "No se puede convertir: clasificar cada correo exige entender su contenido y decidir qué es importante, no solo aplicar una regla fija." }
+        ];
+
+        /* ---------- Estado del visitante (disposición y ajustes de la demo) ---------- */
+        var PANELS = ["anillos", "ejecuciones", "programadas", "clasificacion",
+          "unicas", "candidatos", "configuracion"];
+        var TITLES = {
+          anillos: "Anillo de uso",
+          ejecuciones: "Últimas ejecuciones",
+          programadas: "Ejecuciones programadas",
+          clasificacion: "Clasificación de consumo de tokens",
+          unicas: "Tareas programadas para una fecha y hora concretas",
+          candidatos: "Candidatos a convertirse en scripts",
+          configuracion: "Configuración de actualización automática"
+        };
+        var state = {
+          order: PANELS.slice(), hidden: [], open: {},
+          showAllRanking: false, autoEnabled: true, autoTime: "08:00",
+          cleanupEnabled: true, cancelled: {}, requested: {}
+        };
+        PANELS.forEach(function (p) { state.open[p] = true; });
+        var STORE_KEY = "medidor-tokens-demo-v2";
+        try {
+          var saved = JSON.parse(window.localStorage.getItem(STORE_KEY) || "null");
+          if (saved && typeof saved === "object") {
+            if (Array.isArray(saved.order)) {
+              var ord = saved.order.filter(function (p) { return PANELS.indexOf(p) >= 0; });
+              PANELS.forEach(function (p) { if (ord.indexOf(p) < 0) ord.push(p); });
+              state.order = ord;
+            }
+            if (Array.isArray(saved.hidden)) {
+              state.hidden = saved.hidden.filter(function (p) { return PANELS.indexOf(p) >= 0; });
+            }
+            if (saved.open && typeof saved.open === "object") {
+              PANELS.forEach(function (p) {
+                if (typeof saved.open[p] === "boolean") state.open[p] = saved.open[p];
+              });
+            }
+            ["showAllRanking", "autoEnabled", "cleanupEnabled"].forEach(function (k) {
+              if (typeof saved[k] === "boolean") state[k] = saved[k];
+            });
+            if (typeof saved.autoTime === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(saved.autoTime)) {
+              state.autoTime = saved.autoTime;
+            }
+            if (saved.cancelled && typeof saved.cancelled === "object") state.cancelled = saved.cancelled;
+            if (saved.requested && typeof saved.requested === "object") state.requested = saved.requested;
+          }
+        } catch (e) { /* sin almacenamiento: la demo funciona igual en memoria */ }
+        function persist() {
+          try { window.localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+        }
+
+        function el(id) { return document.getElementById(id); }
+        function esc(s) {
+          return String(s).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        }
+
+        var CHEV_UP = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg>';
+        var CHEV_DOWN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>';
+        var EYE_OFF = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c5 0 8.5 4.5 9.5 7a12.6 12.6 0 0 1-2.9 3.9M6.6 6.9A12.4 12.4 0 0 0 2.5 12C3.5 14.5 7 19 12 19c1.5 0 2.9-.4 4.1-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+
+        /* ---------- Anillos y uso ---------- */
+        var CIRC = 2 * Math.PI * 52;
+        function renderUsage() {
+          var setRing = function (arcId, pctId, leftId, ringId, pct, name) {
+            var arc = el(arcId);
+            arc.setAttribute("stroke-dasharray", String(CIRC));
+            arc.setAttribute("stroke-dashoffset", String(CIRC * (1 - Math.min(100, Math.max(0, pct)) / 100)));
+            el(pctId).textContent = fmtPct(pct);
+            el(leftId).textContent = "queda " + fmtPct(Math.max(0, 100 - pct));
+            el(ringId).setAttribute("aria-label", name + ": " + fmtPct(pct) + " usado");
+          };
+          setRing("ring-weekly-arc", "weekly-pct", "weekly-left", "ring-weekly",
+            usage.weeklyUsedPct, "Límite semanal");
+          setRing("ring-extra-arc", "extra-pct", "extra-left", "ring-extra",
+            usage.extraUsedPct, "Tokens adicionales");
+          el("balance-pill").textContent = "quedan " + fmtNum(usage.balanceMillions) + " millones de tokens";
+          el("reset-when").textContent = fmtDateTime(usage.resetAt);
+          el("reset-until").textContent = " · " + untilLabel(usage.resetAt);
+          var progress = Math.min(1, Math.max(0, 1 - (usage.resetAt - Date.now()) / (7 * DAY)));
+          el("week-fill").style.width = (progress * 100) + "%";
+          el("week-bar").setAttribute("aria-valuenow", String(Math.round(progress * 100)));
+          el("week-text").textContent = "Semana actual: " + fmtPct(progress * 100) + " transcurrido";
+          el("data-time").textContent = dataTimeLabel(usage.updatedAt);
+          el("updated-line").textContent =
+            "Última actualización: " + fmtDateTime(usage.updatedAt) + " (hora de Madrid)";
+        }
+
+        var refreshing = false;
+        el("refresh-btn").addEventListener("click", function () {
+          if (refreshing) return;
+          refreshing = true;
+          var btn = el("refresh-btn");
+          btn.disabled = true;
+          btn.setAttribute("aria-label", "Actualizando");
+          el("refresh-short").textContent = "Actualizando…";
+          el("refresh-long").textContent = "Actualizando…";
+          var status = el("refresh-status");
+          status.hidden = false;
+          status.textContent = "Actualizando… consultando el uso de ejemplo.";
+          window.setTimeout(function () {
+            usage.weeklyUsedPct = Math.min(99, Math.round((usage.weeklyUsedPct + 0.4) * 10) / 10);
+            usage.extraUsedPct = Math.min(99, Math.round((usage.extraUsedPct + 0.2) * 10) / 10);
+            usage.balanceMillions = Math.max(0, Math.round((usage.balanceMillions - 0.3) * 10) / 10);
+            usage.updatedAt = Date.now();
+            renderUsage();
+            refreshing = false;
+            btn.disabled = false;
+            btn.setAttribute("aria-label", "Actualizar ahora");
+            el("refresh-short").textContent = "Actualizar";
+            el("refresh-long").textContent = "Actualizar ahora";
+            status.textContent = "Datos de ejemplo actualizados (simulación).";
+          }, 1100);
+        });
+
+        /* ---------- Registros de ejecuciones ---------- */
+        function runRows(list) {
+          return list.map(function (t) {
+            return '<li class="task-row"><div style="min-width:0">' +
+              '<p class="when tnum">' + esc(fmtDateTime(t.at)) + "</p>" +
+              '<p class="title">' + esc(t.title) + "</p>" +
+              '<p class="desc">' + esc(t.desc) + "</p></div>" +
+              '<span class="pill tnum ' + (t.kind === "script" ? "script" : "agent") + '">' +
+              esc(t.label) + "</span></li>";
+          }).join("");
+        }
+        function renderRuns() {
+          el("manual-list").innerHTML = runRows(manualRuns);
+          el("scheduled-list").innerHTML = runRows(scheduledRuns);
+          el("summary-ejecuciones").textContent =
+            manualRuns.length + " trabajos a petición · último: " + manualRuns[0].title;
+          el("summary-programadas").textContent =
+            scheduledRuns.length + " ejecuciones automáticas · limpieza de caché a las 08:00";
+        }
+
+        /* ---------- Clasificación ---------- */
+        function renderRanking() {
+          var shown = state.showAllRanking ? ranking : ranking.slice(0, 5);
+          el("ranking-list").innerHTML = shown.map(function (item, i) {
+            return '<li class="rank-row"><span class="rank-pos tnum">' + (i + 1) + "</span>" +
+              '<div class="rank-body"><p class="title">' + esc(item.title) + "</p>" +
+              '<p class="freq tnum">' + esc(item.freq) + " · ≈ " + fmtPct(item.share) +
+              " del consumo estimado</p>" +
+              '<p class="detail"><span class="k">Base del cálculo:</span> ' + esc(item.basis) + "</p>" +
+              '<p class="detail"><span class="k teal">Para reducirlo:</span> ' + esc(item.suggestion) +
+              "</p></div></li>";
+          }).join("");
+          el("ranking-more").textContent = state.showAllRanking
+            ? "Volver a mostrar hasta el quinto puesto"
+            : "Mostrar todas las tareas";
+          el("summary-clasificacion").textContent =
+            "1.º " + ranking[0].title + " · " + ranking[0].freq;
+        }
+        el("ranking-more").addEventListener("click", function () {
+          state.showAllRanking = !state.showAllRanking; persist(); renderRanking();
+        });
+
+        /* ---------- Tareas únicas ---------- */
+        function renderOneoff() {
+          el("oneoff-list").innerHTML = oneoffTasks.map(function (t) {
+            var action = state.cancelled[t.id]
+              ? '<span class="sent-pill">Solicitud enviada</span>'
+              : '<button type="button" class="btn-outline" data-cancel="' + t.id +
+                '" aria-label="Cancelar la tarea «' + esc(t.title) + '»">Cancelar</button>';
+            return '<li class="oneoff-row"><div class="body"><p class="title">' + esc(t.title) +
+              '</p><p class="when tnum">' + esc(fmtDateTime(t.at)) + " (hora de Madrid)</p></div>" +
+              action + "</li>";
+          }).join("");
+          Array.prototype.forEach.call(
+            el("oneoff-list").querySelectorAll("[data-cancel]"), function (btn) {
+              btn.addEventListener("click", function () {
+                state.cancelled[btn.getAttribute("data-cancel")] = true;
+                persist(); renderOneoff();
+              });
+            });
+          var pending = oneoffTasks.filter(function (t) { return !state.cancelled[t.id]; });
+          el("summary-unicas").textContent = pending.length
+            ? pending.length + (pending.length === 1 ? " tarea" : " tareas") +
+              " · próxima: " + fmtDateTime(pending[0].at)
+            : "Sin tareas pendientes";
+        }
+
+        /* ---------- Candidatos ---------- */
+        var STATUS = {
+          candidate: ["Candidato", "agent"],
+          implemented: ["Implementado", "script"],
+          incompatible: ["Incompatible", "amber"]
+        };
+        function cleanupStatusText() {
+          if (!state.autoEnabled) {
+            return "Ahora mismo está en pausa: la actualización automática está desactivada " +
+              "y en manual no se limpia.";
+          }
+          if (!state.cleanupEnabled) {
+            return "Ahora mismo está desactivada en la configuración de actualización automática.";
+          }
+          return "Próxima limpieza: " + fmtDateTime(nextAutoUpdate(state.autoTime)) +
+            " (hora de Madrid), junto con la actualización.";
+        }
+        function candidateRow(c) {
+          var st = STATUS[c.status];
+          var effect = c.effect + (c.dynamic === "cleanup" ? " " + cleanupStatusText() : "");
+          var extra = "";
+          if (c.status === "candidate") {
+            extra = state.requested[c.id]
+              ? '<p class="cand-sent">Solicitud enviada. Se implementará en la siguiente comprobación.</p>'
+              : '<button type="button" class="btn-teal" data-request="' + c.id +
+                '" aria-label="Solicitar conversión a script de «' + esc(c.title) +
+                '»">Solicitar conversión a script</button>';
+          }
+          return '<li class="cand-row"><div class="cand-head"><p class="title">' + esc(c.title) +
+            '</p><span class="pill ' + st[1] + '">' + st[0] + "</span></div>" +
+            '<p class="cand-effect"><span class="k">Efecto:</span> ' + esc(effect) + "</p>" +
+            extra + "</li>";
+        }
+        function renderCandidates() {
+          el("candidates-list").innerHTML = candidates.map(candidateRow).join("");
+          el("incompatible-list").innerHTML = incompatible.map(candidateRow).join("");
+          Array.prototype.forEach.call(
+            el("candidates-list").querySelectorAll("[data-request]"), function (btn) {
+              btn.addEventListener("click", function () {
+                state.requested[btn.getAttribute("data-request")] = true;
+                persist(); renderCandidates();
+              });
+            });
+          var impl = candidates.filter(function (c) { return c.status === "implemented"; }).length;
+          var cand = candidates.length - impl;
+          el("summary-candidatos").textContent =
+            impl + " implementados · " + cand + " candidatos · " +
+            incompatible.length + " incompatibles";
+        }
+
+        /* ---------- Configuración ---------- */
+        function renderConfig() {
+          var next = fmtDateTime(nextAutoUpdate(state.autoTime));
+          el("auto-switch").setAttribute("aria-checked", String(state.autoEnabled));
+          el("cleanup-switch").setAttribute("aria-checked", String(state.cleanupEnabled));
+          el("auto-desc").textContent = state.autoEnabled
+            ? "El medidor se actualiza una vez al día a la hora elegida."
+            : "Desactivada: el medidor solo se actualiza al pulsar «Actualizar ahora».";
+          el("cleanup-desc").textContent = !state.autoEnabled
+            ? "En pausa: sin actualización automática no hay limpieza; en manual no se limpia."
+            : state.cleanupEnabled
+              ? "Un script borra la caché y los temporales antiguos a la hora de la actualización."
+              : "Desactivada: no se borrará la caché en la actualización automática.";
+          el("auto-time").value = state.autoTime;
+          el("next-auto").textContent = state.autoEnabled
+            ? "Próxima actualización automática: " + next + " (hora de Madrid)"
+            : "Actualización automática desactivada: solo se actualiza con «Actualizar ahora».";
+          el("next-cleanup").textContent = !state.autoEnabled
+            ? "Limpieza de caché en pausa: se reanuda si activas la actualización automática."
+            : state.cleanupEnabled
+              ? "Próxima limpieza de caché: " + next + " (hora de Madrid), junto con la actualización."
+              : "Limpieza de caché desactivada.";
+          el("summary-configuracion").textContent = !state.autoEnabled
+            ? "Automática desactivada · solo manual · limpieza en pausa"
+            : "Automática diaria · " + state.autoTime + " · limpieza " +
+              (state.cleanupEnabled ? "activada" : "desactivada");
+        }
+        function configChanged() {
+          persist(); renderConfig(); renderCandidates();
+          el("config-notice").textContent = "Ajuste guardado en este navegador.";
+        }
+        el("auto-switch").addEventListener("click", function () {
+          state.autoEnabled = !state.autoEnabled; configChanged();
+        });
+        el("cleanup-switch").addEventListener("click", function () {
+          state.cleanupEnabled = !state.cleanupEnabled; configChanged();
+        });
+        el("auto-time").addEventListener("change", function (event) {
+          var value = event.target.value;
+          if (/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) {
+            state.autoTime = value; configChanged();
+          }
+        });
+
+        /* ---------- Plegar/desplegar tocando la cabecera (salvo «Anillo de uso») ---------- */
+        function renderOpen() {
+          PANELS.forEach(function (panel) {
+            if (panel === "anillos") return;
+            var section = document.querySelector('[data-panel="' + panel + '"]');
+            var open = state.open[panel] !== false;
+            section.classList.toggle("collapsed", !open);
+            var head = section.querySelector("[data-toggle]");
+            head.setAttribute("aria-expanded", String(open));
+            head.setAttribute("aria-label",
+              (open ? "Plegar" : "Desplegar") + " el panel «" + TITLES[panel] + "»");
+            head.querySelector(".chev").innerHTML = CHEV_DOWN;
+          });
+        }
+        Array.prototype.forEach.call(document.querySelectorAll("[data-toggle]"), function (head) {
+          head.addEventListener("click", function () {
+            var panel = head.getAttribute("data-toggle");
+            state.open[panel] = state.open[panel] === false;
+            persist(); renderOpen();
+          });
+        });
+
+        /* ---------- Orden, ocultar y restaurar paneles ---------- */
+        function visiblePanels() {
+          return state.order.filter(function (p) { return state.hidden.indexOf(p) < 0; });
+        }
+        function renderLayout() {
+          var container = el("panels");
+          state.order.forEach(function (panel) {
+            var section = container.querySelector('[data-panel="' + panel + '"]');
+            section.hidden = state.hidden.indexOf(panel) >= 0;
+            container.appendChild(section);
+          });
+          var visible = visiblePanels();
+          PANELS.forEach(function (panel) {
+            var box = document.querySelector('[data-controls="' + panel + '"]');
+            var index = visible.indexOf(panel);
+            box.innerHTML =
+              '<button type="button" class="icon-btn" data-move="-1" ' +
+                (index <= 0 ? "disabled " : "") +
+                'aria-label="Subir el panel «' + TITLES[panel] + '»" title="Subir el panel «' +
+                TITLES[panel] + '»">' + CHEV_UP + "</button>" +
+              '<button type="button" class="icon-btn" data-move="1" ' +
+                (index < 0 || index >= visible.length - 1 ? "disabled " : "") +
+                'aria-label="Bajar el panel «' + TITLES[panel] + '»" title="Bajar el panel «' +
+                TITLES[panel] + '»">' + CHEV_DOWN + "</button>" +
+              '<button type="button" class="icon-btn" data-hide="1" ' +
+                'aria-label="Ocultar el panel «' + TITLES[panel] + '»" title="Ocultar el panel «' +
+                TITLES[panel] + '»">' + EYE_OFF + "</button>";
+            Array.prototype.forEach.call(box.querySelectorAll("button"), function (btn) {
+              btn.addEventListener("click", function () {
+                if (btn.hasAttribute("data-hide")) {
+                  if (state.hidden.indexOf(panel) < 0) state.hidden.push(panel);
+                } else {
+                  var dir = Number(btn.getAttribute("data-move"));
+                  var vis = visiblePanels();
+                  var neighbour = vis[vis.indexOf(panel) + dir];
+                  if (!neighbour) return;
+                  var a = state.order.indexOf(panel), b = state.order.indexOf(neighbour);
+                  state.order[a] = neighbour; state.order[b] = panel;
+                }
+                persist(); renderLayout();
+              });
+            });
+          });
+          var hiddenBox = el("hidden-box");
+          if (state.hidden.length > 0) {
+            hiddenBox.innerHTML =
+              '<p class="title">Paneles ocultos</p>' +
+              '<p class="desc">Ocultar un panel no detiene las actualizaciones automáticas.</p>' +
+              '<div class="restore-row">' + state.hidden.map(function (panel) {
+                return '<button type="button" class="btn-restore" data-restore="' + panel +
+                  '" aria-label="Restaurar el panel «' + TITLES[panel] + '»">Restaurar «' +
+                  TITLES[panel] + "»</button>";
+              }).join("") + "</div>";
+            Array.prototype.forEach.call(
+              hiddenBox.querySelectorAll("[data-restore]"), function (btn) {
+                btn.addEventListener("click", function () {
+                  var panel = btn.getAttribute("data-restore");
+                  state.hidden = state.hidden.filter(function (p) { return p !== panel; });
+                  persist(); renderLayout();
+                });
+              });
+          } else {
+            hiddenBox.innerHTML =
+              '<p class="desc">Puedes reordenar los paneles con las flechas y ocultar los que no ' +
+              "necesites; toca la cabecera de un panel para plegarlo o desplegarlo. Se guarda " +
+              "en este navegador para la próxima vez.</p>";
+          }
+        }
+        el("reset-layout").addEventListener("click", function () {
+          state.order = PANELS.slice(); state.hidden = [];
+          persist(); renderLayout();
+        });
+
+        /* ---------- «Usar con tu Muse»: copiar el mensaje y abrir Muse ---------- */
+        var MUSE_PROMPT = [
+          "Crea para mí un medidor de uso de tokens como el de esta demostración:",
+          "https://medidor-uso-tokens-demo-lucia-mejias-projects.vercel.app",
+          "",
+          "Úsala solo como referencia visual y de funcionamiento. Todos los datos de la demo son de ejemplo e inventados: no los copies. Usa los datos reales de mi cuenta (mi uso, mis tareas programadas y mis ejecuciones) y, si algún dato no lo puedes obtener, dilo en la página en lugar de inventarlo. Muestra todas las horas en mi zona horaria.",
+          "",
+          "El medidor debe llevar estas secciones, en este orden inicial:",
+          "",
+          "1. «Anillo de uso», siempre desplegado: dos anillos, uno con el porcentaje usado de mi límite semanal y otro con el de mis tokens adicionales, indicando cuánto queda de cada uno, el saldo de tokens adicionales, cuándo se reinicia el límite semanal (con cuánto falta y una barra de progreso de la semana) y un botón «Actualizar ahora». Al actualizar, además de consultar el uso, comprueba también las solicitudes pendientes de cancelación y de conversión a script.",
+          "",
+          "2. «Últimas ejecuciones»: solo los trabajos que te pido a mano, como un registro con fecha, hora, descripción breve y una estimación orientativa de tokens por tarea, aclarando que no hay un conteo exacto por tarea.",
+          "",
+          "3. «Ejecuciones programadas»: solo las tareas automáticas y los detectores. Esta sección y la anterior deben estar siempre separadas y no mezclarse nunca: ningún trabajo a petición en la de programadas y ninguna tarea automática en la de últimas ejecuciones. Las comprobaciones hechas solo por script deben marcarse como 0 tokens.",
+          "",
+          "4. «Clasificación de consumo de tokens»: ranking de mis tareas periódicas ordenado por consumo estimado, calculado a partir de la frecuencia de cada tarea y aclarando que es una estimación, no una medición real. Cada puesto con su frecuencia, la base del cálculo y una sugerencia para reducir el consumo. Que se recalcula en cada actualización del uso y se pueda ver entero o solo hasta el quinto puesto.",
+          "",
+          "5. «Tareas programadas para una fecha y hora concretas»: mis tareas únicas pendientes, cada una cancelable desde la página. Al pulsar «Cancelar» se registra la solicitud y la tarea se cancela de verdad en la siguiente comprobación, al actualizar el uso.",
+          "",
+          "6. «Candidatos a convertirse en scripts»: qué tareas periódicas podrían pasar a script para no gastar tokens, con el efecto esperado y un botón para solicitar la conversión, que se implementa en la siguiente comprobación. Incluye una subsección «Conversión incompatible» con las tareas evaluadas que no se pueden convertir y el motivo de cada una, también en el futuro.",
+          "",
+          "7. «Configuración de actualización automática»: actualización automática diaria activada de inicio, con interruptor y hora configurable (por defecto a las 8:00 de mi zona). Dentro de esta misma sección, una fila «Limpieza diaria de caché» con su interruptor, ligada a esa configuración: la limpieza se hace a la misma hora que la actualización automática; si cambio la hora, cambia conmigo; si desactivo la actualización automática o la limpieza, no se hace, y la página lo dice claramente. El resultado de la limpieza aparece en «Ejecuciones programadas».",
+          "",
+          "Además:",
+          "- Todas las secciones se abren y se cierran tocando su cabecera, con una animación suave, salvo «Anillo de uso», que queda siempre abierto. Al cerrar una sección se ve su título con un resumen cortito, y se guarda cómo las dejo.",
+          "- Los paneles se pueden reordenar con flechas y ocultar, con forma de restaurarlos y de volver al orden inicial; la disposición se guarda para la próxima vez.",
+          "- Diseño oscuro, limpio y responsive, pensado para verse bien en el móvil sin desplazamiento lateral.",
+          "",
+          "Cuando esté creado, enséñamelo y dime qué datos son reales y cuáles, si los hay, no has podido obtener."
+        ].join("\n");
+
+        var promptFallback = el("prompt-fallback");
+        var promptText = el("prompt-text");
+        var museStatus = el("use-muse-status");
+        promptText.value = MUSE_PROMPT;
+
+        function showPromptFallback(selectIt) {
+          promptFallback.hidden = false;
+          el("show-prompt-btn").setAttribute("aria-expanded", "true");
+          if (selectIt) {
+            promptText.focus();
+            promptText.select();
+          }
+        }
+        function copyPrompt() {
+          var done = function () {
+            museStatus.hidden = false;
+            museStatus.textContent = "Mensaje copiado: pégalo en tu Muse";
+          };
+          var failed = function () {
+            museStatus.hidden = false;
+            museStatus.textContent =
+              "No se pudo copiar automáticamente: copia el mensaje de abajo y pégalo en tu Muse.";
+            showPromptFallback(false);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(MUSE_PROMPT).then(done, failed);
+          } else {
+            showPromptFallback(true);
+            var ok = false;
+            try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+            if (ok) { done(); } else { failed(); }
+          }
+        }
+        /* El enlace abre Muse en una pestaña nueva; el clic copia el mensaje a la vez,
+           así la confirmación queda visible aquí al volver. */
+        el("use-muse-btn").addEventListener("click", copyPrompt);
+        el("copy-prompt-btn").addEventListener("click", copyPrompt);
+        el("show-prompt-btn").addEventListener("click", function () {
+          if (promptFallback.hidden) {
+            showPromptFallback(true);
+          } else {
+            promptFallback.hidden = true;
+            this.setAttribute("aria-expanded", "false");
+          }
+        });
+        promptText.addEventListener("click", function () { promptText.select(); });
+
+        renderUsage();
+        renderRuns();
+        renderRanking();
+        renderOneoff();
+        renderCandidates();
+        renderConfig();
+        renderOpen();
+        renderLayout();
+        window.setInterval(function () { renderUsage(); renderConfig(); }, 60000);
+      })();
+    </script>
+  </body>
+</html>

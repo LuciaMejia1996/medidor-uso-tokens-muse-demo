@@ -1,4 +1,4 @@
-# Medidor de uso de tokens (demo)
+# Medidor de uso de tokens de muse (demo)
 
 Copia de demostración de un medidor de uso de tokens de Muse, con **datos de ejemplo** para invitados. Ningún dato es real ni pertenece a ninguna cuenta.
 

@@ -90,7 +90,7 @@
         .panel-head.compact h2 { font-size: 1rem; }
         .toggle-head .summary { white-space: normal; overflow: visible; text-overflow: clip; }
       }
-      /* Iconito con el avatar de Muse junto a «Uso de Muse». */
+      /* Iconito con el personaje predeterminado de Muse junto a «Uso de Muse». */
       .muse-avatar {
         height: 2.5rem; width: 2.5rem; flex-shrink: 0; border-radius: 999px;
         object-fit: cover; box-shadow: 0 0 0 1px var(--border);
@@ -306,6 +306,17 @@
         padding: 0.4rem 0.9rem; font-size: 0.875rem; font-weight: 600;
       }
       .cand-sent { margin: 0.5rem 0 0; font-size: 0.75rem; font-weight: 500; color: var(--amber); }
+      .script-row { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.75rem 0; }
+      .script-row .body { flex: 1; min-width: 0; }
+      .script-row .title { margin: 0; font-size: 0.875rem; font-weight: 600; overflow-wrap: break-word; }
+      .script-row .desc { margin: 0.15rem 0 0; font-size: 0.75rem; line-height: 1.6; color: var(--dim); overflow-wrap: break-word; }
+      @media (min-width: 1024px) { .script-row .title { font-size: 0.95rem; } .script-row .desc { font-size: 0.8rem; } }
+      .btn-delete {
+        flex-shrink: 0; border-radius: 999px; border: 1px solid var(--amber);
+        background: transparent; padding: 0.4rem 0.9rem;
+        font-size: 0.875rem; font-weight: 600; color: var(--amber);
+      }
+      .btn-delete:hover { background: var(--amber-soft); }
 
       .config-body { margin-top: 0.75rem; display: flex; flex-direction: column; gap: 1rem; }
       .config-row { display: flex; align-items: center; gap: 0.75rem; }
@@ -441,7 +452,7 @@
         <!-- 1 · Uso de Muse (siempre desplegado) -->
         <section class="panel" data-panel="anillos" aria-label="Uso de Muse">
           <div class="panel-head compact">
-            <img class="muse-avatar" src="data:image/webp;base64,UklGRkoFAABXRUJQVlA4ID4FAABwGgCdASpUAFQAPpE8mUiloyIhLHN8uLASCWMAyjCAUbXU+Dlbz7TZfkQ9lGK0h5T/R8mH1T7BHSN9BP9nUWj5h9kgZKxT8Z+Nps7Rw6OQFwi1CDFuDZelKCpOGyanroVnzJvpSfyYJRpOp1ET+bKXOW2ehrV2uGk/RvgMvz+lphJN4a3G1Mzus7nsQvhxK9gzSIyPk53nP6Kh/uVfVOcCxfO7I1lssbg09UHTPmrxSzMBps7jTiVifDFECtH3R/fcs1ssd7Y60NL65/s6QqfXQv/PHpvzDZczr0kAAP79mfGAcuNZhfCJZRu8CmbeRMRrVqruC7LYJO+EJjE18CVxpo2qvj6FzIyGqlML1baZJIiGlv4HpVtLxyVTwvIAaWfX67TbXcUIBkF/R2wIfZK9e3CY0jL3OXcIJqvlIt5S+pu/KJ0OUfv+VS3oQ0T11RTaaAn7KKPrRQSRish0PCnmDLQbCTM4+V6oM0xmzws9OUXkb5T+vwNDdKh3ThZbkPdf5bI0YhxauAf+rqcQljU+mdfYM0P/rdB98HP6zCuY8PaEC+mxAig8WVhjosS9ibTqP0RkSbBmnddwURE0QTb+eKozr9fnL5xAABSR3SVRegSwCRKUzWUckJk1m/nexkPSxQ7jAuFbG/6rWnV79iJ+eQfAZHoG4T6Tsl3/Vl3NHI7hoJRGwQBXNO/KmW3/8q6N/+5Af1nypjxHbijApkbHS5G/i3KgQgoUkzF5t/4onQA1XRgKSkBAJipIxmjqfHEPZET0Jo0kAlh8YuhDl/Yql0vZQPCMj1dOf0b8NldbT105lra8GnkSncSAuRCoBZRUQIBB7OJ7+ZH0R5tFJ+J/Njp/lqWztG1Wp2Ow/fkg6fWXB48tMlZy4JPwaRihxwxWgy4iXjsNd+QRl8fWPcaQeccDxg10QiaXxFHAYRb95vbtV13jayryZXxsOt2Le5iw9lbpIiVuVjx6l98WlfLd1se2V+le4xO7kMztC1TR4nOWNpK98YG/58BZ8a6U01qH+MQkAM69bORuLlfesS8bMlGnvtSRQpQbhWid5+zIKZ6/vtxod+D9ia0x93F1tVLQ5noCoK/gGVjWajqxSw7b05ByG0QxrfopHmXvBkEDxzQRxZwu2wchINzrF3mna/1SFqQP11sD8/msUEIdoT9tdpxi2Rfu2C6sZtPP6EDPhija7SBsDOb/TuSfzPrXSz8RO5wSpl14RzSBMlevqWQygf4cDUE/+pghhO2Yk+NmdJk7xfla9S6m0p13VvHCEg55iXsJFg46udCcSgFAjVhISQEFWtPM/a/EGwqRVNhzlVsoWRJI14i8Jh7S8klCC1UNMh0a+SSW058SWpron9U66LTdEnRBzA+rx6R/4rQ1yk11J5ArFNhOVZBDl0MHqJDhd0xLQ1cwfaejufrlYPIz69skYRQHIjmHDWgn7S1KyZk1fLCsxzDTMzS952HGKnJR1zAVibWWIAh5Qme8GfNXb0GQ8n1py5SuvhoeOtJrYq6z7670g7dvB1iLeJZD5XDMvc5DRpAjx/+KppCwlUFr8DvsUZcBaQXG7eO2kTVdxVzpC4rOpcOtKbKQx43RqzHSyCiOirvqTEx24+REG2+wWk3wK977C3orKzhJBkC5wsAQBCl3jF5V9e+TyImDqkf0y2aABOBqoR++bNSekyzUkqPO4zU9fjpVh3GY0nCXZFquS4qP1bOYLsuhjiozoErai+Pm4UmrGnfx6jACRmSM+at4KAA/MGH8BIgQZ8XsduAaB1K6GjYBkGehAAAA" alt="Avatar de tu Muse" width="84" height="84" />
+            <img class="muse-avatar" src="data:image/webp;base64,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" alt="Icono predeterminado de Muse" width="176" height="176" />
             <h2>Uso de Muse</h2>
             <div class="controls" data-controls="anillos"></div>
           </div>
@@ -589,8 +600,12 @@
               Es una <strong>estimación basada en la frecuencia</strong> de cada tarea, no una
               medición real del consumo. Se recalcula en cada actualización del uso.
             </p>
-            <ol class="rows" id="ranking-list"></ol>
-            <button type="button" class="btn-wide" id="ranking-more"></button>
+            <div class="row-scroll-wrap">
+              <div class="row-scroll" data-scroll data-count="8" data-label="Clasificación de consumo de tokens">
+                <ol class="rows" id="ranking-list"></ol>
+              </div>
+              <div class="scroll-fade" hidden aria-hidden="true"></div>
+            </div>
           </div></div>
         </section>
 
@@ -636,7 +651,7 @@
           </div>
           <div class="panel-body" id="body-candidatos"><div class="panel-body-inner">
             <div class="row-scroll-wrap">
-              <div class="row-scroll" data-scroll data-count="8" data-label="Candidatos a convertirse en scripts">
+              <div class="row-scroll" data-scroll data-count="5" id="candidates-scroll" data-label="Candidatos a convertirse en scripts">
                 <div>
                   <ul class="rows" id="candidates-list"></ul>
                   <div class="sub-block">
@@ -654,7 +669,37 @@
           </div></div>
         </section>
 
-        <!-- 7 · Configuración -->
+        <!-- 7 · Scripts implementados -->
+        <section class="panel" data-panel="scripts" aria-label="Scripts implementados">
+          <div class="panel-head">
+            <button type="button" class="toggle-head" data-toggle="scripts"
+              aria-expanded="true" aria-controls="body-scripts">
+              <span class="titles">
+                <span class="panel-title">Scripts implementados</span>
+                <span class="summary tnum" id="summary-scripts"></span>
+              </span>
+              <span class="chev" aria-hidden="true"></span>
+            </button>
+            <div class="controls" data-controls="scripts"></div>
+          </div>
+          <div class="panel-body" id="body-scripts"><div class="panel-body-inner">
+            <p class="note">
+              Tareas que ya funcionan como script: no gastan tokens del agente. Si eliminas
+              una, vuelve a «Candidatos a convertirse en scripts» con su botón habilitado.
+            </p>
+            <div class="row-scroll-wrap">
+              <div class="row-scroll teal" data-scroll data-count="3" id="scripts-scroll" data-label="Scripts implementados">
+                <ul class="rows" id="scripts-list"></ul>
+              </div>
+              <div class="scroll-fade" hidden aria-hidden="true"></div>
+            </div>
+            <p class="note" id="scripts-empty" hidden style="margin-top: 0.5rem">
+              Todavía no hay scripts implementados.
+            </p>
+          </div></div>
+        </section>
+
+        <!-- 8 · Configuración -->
         <section class="panel" data-panel="configuracion" aria-label="Configuración de actualización automática">
           <div class="panel-head">
             <button type="button" class="toggle-head" data-toggle="configuracion"
@@ -1020,7 +1065,7 @@
 
         /* ---------- Estado del visitante (disposición y ajustes de la demo) ---------- */
         var PANELS = ["anillos", "ejecuciones", "programadas", "clasificacion",
-          "unicas", "candidatos", "configuracion"];
+          "unicas", "candidatos", "scripts", "configuracion"];
         var TITLES = {
           anillos: "Uso de Muse",
           ejecuciones: "Últimas ejecuciones",
@@ -1028,13 +1073,14 @@
           clasificacion: "Clasificación de consumo de tokens",
           unicas: "Tareas programadas para una fecha y hora concretas",
           candidatos: "Candidatos a convertirse en scripts",
+          scripts: "Scripts implementados",
           configuracion: "Configuración de actualización automática"
         };
         var state = {
           order: PANELS.slice(), hidden: [], open: {},
           showAllRanking: false, autoEnabled: true, autoTime: "08:00",
           timezone: DEFAULT_TZ,
-          cleanupEnabled: true, cancelled: {}, requested: {}
+          cleanupEnabled: true, cancelled: {}, requested: {}, removedScripts: {}
         };
         PANELS.forEach(function (p) { state.open[p] = true; });
         var STORE_KEY = "medidor-tokens-demo-v2";
@@ -1065,6 +1111,7 @@
             }
             if (saved.cancelled && typeof saved.cancelled === "object") state.cancelled = saved.cancelled;
             if (saved.requested && typeof saved.requested === "object") state.requested = saved.requested;
+            if (saved.removedScripts && typeof saved.removedScripts === "object") state.removedScripts = saved.removedScripts;
           }
         } catch (e) { /* sin almacenamiento: la demo funciona igual en memoria */ }
         function persist() {
@@ -1219,8 +1266,7 @@
 
         /* ---------- Clasificación ---------- */
         function renderRanking() {
-          var shown = state.showAllRanking ? ranking : ranking.slice(0, 5);
-          el("ranking-list").innerHTML = shown.map(function (item, i) {
+          el("ranking-list").innerHTML = ranking.map(function (item, i) {
             return '<li class="rank-row"><span class="rank-pos tnum">' + (i + 1) + "</span>" +
               '<div class="rank-body"><p class="title">' + esc(item.title) + "</p>" +
               '<p class="freq tnum">' + esc(item.freq) + " · ≈ " + fmtPct(item.share) +
@@ -1229,15 +1275,10 @@
               '<p class="detail"><span class="k teal">Para reducirlo:</span> ' + esc(item.suggestion) +
               "</p></div></li>";
           }).join("");
-          el("ranking-more").textContent = state.showAllRanking
-            ? "Volver a mostrar hasta el quinto puesto"
-            : "Mostrar todas las tareas";
           el("summary-clasificacion").textContent =
             "1.º " + ranking[0].title + " · " + ranking[0].freq;
+          measureScrolls();
         }
-        el("ranking-more").addEventListener("click", function () {
-          state.showAllRanking = !state.showAllRanking; persist(); renderRanking();
-        });
 
         /* ---------- Tareas únicas ---------- */
         function renderOneoff() {
@@ -1299,9 +1340,35 @@
             '<p class="cand-effect"><span class="k">Efecto:</span> ' + esc(effect) + "</p>" +
             extra + "</li>";
         }
+        function implementedScripts() {
+          return candidates.filter(function (c) {
+            return c.status === "implemented" && !state.removedScripts[c.id];
+          });
+        }
+        function visibleCandidates() {
+          return candidates.filter(function (c) {
+            return c.status === "candidate" ||
+              (c.status === "implemented" && state.removedScripts[c.id]);
+          }).map(function (c) {
+            /* Una implementada eliminada vuelve como candidata, con el botón habilitado. */
+            return c.status === "implemented"
+              ? { id: c.id, title: c.title, status: "candidate", dynamic: c.dynamic, effect: c.effect }
+              : c;
+          });
+        }
+        function scriptRow(c) {
+          var desc = c.effect + (c.dynamic === "cleanup" ? " " + cleanupStatusText() : "");
+          return '<li class="script-row"><div class="body"><p class="title">' + esc(c.title) +
+            '</p><p class="desc">' + esc(desc) + "</p></div>" +
+            '<button type="button" class="btn-delete" data-delete-script="' + c.id +
+            '" aria-label="Eliminar el script «' + esc(c.title) + '»">Eliminar</button></li>';
+        }
         function renderCandidates() {
-          el("candidates-list").innerHTML = candidates.map(candidateRow).join("");
+          var cand = visibleCandidates();
+          var impl = implementedScripts();
+          el("candidates-list").innerHTML = cand.map(candidateRow).join("");
           el("incompatible-list").innerHTML = incompatible.map(candidateRow).join("");
+          el("candidates-scroll").setAttribute("data-count", String(cand.length + incompatible.length));
           Array.prototype.forEach.call(
             el("candidates-list").querySelectorAll("[data-request]"), function (btn) {
               btn.addEventListener("click", function () {
@@ -1309,11 +1376,25 @@
                 persist(); renderCandidates();
               });
             });
-          var impl = candidates.filter(function (c) { return c.status === "implemented"; }).length;
-          var cand = candidates.length - impl;
           el("summary-candidatos").textContent =
-            impl + " implementados · " + cand + " candidatos · " +
+            cand.length + (cand.length === 1 ? " candidato" : " candidatos") + " · " +
             incompatible.length + " incompatibles";
+          el("scripts-list").innerHTML = impl.map(scriptRow).join("");
+          el("scripts-scroll").setAttribute("data-count", String(impl.length));
+          el("scripts-empty").hidden = impl.length > 0;
+          Array.prototype.forEach.call(
+            el("scripts-list").querySelectorAll("[data-delete-script]"), function (btn) {
+              btn.addEventListener("click", function () {
+                var id = btn.getAttribute("data-delete-script");
+                state.removedScripts[id] = true;
+                delete state.requested[id];
+                persist(); renderCandidates();
+              });
+            });
+          el("summary-scripts").textContent = impl.length
+            ? impl.length + (impl.length === 1 ? " script" : " scripts") +
+              " · 0 tokens del agente"
+            : "Sin scripts implementados";
           measureScrolls();
         }
 
@@ -1528,13 +1609,15 @@
           "",
           "3. «Ejecuciones programadas»: solo las tareas automáticas y los detectores. Esta sección y la anterior deben estar siempre separadas y no mezclarse nunca: ningún trabajo a petición en la de programadas y ninguna tarea automática en la de últimas ejecuciones (en escritorio van lado a lado, cada una en su columna). Las comprobaciones hechas solo por script deben marcarse como 0 tokens. También aquí se ven 3 elementos en escritorio y 2 en el móvil, con desplazamiento interno para el resto.",
           "",
-          "4. «Clasificación de consumo de tokens»: ranking de mis tareas periódicas ordenado por consumo estimado, calculado a partir de la frecuencia de cada tarea y aclarando que es una estimación, no una medición real. Cada puesto con su frecuencia, la base del cálculo y una sugerencia para reducir el consumo. Que se recalcula en cada actualización del uso y se pueda ver entero o solo hasta el quinto puesto.",
+          "4. «Clasificación de consumo de tokens»: ranking de mis tareas periódicas ordenado por consumo estimado, calculado a partir de la frecuencia de cada tarea y aclarando que es una estimación, no una medición real. Cada puesto con su frecuencia, la base del cálculo y una sugerencia para reducir el consumo. Que se recalcula en cada actualización del uso. Se ven 3 puestos en escritorio y 2 en el móvil, y el resto se alcanza con desplazamiento interno; si hay ese número o menos, altura natural, sin desplazamiento interno.",
           "",
           "5. «Tareas programadas para una fecha y hora concretas»: mis tareas únicas pendientes, cada una cancelable desde la página. Al pulsar «Cancelar» se registra la solicitud y la tarea se cancela de verdad en la siguiente comprobación, al actualizar el uso. Si hay más de 3 en escritorio o más de 2 en el móvil, el resto se ve con desplazamiento interno; si no, altura natural.",
           "",
-          "6. «Candidatos a convertirse en scripts»: qué tareas periódicas podrían pasar a script para no gastar tokens, con el efecto esperado y un botón para solicitar la conversión, que se implementa en la siguiente comprobación. Incluye una subsección «Conversión incompatible» con las tareas evaluadas que no se pueden convertir y el motivo de cada una, también en el futuro. Se ven 3 tarjetas en escritorio y 2 en el móvil, contando candidatos, implementados e incompatibles, y el resto —incluida la subsección de incompatibles— se alcanza con desplazamiento interno.",
+          "6. «Candidatos a convertirse en scripts»: qué tareas periódicas podrían pasar a script para no gastar tokens, con el efecto esperado y un botón para solicitar la conversión, que se implementa en la siguiente comprobación. Incluye una subsección «Conversión incompatible» con las tareas evaluadas que no se pueden convertir y el motivo de cada una, también en el futuro. Aquí solo van los candidatos y los incompatibles: los ya implementados van en la sección siguiente. Se ven 3 tarjetas en escritorio y 2 en el móvil, contando candidatos e incompatibles, y el resto —incluida la subsección de incompatibles— se alcanza con desplazamiento interno; si hay ese número o menos, altura natural.",
           "",
-          "7. «Configuración de actualización automática»: lo primero es la «Hora de actualización» (por defecto a las 8:00), con un seleccionable de zona horaria como el de Google Calendar justo debajo —lista completa de zonas con su GMT actual y buscador, también en el móvil— en vez de una hora fija de una ciudad. Después, el interruptor de actualización automática diaria, activada de inicio, y dentro de esta misma sección una fila «Limpieza diaria de caché» con su interruptor, ligada a esa configuración: la limpieza se hace a la misma hora y en la misma zona que la actualización automática; si cambio la hora o la zona, cambia conmigo; si desactivo la actualización automática o la limpieza, no se hace, y la página lo dice claramente, con la próxima actualización y la próxima limpieza según la zona elegida. El resultado de la limpieza aparece en «Ejecuciones programadas».",
+          "7. «Scripts implementados»: las tareas que ya se pudieron hacer script, cada una con su título, una pequeña descripción y, al lado, un botón «Eliminar». Si elimino una de esta sección, la tarea vuelve a «Candidatos a convertirse en scripts» con el botón «Solicitar conversión a script» habilitado de nuevo (y al solicitarla pasa a «Solicitud enviada», como las demás). También aquí se ven 3 elementos en escritorio y 2 en el móvil, con desplazamiento interno para el resto; si hay ese número o menos, altura natural.",
+          "",
+          "8. «Configuración de actualización automática»: lo primero es la «Hora de actualización» (por defecto a las 8:00), con un seleccionable de zona horaria como el de Google Calendar justo debajo —lista completa de zonas con su GMT actual y buscador, también en el móvil— en vez de una hora fija de una ciudad. Después, el interruptor de actualización automática diaria, activada de inicio, y dentro de esta misma sección una fila «Limpieza diaria de caché» con su interruptor, ligada a esa configuración: la limpieza se hace a la misma hora y en la misma zona que la actualización automática; si cambio la hora o la zona, cambia conmigo; si desactivo la actualización automática o la limpieza, no se hace, y la página lo dice claramente, con la próxima actualización y la próxima limpieza según la zona elegida. El resultado de la limpieza aparece en «Ejecuciones programadas».",
           "",
           "Además:",
           "- Todas las secciones se abren y se cierran tocando su cabecera, con una animación suave, salvo «Uso de Muse», que queda siempre abierto. Al cerrar una sección se ve su título con un resumen cortito, y se guarda cómo las dejo.",

@@ -19,6 +19,13 @@
         --text: #f5ecef;
         --dim: #b8a3ad;
         --border: #3a2c34;
+        /* Borde de controles: >=3:1 sobre superficie y superficie-alt
+           (WCAG 1.4.11 / EN 301 549 9.1.4.11). El --border suave queda
+           solo para separadores decorativos. */
+        --control-border: #96788a;
+        --track: #86687a;
+        --amber-border: #b8912f;
+        --error: #ffb3c2;
         --accent: #e87dab;
         --accent-soft: #3d2431;
         --on-accent: #2b1220;
@@ -48,17 +55,34 @@
       @media (min-width: 1024px) {
         main { max-width: 72rem; padding: 1.5rem 1.5rem 2.5rem; }
       }
-      :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .sr-only {
+        position: absolute !important; width: 1px; height: 1px; padding: 0;
+        margin: -1px; overflow: hidden; clip: rect(0 0 0 0);
+        clip-path: inset(50%); white-space: nowrap; border: 0;
+      }
+      .skip-link {
+        position: absolute; left: 0.75rem; top: -4rem; z-index: 70;
+        background: var(--accent); color: var(--on-accent);
+        padding: 0.6rem 1rem; border-radius: 999px; font-weight: 700;
+        text-decoration: none;
+      }
+      .skip-link:focus-visible { top: 0.75rem; }
+      main:focus, .modal-head h2:focus { outline: none; }
+      /* Estado que recibe el foco tras cancelar/solicitar (tabindex=-1). */
+      .js-focus:focus { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .row-scroll-wrap:focus-within .scroll-fade { opacity: 0; }
+      .row-scroll :focus-visible { scroll-margin-block: 1.5rem; }
 
       .demo-band {
         display: flex; align-items: center; gap: 0.6rem;
         background: var(--amber-soft); color: var(--amber);
-        border: 1px solid #57451a; border-radius: var(--radius);
+        border: 1px solid var(--amber-border); border-radius: var(--radius);
+        flex-wrap: wrap;
         padding: 0.65rem 0.9rem; margin-bottom: 0.75rem;
         font-size: 0.85rem; line-height: 1.4;
       }
-      .demo-band strong { white-space: nowrap; }
-      .demo-band span { color: #e8d9b0; }
+      .demo-band span { color: #e8d9b0; min-width: 0; }
 
       .panels { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 0.75rem; }
       /* Escritorio: dos columnas en el orden guardado, con «Uso de Muse»
@@ -80,6 +104,7 @@
 
       .panel-head { display: flex; align-items: center; gap: 0.25rem; }
       .panel-head h2 { font-size: 0.95rem; line-height: 1.35; font-weight: 700; margin: 0; }
+      .panel-head h2.panel-heading { flex: 1; min-width: 0; display: flex; }
       .panel-head.compact { align-items: flex-start; }
       .panel-head.compact h2 {
         flex-shrink: 0; font-size: 0.9rem; white-space: nowrap;
@@ -88,12 +113,11 @@
       @media (min-width: 1024px) {
         .panel-head h2, .toggle-head .panel-title { font-size: 1rem; }
         .panel-head.compact h2 { font-size: 1rem; }
-        .toggle-head .summary { white-space: normal; overflow: visible; text-overflow: clip; }
       }
       /* Iconito con el personaje predeterminado de Muse junto a «Uso de Muse». */
       .muse-avatar {
         height: 2.5rem; width: 2.5rem; flex-shrink: 0; border-radius: 999px;
-        object-fit: cover; box-shadow: 0 0 0 1px var(--border);
+        object-fit: cover; box-shadow: 0 0 0 1px var(--control-border);
       }
       @media (min-width: 1024px) { .muse-avatar { height: 2.75rem; width: 2.75rem; } }
       .controls { display: flex; flex-shrink: 0; align-items: center; margin-left: auto; }
@@ -106,11 +130,11 @@
       /* Engranaje rosa de configuración, alineado con flechas y ojo. */
       .icon-btn.gear { color: var(--accent); }
       .icon-btn.gear:hover { background: var(--accent-soft); color: var(--accent); }
-      .icon-btn:disabled { opacity: 0.3; }
+      .icon-btn:disabled { opacity: 0.45; }
 
       /* Cabecera plegable: tocar para abrir/cerrar (todos salvo «Uso de Muse») */
       .toggle-head {
-        display: flex; flex: 1; min-width: 0; align-items: center; gap: 0.5rem;
+        display: flex; flex: 1; width: 100%; min-width: 0; align-items: center; gap: 0.5rem;
         border: 0; background: transparent; color: inherit; text-align: left;
         padding: 0.25rem 0; border-radius: 0.5rem;
         -webkit-tap-highlight-color: transparent;
@@ -119,8 +143,8 @@
       .toggle-head .titles { flex: 1; min-width: 0; }
       .toggle-head .panel-title { display: block; font-size: 0.95rem; line-height: 1.35; font-weight: 700; }
       .toggle-head .summary {
-        display: block; font-size: 0.75rem; color: var(--dim);
-        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 0.1rem;
+        display: block; font-size: 0.75rem; line-height: 1.45; color: var(--dim);
+        overflow-wrap: break-word; margin-top: 0.1rem;
       }
       section.panel:not(.collapsed) .toggle-head .summary { display: none; }
       .toggle-head .chev {
@@ -155,7 +179,8 @@
         padding: 0.5rem 1rem; font-size: 0.85rem; font-weight: 600; white-space: nowrap;
       }
       @media (min-width: 1024px) { .btn-accent { padding: 0.5rem 1.25rem; font-size: 0.875rem; } }
-      .data-time { font-size: 0.68rem; line-height: 1; white-space: nowrap; color: var(--dim); }
+      .btn-accent[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+      .data-time { font-size: 0.68rem; line-height: 1.3; color: var(--dim); }
       @media (min-width: 1024px) { .data-time { font-size: 0.75rem; } }
 
       .rings { margin-top: 0.75rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; align-items: start; }
@@ -180,23 +205,23 @@
         .ring .used { font-size: 0.875rem; }
       }
       .ring .used { margin-top: 0.25rem; font-size: 0.75rem; color: var(--dim); }
-      .ring-label { margin: 0.5rem 0 0; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+      .ring-label { margin: 0.5rem 0 0; font-size: 0.85rem; font-weight: 600; overflow-wrap: break-word; }
       @media (min-width: 640px) { .ring-label { font-size: 0.875rem; } }
       @media (min-width: 1024px) {
         .ring-label { margin-top: 0.75rem; font-size: 1rem; }
         .ring-left { font-size: 0.875rem; }
       }
-      .ring-left { margin: 0; font-size: 0.75rem; color: var(--dim); white-space: nowrap; }
+      .ring-left { margin: 0; font-size: 0.75rem; color: var(--dim); overflow-wrap: break-word; }
 
       .reset-block { margin-top: 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
       @media (min-width: 1024px) { .reset-block { margin-top: 1.5rem; } .reset-text, .week-text { font-size: 0.875rem; } }
       .reset-text { margin: 0; font-size: 0.75rem; line-height: 1.6; color: var(--dim); }
-      .reset-text .when { font-weight: 500; white-space: nowrap; color: var(--text); }
-      .week-bar { margin-top: 0.4rem; height: 0.375rem; overflow: hidden; border-radius: 999px; background: var(--border); }
+      .reset-text .when { font-weight: 500; color: var(--text); }
+      .week-bar { margin-top: 0.4rem; height: 0.375rem; overflow: hidden; border-radius: 999px; background: var(--track); }
       .week-bar > div { height: 100%; border-radius: 999px; background: var(--accent); }
       .week-text { margin: 0.25rem 0 0; font-size: 0.75rem; color: var(--dim); }
       .balance-pill {
-        margin: 0; border-radius: 999px; background: var(--teal-soft); color: var(--teal);
+        margin: 0; border: 1px solid var(--teal); border-radius: 999px; background: var(--teal-soft); color: var(--teal);
         padding: 0.4rem 0.75rem; text-align: center; font-size: 0.75rem;
         line-height: 1.4; font-weight: 600;
       }
@@ -220,9 +245,9 @@
       .task-row .title { margin: 0.15rem 0 0; font-size: 0.875rem; line-height: 1.4; font-weight: 600; overflow-wrap: break-word; }
       .task-row .desc { margin: 0.15rem 0 0; font-size: 0.75rem; line-height: 1.6; color: var(--dim); overflow-wrap: break-word; }
       .pill {
-        flex-shrink: 0; align-self: start; border-radius: 999px;
+        flex-shrink: 0; align-self: start; border: 1px solid currentColor; border-radius: 999px;
         padding: 0.25rem 0.65rem; font-size: 0.75rem; line-height: 1.4;
-        font-weight: 600; white-space: nowrap;
+        font-weight: 600; text-align: center; overflow-wrap: break-word;
       }
       .pill.agent { background: var(--accent-soft); color: var(--accent); }
       .pill.script { background: var(--teal-soft); color: var(--teal); }
@@ -236,19 +261,19 @@
       .row-scroll.scrollable {
         overflow-y: auto; padding-right: 0.5rem;
         scrollbar-width: thin;
-        scrollbar-color: color-mix(in srgb, var(--accent) 55%, transparent) transparent;
+        scrollbar-color: color-mix(in srgb, var(--accent) 80%, transparent) transparent;
       }
       .row-scroll.scrollable.teal {
-        scrollbar-color: color-mix(in srgb, var(--teal) 55%, transparent) transparent;
+        scrollbar-color: color-mix(in srgb, var(--teal) 80%, transparent) transparent;
       }
       .row-scroll.scrollable::-webkit-scrollbar { width: 6px; }
       .row-scroll.scrollable::-webkit-scrollbar-track { background: transparent; }
       .row-scroll.scrollable::-webkit-scrollbar-thumb {
         border-radius: 999px;
-        background: color-mix(in srgb, var(--accent) 55%, transparent);
+        background: color-mix(in srgb, var(--accent) 80%, transparent);
       }
       .row-scroll.scrollable.teal::-webkit-scrollbar-thumb {
-        background: color-mix(in srgb, var(--teal) 55%, transparent);
+        background: color-mix(in srgb, var(--teal) 80%, transparent);
       }
       .scroll-fade {
         pointer-events: none; position: absolute; right: 0.75rem; bottom: 0; left: 0;
@@ -262,7 +287,7 @@
       .updated-line { margin: 0.5rem 0 0; font-size: 0.75rem; color: var(--dim); }
 
       .estimate-note {
-        margin: 0.5rem 0 0; border-radius: 0.75rem; background: var(--accent-soft);
+        margin: 0.5rem 0 0; border: 1px solid var(--accent); border-radius: 0.75rem; background: var(--accent-soft);
         padding: 0.5rem 0.75rem; font-size: 0.75rem; line-height: 1.6;
       }
       .rank-row { display: flex; gap: 0.75rem; padding: 0.75rem 0; }
@@ -278,12 +303,12 @@
       .rank-body .detail .k { font-weight: 500; color: var(--text); }
       .rank-body .detail .k.teal { color: var(--teal); }
       .btn-wide {
-        margin-top: 0.5rem; width: 100%; border: 0; border-radius: 999px;
+        margin-top: 0.5rem; width: 100%; border: 1px solid var(--control-border); border-radius: 999px;
         background: var(--surface-alt); padding: 0.5rem 1rem;
         font-size: 0.875rem; font-weight: 600; color: var(--accent);
       }
 
-      .oneoff-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0; }
+      .oneoff-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; padding: 0.75rem 0; }
       .oneoff-row .body { flex: 1; min-width: 0; }
       .oneoff-row .title { margin: 0; font-size: 0.875rem; font-weight: 600; overflow-wrap: break-word; }
       .oneoff-row .when { margin: 0.15rem 0 0; font-size: 0.75rem; color: var(--dim); }
@@ -293,12 +318,12 @@
         font-size: 0.875rem; font-weight: 600; color: var(--accent);
       }
       .sent-pill {
-        flex-shrink: 0; border-radius: 999px; background: var(--amber-soft); color: var(--amber);
-        padding: 0.4rem 0.75rem; font-size: 0.75rem; font-weight: 600; white-space: nowrap;
+        flex-shrink: 0; border: 1px solid var(--amber); border-radius: 999px; background: var(--amber-soft); color: var(--amber);
+        padding: 0.4rem 0.75rem; font-size: 0.75rem; font-weight: 600; text-align: center;
       }
 
       .cand-row { padding: 0.75rem 0; }
-      .cand-head { display: flex; align-items: flex-start; gap: 0.5rem; }
+      .cand-head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.5rem; }
       .cand-head .title { flex: 1; min-width: 0; margin: 0; font-size: 0.875rem; font-weight: 600; overflow-wrap: break-word; }
       .cand-effect { margin: 0.25rem 0 0; font-size: 0.75rem; line-height: 1.6; color: var(--dim); }
       .cand-effect .k { font-weight: 500; color: var(--text); }
@@ -307,7 +332,7 @@
         padding: 0.4rem 0.9rem; font-size: 0.875rem; font-weight: 600;
       }
       .cand-sent { margin: 0.5rem 0 0; font-size: 0.75rem; font-weight: 500; color: var(--amber); }
-      .script-row { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.75rem 0; }
+      .script-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.75rem; padding: 0.75rem 0; }
       .script-row .body { flex: 1; min-width: 0; }
       .script-row .title { margin: 0; font-size: 0.875rem; font-weight: 600; overflow-wrap: break-word; }
       .script-row .desc { margin: 0.15rem 0 0; font-size: 0.75rem; line-height: 1.6; color: var(--dim); overflow-wrap: break-word; }
@@ -326,63 +351,72 @@
       .config-row .desc { margin: 0; font-size: 0.75rem; line-height: 1.5; color: var(--dim); }
       .switch {
         position: relative; height: 2rem; width: 3.5rem; flex-shrink: 0;
-        border: 0; border-radius: 999px; background: var(--border);
+        border: 1px solid var(--control-border); border-radius: 999px; background: var(--track);
         transition: background 0.15s ease; padding: 0;
       }
       .switch[aria-checked="true"] { background: var(--accent); }
       .switch .knob {
         position: absolute; top: 0.25rem; left: 0.25rem; height: 1.5rem; width: 1.5rem;
-        border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+        border: 1px solid var(--on-accent); border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.4);
         transition: left 0.15s ease;
       }
       .switch[aria-checked="true"] .knob { left: 1.75rem; }
       .time-input {
-        flex-shrink: 0; border-radius: 0.75rem; border: 1px solid var(--border);
+        flex-shrink: 0; border-radius: 0.75rem; border: 1px solid var(--control-border);
         background: var(--surface-alt); padding: 0.5rem 0.75rem;
         font-size: 1rem; color: var(--text); font-family: inherit;
       }
       .next-auto { margin: 0; font-size: 0.875rem; color: var(--dim); }
+      .field-error { margin: 0.45rem 0 0; font-size: 0.8rem; line-height: 1.5; font-weight: 600; color: var(--error); }
+      .field-error[hidden] { display: none; }
+      .time-input[aria-invalid="true"] { border-color: var(--error); box-shadow: 0 0 0 1px var(--error); }
       /* Seleccionable de zona horaria tipo Google Calendar, con buscador. */
       .tz-block { margin-top: 0.75rem; }
       .tz-block .title { margin: 0; font-size: 0.875rem; font-weight: 600; }
       .tz-block .desc { margin: 0 0 0.5rem; font-size: 0.75rem; line-height: 1.5; color: var(--dim); }
       .tz-button {
         display: flex; width: 100%; align-items: center; gap: 0.5rem;
-        border: 1px solid var(--border); border-radius: 0.75rem;
+        border: 1px solid var(--control-border); border-radius: 0.75rem;
         background: var(--surface-alt); color: var(--text);
         padding: 0.625rem 0.75rem; font-size: 0.875rem; text-align: left;
       }
-      .tz-button .tz-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .tz-button .tz-label { flex: 1; min-width: 0; overflow-wrap: break-word; }
       .tz-button .chev { flex-shrink: 0; color: var(--dim); display: flex; transition: transform 0.3s ease; }
       .tz-button[aria-expanded="true"] .chev { transform: rotate(180deg); }
       .tz-dropdown {
-        margin-top: 0.5rem; overflow: hidden; border: 1px solid var(--border);
+        margin-top: 0.5rem; overflow: hidden; border: 1px solid var(--control-border);
         border-radius: 0.75rem; background: var(--surface);
       }
       .tz-dropdown[hidden] { display: none; }
       .tz-search {
-        display: block; width: 100%; border: 0; border-bottom: 1px solid var(--border);
+        display: block; width: 100%; border: 0; border-bottom: 1px solid var(--control-border);
         background: var(--surface-alt); color: var(--text);
-        padding: 0.625rem 0.75rem; font: inherit; font-size: 0.875rem; outline: none;
+        padding: 0.625rem 0.75rem; font: inherit; font-size: 0.875rem;
       }
       .tz-search::placeholder { color: var(--dim); }
+      .tz-search:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
       .tz-list {
         max-height: 16rem; overflow-y: auto; overscroll-behavior: contain;
         -webkit-overflow-scrolling: touch; scrollbar-width: thin;
-        scrollbar-color: color-mix(in srgb, var(--accent) 55%, transparent) transparent;
+        scrollbar-color: color-mix(in srgb, var(--accent) 80%, transparent) transparent;
       }
       .tz-list::-webkit-scrollbar { width: 6px; }
       .tz-list::-webkit-scrollbar-track { background: transparent; }
       .tz-list::-webkit-scrollbar-thumb {
         border-radius: 999px;
-        background: color-mix(in srgb, var(--accent) 55%, transparent);
+        background: color-mix(in srgb, var(--accent) 80%, transparent);
       }
       .tz-option {
         display: block; width: 100%; border: 0; background: transparent; color: var(--text);
         padding: 0.625rem 0.75rem; font-size: 0.875rem; text-align: left;
+        cursor: pointer; overflow-wrap: break-word;
       }
       .tz-option:hover { background: var(--surface-alt); }
-      .tz-option[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+      .tz-option[aria-selected="true"] {
+        background: var(--accent-soft); color: var(--accent); font-weight: 700;
+        box-shadow: inset 4px 0 0 var(--accent);
+      }
+      .tz-option.tz-active { background: var(--surface-alt); outline: 3px solid var(--accent); outline-offset: -3px; }
       .tz-empty { margin: 0; padding: 0.75rem; font-size: 0.875rem; color: var(--dim); }
 
       /* Menú de configuración en medio de la pantalla. */
@@ -396,7 +430,7 @@
       .modal {
         width: 100%; max-width: 30rem; max-height: calc(100dvh - 2rem);
         overflow-y: auto; overscroll-behavior: contain;
-        background: var(--surface); border: 1px solid var(--border);
+        background: var(--surface); border: 1px solid var(--control-border);
         border-radius: var(--radius); padding: 1.1rem;
         box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
       }
@@ -406,7 +440,7 @@
         margin-top: 1.1rem; display: flex; justify-content: flex-end; gap: 0.5rem; flex-wrap: wrap;
       }
       .btn-cancel {
-        border: 1px solid var(--border); border-radius: 999px; background: transparent;
+        border: 1px solid var(--control-border); border-radius: 999px; background: transparent;
         padding: 0.5rem 1rem; font-size: 0.875rem; font-weight: 600; color: var(--text);
       }
       .config-hint { margin: 0.75rem 0 0; font-size: 0.75rem; line-height: 1.6; color: var(--dim); }
@@ -421,7 +455,7 @@
         bottom: calc(1rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
         max-width: calc(100vw - 2rem); border-radius: 999px;
         background: var(--amber-soft); color: var(--amber);
-        border: 1px solid #57451a; padding: 0.6rem 1.1rem;
+        border: 1px solid var(--amber-border); padding: 0.6rem 1.1rem;
         font-size: 0.875rem; font-weight: 600; text-align: center;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
       }
@@ -466,19 +500,19 @@
       }
 
       .layout-box {
-        margin-top: 1.25rem; border: 1px dashed var(--border);
+        margin-top: 1.25rem; border: 1px dashed var(--control-border);
         border-radius: var(--radius); padding: 1rem;
       }
       .layout-box .title { margin: 0; font-size: 0.875rem; font-weight: 600; }
       .layout-box .desc { margin: 0.15rem 0 0; font-size: 0.75rem; line-height: 1.6; color: var(--dim); }
       .restore-row { margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
       .btn-restore {
-        border: 0; border-radius: 999px; background: var(--surface);
+        border: 1px solid var(--control-border); border-radius: 999px; background: var(--surface);
         padding: 0.4rem 0.9rem; font-size: 0.875rem; font-weight: 500; color: var(--accent);
         box-shadow: 0 1px 3px rgba(0,0,0,0.35); text-align: left;
       }
       .btn-reset {
-        margin-top: 0.75rem; border: 0; border-radius: 999px; background: var(--surface-alt);
+        margin-top: 0.75rem; border: 1px solid var(--control-border); border-radius: 999px; background: var(--surface-alt);
         padding: 0.4rem 0.9rem; font-size: 0.875rem; font-weight: 600; color: var(--text);
       }
       .use-muse {
@@ -512,18 +546,45 @@
       }
       .prompt-fallback textarea {
         display: block; width: 100%; min-height: 11rem; resize: vertical;
-        border: 1px solid var(--border); border-radius: 0.75rem;
+        border: 1px solid var(--control-border); border-radius: 0.75rem;
         background: var(--surface-alt); color: var(--text);
         padding: 0.75rem; font: inherit; font-size: 0.85rem; line-height: 1.55;
       }
       .demo-foot { margin: 1rem 0 0; text-align: center; font-size: 0.75rem; color: var(--dim); }
+      /* Reflujo a 320 px (WCAG 1.4.10): cabecera de «Uso de Muse» sin recortes. */
+      @media (max-width: 420px) {
+        .muse-avatar { height: 2rem; width: 2rem; }
+        .icon-btn { width: 1.75rem; }
+        .panel-head.compact h2 { font-size: 0.88rem; }
+        .config-row { flex-wrap: wrap; }
+        .task-row { gap: 0.5rem; }
+      }
+      /* Colores forzados de Windows (EN 301 549 / WCAG 1.4.1, 1.4.11). */
+      @media (forced-colors: active) {
+        :focus-visible, .js-focus:focus, .tz-search:focus-visible,
+        .tz-option.tz-active { outline-color: Highlight; }
+        .switch, .time-input, .tz-button, .tz-dropdown, .modal,
+        .btn-cancel, .btn-wide, .btn-restore, .btn-reset,
+        .prompt-fallback textarea, .layout-box { border: 1px solid ButtonText; }
+        .switch .knob { background: ButtonText; border-color: ButtonText; }
+        .switch[aria-checked="true"] { background: Highlight; }
+        .switch[aria-checked="true"] .knob { background: HighlightText; }
+        .pill, .sent-pill, .balance-pill, .estimate-note, .demo-band, .toast {
+          border: 1px solid CanvasText;
+        }
+        .tz-option[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+        .ring svg, .week-bar { forced-color-adjust: none; }
+        .scroll-fade { display: none; }
+      }
       @media (prefers-reduced-motion: reduce) {
         .switch, .switch .knob, .panel-body, .toggle-head .chev, .tz-button .chev { transition: none; }
       }
     </style>
   </head>
   <body>
-    <main>
+    <main id="contenido" tabindex="-1">
+      <a class="skip-link" href="#contenido">Saltar al contenido principal</a>
+      <h1 class="sr-only">Medidor de uso de tokens (demo)</h1>
       <div class="demo-band" role="note">
         <strong>Datos de ejemplo</strong>
         <span>Copia de demostración: ningún dato es real ni pertenece a ninguna cuenta.</span>
@@ -531,10 +592,10 @@
 
       <div class="panels" id="panels">
         <!-- 1 · Uso de Muse (siempre desplegado) -->
-        <section class="panel" data-panel="anillos" aria-label="Uso de Muse">
+        <section class="panel" data-panel="anillos" aria-labelledby="title-anillos">
           <div class="panel-head compact">
             <img class="muse-avatar" src="data:image/webp;base64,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" alt="Icono predeterminado de Muse" width="176" height="176" />
-            <h2>Uso de Muse</h2>
+            <h2 id="title-anillos">Uso de Muse</h2>
             <div class="controls" data-controls="anillos"></div>
           </div>
 
@@ -542,7 +603,7 @@
             <div class="ring-cell">
               <div class="ring" role="img" id="ring-weekly" aria-label="">
                 <svg viewBox="0 0 120 120" aria-hidden="true">
-                  <circle cx="60" cy="60" r="52" fill="none" stroke="var(--border)" stroke-width="11" />
+                  <circle cx="60" cy="60" r="52" fill="none" stroke="var(--track)" stroke-width="11" />
                   <circle id="ring-weekly-arc" cx="60" cy="60" r="52" fill="none" stroke="var(--accent)"
                     stroke-width="11" stroke-linecap="round" />
                 </svg>
@@ -557,7 +618,7 @@
             <div class="ring-cell">
               <div class="ring" role="img" id="ring-extra" aria-label="">
                 <svg viewBox="0 0 120 120" aria-hidden="true">
-                  <circle cx="60" cy="60" r="52" fill="none" stroke="var(--border)" stroke-width="11" />
+                  <circle cx="60" cy="60" r="52" fill="none" stroke="var(--track)" stroke-width="11" />
                   <circle id="ring-extra-arc" cx="60" cy="60" r="52" fill="none" stroke="var(--teal)"
                     stroke-width="11" stroke-linecap="round" />
                 </svg>
@@ -572,7 +633,7 @@
           </div>
 
           <div class="refresh-wrap refresh-desktop">
-            <button type="button" class="btn-accent refresh-btn" aria-label="Actualizar ahora">
+            <button type="button" class="btn-accent refresh-btn">
               <span class="refresh-label">Actualizar ahora</span>
             </button>
             <span class="data-time tnum"></span>
@@ -593,7 +654,7 @@
           </div>
 
           <div class="refresh-wrap refresh-mobile">
-            <button type="button" class="btn-accent refresh-btn" aria-label="Actualizar ahora">
+            <button type="button" class="btn-accent refresh-btn">
               <span class="refresh-label">Actualizar ahora</span>
             </button>
             <span class="data-time tnum"></span>
@@ -610,16 +671,16 @@
         </section>
 
         <!-- 2 · Últimas ejecuciones (solo trabajos a petición) -->
-        <section class="panel" data-panel="ejecuciones" aria-label="Últimas ejecuciones">
+        <section class="panel" data-panel="ejecuciones" aria-labelledby="title-ejecuciones">
           <div class="panel-head">
-            <button type="button" class="toggle-head" data-toggle="ejecuciones"
+            <h2 class="panel-heading"><button type="button" class="toggle-head" data-toggle="ejecuciones"
               aria-expanded="true" aria-controls="body-ejecuciones">
               <span class="titles">
-                <span class="panel-title">Últimas ejecuciones</span>
+                <span class="panel-title" id="title-ejecuciones">Últimas ejecuciones</span>
                 <span class="summary tnum" id="summary-ejecuciones"></span>
               </span>
               <span class="chev" aria-hidden="true"></span>
-            </button>
+            </button></h2>
             <div class="controls" data-controls="ejecuciones"></div>
           </div>
           <div class="panel-body" id="body-ejecuciones"><div class="panel-body-inner">
@@ -637,16 +698,16 @@
         </section>
 
         <!-- 3 · Ejecuciones programadas (solo tareas automáticas y detectores) -->
-        <section class="panel" data-panel="programadas" aria-label="Ejecuciones programadas">
+        <section class="panel" data-panel="programadas" aria-labelledby="title-programadas">
           <div class="panel-head">
-            <button type="button" class="toggle-head" data-toggle="programadas"
+            <h2 class="panel-heading"><button type="button" class="toggle-head" data-toggle="programadas"
               aria-expanded="true" aria-controls="body-programadas">
               <span class="titles">
-                <span class="panel-title">Ejecuciones programadas</span>
+                <span class="panel-title" id="title-programadas">Ejecuciones programadas</span>
                 <span class="summary tnum" id="summary-programadas"></span>
               </span>
               <span class="chev" aria-hidden="true"></span>
-            </button>
+            </button></h2>
             <div class="controls" data-controls="programadas"></div>
           </div>
           <div class="panel-body" id="body-programadas"><div class="panel-body-inner">
@@ -664,16 +725,16 @@
         </section>
 
         <!-- 4 · Candidatos a script -->
-        <section class="panel" data-panel="candidatos" aria-label="Candidatos a convertirse en scripts">
+        <section class="panel" data-panel="candidatos" aria-labelledby="title-candidatos">
           <div class="panel-head">
-            <button type="button" class="toggle-head" data-toggle="candidatos"
+            <h2 class="panel-heading"><button type="button" class="toggle-head" data-toggle="candidatos"
               aria-expanded="true" aria-controls="body-candidatos">
               <span class="titles">
-                <span class="panel-title">Candidatos a convertirse en scripts</span>
+                <span class="panel-title" id="title-candidatos">Candidatos a convertirse en scripts</span>
                 <span class="summary tnum" id="summary-candidatos"></span>
               </span>
               <span class="chev" aria-hidden="true"></span>
-            </button>
+            </button></h2>
             <div class="controls" data-controls="candidatos"></div>
           </div>
           <div class="panel-body" id="body-candidatos"><div class="panel-body-inner">
@@ -697,16 +758,16 @@
         </section>
 
         <!-- 5 · Scripts implementados -->
-        <section class="panel" data-panel="scripts" aria-label="Scripts implementados">
+        <section class="panel" data-panel="scripts" aria-labelledby="title-scripts">
           <div class="panel-head">
-            <button type="button" class="toggle-head" data-toggle="scripts"
+            <h2 class="panel-heading"><button type="button" class="toggle-head" data-toggle="scripts"
               aria-expanded="true" aria-controls="body-scripts">
               <span class="titles">
-                <span class="panel-title">Scripts implementados</span>
+                <span class="panel-title" id="title-scripts">Scripts implementados</span>
                 <span class="summary tnum" id="summary-scripts"></span>
               </span>
               <span class="chev" aria-hidden="true"></span>
-            </button>
+            </button></h2>
             <div class="controls" data-controls="scripts"></div>
           </div>
           <div class="panel-body" id="body-scripts"><div class="panel-body-inner">
@@ -727,16 +788,16 @@
         </section>
 
         <!-- 6 · Tareas únicas -->
-        <section class="panel" data-panel="unicas" aria-label="Tareas programadas para una fecha y hora concretas">
+        <section class="panel" data-panel="unicas" aria-labelledby="title-unicas">
           <div class="panel-head">
-            <button type="button" class="toggle-head" data-toggle="unicas"
+            <h2 class="panel-heading"><button type="button" class="toggle-head" data-toggle="unicas"
               aria-expanded="true" aria-controls="body-unicas">
               <span class="titles">
-                <span class="panel-title">Tareas programadas para una fecha y hora concretas</span>
+                <span class="panel-title" id="title-unicas">Tareas programadas para una fecha y hora concretas</span>
                 <span class="summary tnum" id="summary-unicas"></span>
               </span>
               <span class="chev" aria-hidden="true"></span>
-            </button>
+            </button></h2>
             <div class="controls" data-controls="unicas"></div>
           </div>
           <div class="panel-body" id="body-unicas"><div class="panel-body-inner">
@@ -754,16 +815,16 @@
         </section>
 
         <!-- 7 · Clasificación de consumo -->
-        <section class="panel" data-panel="clasificacion" aria-label="Clasificación de consumo de tokens">
+        <section class="panel" data-panel="clasificacion" aria-labelledby="title-clasificacion">
           <div class="panel-head">
-            <button type="button" class="toggle-head" data-toggle="clasificacion"
+            <h2 class="panel-heading"><button type="button" class="toggle-head" data-toggle="clasificacion"
               aria-expanded="true" aria-controls="body-clasificacion">
               <span class="titles">
-                <span class="panel-title">Clasificación de consumo de tokens</span>
+                <span class="panel-title" id="title-clasificacion">Clasificación de consumo de tokens</span>
                 <span class="summary tnum" id="summary-clasificacion"></span>
               </span>
               <span class="chev" aria-hidden="true"></span>
-            </button>
+            </button></h2>
             <div class="controls" data-controls="clasificacion"></div>
           </div>
           <div class="panel-body" id="body-clasificacion"><div class="panel-body-inner">
@@ -785,89 +846,16 @@
         <div id="hidden-box"></div>
       </div>
 
-      <!-- Menú de configuración: centrado, desde el engranaje rosa de «Uso de Muse» -->
-      <div class="modal-backdrop" id="config-modal" hidden>
-        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="config-title">
-          <div class="modal-head">
-            <h2 id="config-title">Menú de configuración</h2>
-            <button type="button" class="icon-btn" id="config-close"
-              aria-label="Cerrar el menú de configuración sin aceptar" title="Cerrar sin aceptar">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-                <path d="M18 6 6 18M6 6l12 12"/></svg>
-            </button>
-          </div>
-          <div class="config-body">
-            <div>
-              <div class="config-row">
-                <label class="body" for="auto-time">
-                  <span class="title">Hora de actualización</span>
-                  <span class="desc" style="display: block">Cada día, en la zona horaria elegida.</span>
-                </label>
-                <input class="time-input tnum" id="auto-time" type="time" value="08:00" />
-              </div>
-              <div class="tz-block">
-                <p class="title">Zona horaria</p>
-                <p class="desc">La hora de arriba y las horas de la app se muestran en esta zona.</p>
-                <button type="button" class="tz-button" id="tz-button" aria-haspopup="listbox"
-                  aria-expanded="false" aria-label="Zona horaria">
-                  <span class="tz-label tnum" id="tz-label"></span>
-                  <span class="chev" id="tz-chev" aria-hidden="true"></span>
-                </button>
-                <div class="tz-dropdown" id="tz-dropdown" hidden>
-                  <input class="tz-search" id="tz-search" type="search"
-                    placeholder="Buscar zona horaria…" aria-label="Buscar zona horaria" />
-                  <div class="tz-list" id="tz-list" role="listbox" aria-label="Zonas horarias"></div>
-                </div>
-              </div>
-            </div>
-            <div class="config-row">
-              <div class="body">
-                <p class="title">Actualización automática diaria</p>
-                <p class="desc" id="auto-desc"></p>
-              </div>
-              <button type="button" class="switch" id="auto-switch" role="switch"
-                aria-checked="true" aria-label="Activar o desactivar la actualización automática">
-                <span class="knob"></span>
-              </button>
-            </div>
-            <div class="config-row">
-              <div class="body">
-                <p class="title">Limpieza diaria de caché</p>
-                <p class="desc" id="cleanup-desc"></p>
-              </div>
-              <button type="button" class="switch" id="cleanup-switch" role="switch"
-                aria-checked="true" aria-label="Activar o desactivar la limpieza diaria de caché">
-                <span class="knob"></span>
-              </button>
-            </div>
-            <p class="next-auto tnum" id="next-auto"></p>
-            <p class="next-auto tnum" id="next-cleanup"></p>
-            <div class="layout-reset">
-              <p class="title">Orden de los paneles</p>
-              <p class="desc">«Uso de Muse» primero y el resto en el orden inicial.
-                Se aplica al momento al pulsarlo.</p>
-              <button type="button" class="btn-reset" id="reset-layout">Volver al orden inicial</button>
-            </div>
-            <p class="config-hint">Los demás cambios solo se aplican al pulsar «Aceptar».</p>
-          </div>
-          <div class="modal-actions">
-            <button type="button" class="btn-cancel" id="config-cancel">Cancelar</button>
-            <button type="button" class="btn-accent" id="config-accept">Aceptar</button>
-          </div>
-        </div>
-      </div>
-      <div class="toast" id="config-toast" role="status" aria-live="polite" hidden></div>
 
-      <section class="use-muse" aria-label="Usar este medidor con tu Muse">
-        <h2>¿Lo quieres en tu Muse?</h2>
+      <section class="use-muse" aria-labelledby="use-muse-title">
+        <h2 id="use-muse-title">¿Lo quieres en tu Muse?</h2>
         <p class="desc">
           Al pulsar el botón se copia un mensaje listo con todo lo que debe llevar el medidor
           y se abre Muse en una pestaña nueva: solo tienes que pegarlo en tu chat y tu Muse
           lo creará con los datos reales de tu cuenta.
         </p>
         <a class="btn-use-muse" id="use-muse-btn" href="https://muse.ai"
-          target="_blank" rel="noopener">Usar con tu Muse</a>
+          target="_blank" rel="noopener">Usar con tu Muse<span class="sr-only"> (se abre en una pestaña nueva)</span></a>
         <p class="use-muse-status" id="use-muse-status" role="status" aria-live="polite" hidden></p>
         <button type="button" class="btn-show-prompt" id="show-prompt-btn"
           aria-expanded="false" aria-controls="prompt-fallback">
@@ -875,7 +863,7 @@
         </button>
         <div class="prompt-fallback" id="prompt-fallback" hidden>
           <label for="prompt-text">Mensaje para tu Muse (tócalo para seleccionarlo entero)</label>
-          <textarea id="prompt-text" readonly aria-label="Mensaje para tu Muse"></textarea>
+          <textarea id="prompt-text" readonly></textarea>
           <button type="button" class="btn-wide" id="copy-prompt-btn">Copiar el mensaje</button>
         </div>
       </section>
@@ -883,6 +871,88 @@
       <p class="demo-foot">Demostración con datos inventados · <span class="hours-phrase">Horas de Madrid</span></p>
     </main>
 
+    <!-- Menú de configuración: centrado, desde el engranaje rosa de «Uso de Muse» -->
+    <div class="modal-backdrop" id="config-modal" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="config-title"
+        aria-describedby="config-hint">
+        <div class="modal-head">
+          <h2 id="config-title" tabindex="-1">Menú de configuración</h2>
+          <button type="button" class="icon-btn" id="config-close"
+            aria-label="Cerrar el menú de configuración sin aceptar" title="Cerrar sin aceptar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="config-body">
+          <div>
+            <div class="config-row">
+              <div class="body">
+                <label class="title" for="auto-time">Hora de actualización</label>
+                <span class="desc" id="auto-time-hint" style="display: block">Cada día, en la zona horaria elegida.</span>
+              </div>
+              <input class="time-input tnum" id="auto-time" type="time" value="08:00"
+                aria-describedby="auto-time-hint auto-time-error" />
+            </div>
+            <p class="field-error" id="auto-time-error" role="alert" hidden></p>
+            <div class="tz-block">
+              <p class="title" id="tz-title">Zona horaria</p>
+              <p class="desc" id="tz-desc">La hora de arriba y las horas de la app se muestran en esta zona.</p>
+              <button type="button" class="tz-button" id="tz-button" aria-haspopup="listbox"
+                aria-expanded="false" aria-controls="tz-dropdown"
+                aria-labelledby="tz-title tz-label" aria-describedby="tz-desc">
+                <span class="tz-label tnum" id="tz-label"></span>
+                <span class="chev" id="tz-chev" aria-hidden="true"></span>
+              </button>
+              <div class="tz-dropdown" id="tz-dropdown" hidden>
+                <label class="sr-only" for="tz-search">Buscar zona horaria</label>
+                <input class="tz-search" id="tz-search" type="search" role="combobox"
+                  aria-haspopup="listbox" aria-expanded="false" aria-controls="tz-list" aria-autocomplete="list"
+                  placeholder="Buscar zona horaria…" autocomplete="off" />
+                <p class="sr-only" id="tz-status" role="status" aria-live="polite"></p>
+                <div class="tz-list" id="tz-list" role="listbox" aria-label="Zonas horarias"></div>
+              </div>
+            </div>
+          </div>
+          <div class="config-row">
+            <div class="body">
+              <p class="title" id="auto-title">Actualización automática diaria</p>
+              <p class="desc" id="auto-desc"></p>
+            </div>
+            <button type="button" class="switch" id="auto-switch" role="switch"
+              aria-checked="true" aria-labelledby="auto-title" aria-describedby="auto-desc">
+              <span class="knob"></span>
+            </button>
+          </div>
+          <div class="config-row">
+            <div class="body">
+              <p class="title" id="cleanup-title">Limpieza diaria de caché</p>
+              <p class="desc" id="cleanup-desc"></p>
+            </div>
+            <button type="button" class="switch" id="cleanup-switch" role="switch"
+              aria-checked="true" aria-labelledby="cleanup-title" aria-describedby="cleanup-desc">
+              <span class="knob"></span>
+            </button>
+          </div>
+          <p class="next-auto tnum" id="next-auto"></p>
+          <p class="next-auto tnum" id="next-cleanup"></p>
+          <div class="layout-reset">
+            <p class="title">Orden de los paneles</p>
+            <p class="desc" id="layout-reset-desc">«Uso de Muse» primero y el resto en el orden inicial.
+              Se aplica al momento al pulsarlo.</p>
+            <button type="button" class="btn-reset" id="reset-layout"
+              aria-describedby="layout-reset-desc">Volver al orden inicial</button>
+          </div>
+          <p class="config-hint" id="config-hint">Los demás cambios solo se aplican al pulsar «Aceptar».</p>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="config-cancel">Cancelar</button>
+          <button type="button" class="btn-accent" id="config-accept">Aceptar</button>
+        </div>
+      </div>
+    </div>
+    <div class="toast" id="config-toast" aria-hidden="true" hidden></div>
+    <div class="sr-only" id="sr-status" role="status" aria-live="polite" aria-atomic="true"></div>
     <script>
       (function () {
         "use strict";
@@ -1215,6 +1285,24 @@
           });
         }
 
+        /* Anuncios para lectores de pantalla (WCAG 4.1.3): región viva
+           persistente; se vacía y se rellena para repetir mensajes iguales. */
+        var announceTimer = null;
+        function announce(message) {
+          var region = el("sr-status");
+          if (!region) return;
+          window.clearTimeout(announceTimer);
+          region.textContent = "";
+          announceTimer = window.setTimeout(function () {
+            region.textContent = message;
+          }, 40);
+        }
+        function setStatusText(node, message) {
+          node.hidden = false;
+          node.textContent = "";
+          window.requestAnimationFrame(function () { node.textContent = message; });
+        }
+
         var CHEV_UP = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg>';
         var CHEV_DOWN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>';
         var GEAR = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -1229,7 +1317,8 @@
             arc.setAttribute("stroke-dashoffset", String(CIRC * (1 - Math.min(100, Math.max(0, pct)) / 100)));
             el(pctId).textContent = fmtPct(pct);
             el(leftId).textContent = "queda " + fmtPct(Math.max(0, 100 - pct));
-            el(ringId).setAttribute("aria-label", name + ": " + fmtPct(pct) + " usado");
+            el(ringId).setAttribute("aria-label", name + ": " + fmtPct(pct) +
+              " usado, queda " + fmtPct(Math.max(0, 100 - pct)));
           };
           setRing("ring-weekly-arc", "weekly-pct", "weekly-left", "ring-weekly",
             usage.weeklyUsedPct, "Límite semanal");
@@ -1241,6 +1330,8 @@
           var progress = Math.min(1, Math.max(0, 1 - (usage.resetAt - Date.now()) / (7 * DAY)));
           el("week-fill").style.width = (progress * 100) + "%";
           el("week-bar").setAttribute("aria-valuenow", String(Math.round(progress * 100)));
+          el("week-bar").setAttribute("aria-valuetext",
+            fmtPct(progress * 100) + " de la semana transcurrido");
           el("week-text").textContent = "Semana actual: " + fmtPct(progress * 100) + " transcurrido";
           Array.prototype.forEach.call(document.querySelectorAll(".data-time"), function (node) {
             node.textContent = dataTimeLabel(usage.updatedAt);
@@ -1252,9 +1343,10 @@
 
         var refreshing = false;
         function setRefreshUi(label, disabled) {
+          /* aria-disabled en vez de disabled: el botón conserva el foco
+             mientras actualiza (WCAG 2.4.3). El clic se ignora si ya va. */
           Array.prototype.forEach.call(document.querySelectorAll(".refresh-btn"), function (btn) {
-            btn.disabled = disabled;
-            btn.setAttribute("aria-label", label);
+            btn.setAttribute("aria-disabled", String(disabled));
             btn.querySelector(".refresh-label").textContent = label;
           });
         }
@@ -1264,8 +1356,7 @@
           refreshing = true;
           setRefreshUi("Actualizando…", true);
           var status = el("refresh-status");
-          status.hidden = false;
-          status.textContent = "Actualizando… consultando el uso de ejemplo.";
+          setStatusText(status, "Actualizando… consultando el uso de ejemplo.");
           window.setTimeout(function () {
             usage.weeklyUsedPct = Math.min(99, Math.round((usage.weeklyUsedPct + 0.4) * 10) / 10);
             usage.extraUsedPct = Math.min(99, Math.round((usage.extraUsedPct + 0.2) * 10) / 10);
@@ -1274,7 +1365,9 @@
             renderUsage();
             refreshing = false;
             setRefreshUi("Actualizar ahora", false);
-            status.textContent = "Datos de ejemplo actualizados (simulación).";
+            setStatusText(status, "Datos de ejemplo actualizados (simulación): límite " +
+              "semanal " + fmtPct(usage.weeklyUsedPct) + " usado, tokens adicionales " +
+              fmtPct(usage.extraUsedPct) + " usado.");
           }, 1100);
           });
         });
@@ -1289,17 +1382,23 @@
             var count = Number(box.getAttribute("data-count") || "0");
             var fade = box.parentElement.querySelector(".scroll-fade");
             if (count <= rows) {
+              var hadFocus = document.activeElement === box;
               box.classList.remove("scrollable");
               box.style.maxHeight = "";
               box.removeAttribute("tabindex");
               box.removeAttribute("role");
               box.removeAttribute("aria-label");
               if (fade) fade.hidden = true;
+              if (hadFocus) {
+                var head = box.closest("section.panel") &&
+                  box.closest("section.panel").querySelector("[data-toggle]");
+                if (head) head.focus();
+              }
               return;
             }
             box.classList.add("scrollable");
             box.setAttribute("tabindex", "0");
-            box.setAttribute("role", "region");
+            box.setAttribute("role", "group");
             box.setAttribute("aria-label", "Lista desplazable: " +
               box.getAttribute("data-label") + ". Se muestran " + rows +
               " elementos; desplázate para ver el resto.");
@@ -1358,7 +1457,7 @@
         /* ---------- Clasificación ---------- */
         function renderRanking() {
           el("ranking-list").innerHTML = ranking.map(function (item, i) {
-            return '<li class="rank-row"><span class="rank-pos tnum">' + (i + 1) + "</span>" +
+            return '<li class="rank-row"><span class="rank-pos tnum" aria-hidden="true">' + (i + 1) + "</span>" +
               '<div class="rank-body"><p class="title">' + esc(item.title) + "</p>" +
               '<p class="freq tnum">' + esc(item.freq) + " · ≈ " + fmtPct(item.share) +
               " del consumo estimado</p>" +
@@ -1375,7 +1474,8 @@
         function renderOneoff() {
           el("oneoff-list").innerHTML = oneoffTasks.map(function (t) {
             var action = state.cancelled[t.id]
-              ? '<span class="sent-pill">Solicitud enviada</span>'
+              ? '<span class="sent-pill js-focus" tabindex="-1" data-sent-cancel="' + t.id +
+                '">Solicitud enviada</span>'
               : '<button type="button" class="btn-outline" data-cancel="' + t.id +
                 '" aria-label="Cancelar la tarea «' + esc(t.title) + '»">Cancelar</button>';
             return '<li class="oneoff-row"><div class="body"><p class="title">' + esc(t.title) +
@@ -1386,8 +1486,15 @@
           Array.prototype.forEach.call(
             el("oneoff-list").querySelectorAll("[data-cancel]"), function (btn) {
               btn.addEventListener("click", function () {
-                state.cancelled[btn.getAttribute("data-cancel")] = true;
+                var id = btn.getAttribute("data-cancel");
+                var task = oneoffTasks.filter(function (t) { return t.id === id; })[0];
+                state.cancelled[id] = true;
                 persist(); renderOneoff();
+                var sent = el("oneoff-list").querySelector('[data-sent-cancel="' + id + '"]');
+                if (sent) sent.focus();
+                announce("Solicitud de cancelación enviada para la tarea «" +
+                  (task ? task.title : id) + "». Se cancelará de verdad en la " +
+                  "siguiente comprobación, al actualizar el uso.");
               });
             });
           var pending = oneoffTasks.filter(function (t) { return !state.cancelled[t.id]; });
@@ -1421,7 +1528,8 @@
           var extra = "";
           if (c.status === "candidate") {
             extra = state.requested[c.id]
-              ? '<p class="cand-sent">Solicitud enviada. Se implementará en la siguiente comprobación.</p>'
+              ? '<p class="cand-sent js-focus" tabindex="-1" data-sent-request="' + c.id +
+                '">Solicitud enviada. Se implementará en la siguiente comprobación.</p>'
               : '<button type="button" class="btn-teal" data-request="' + c.id +
                 '" aria-label="Solicitar conversión a script de «' + esc(c.title) +
                 '»">Solicitar conversión a script</button>';
@@ -1463,8 +1571,15 @@
           Array.prototype.forEach.call(
             el("candidates-list").querySelectorAll("[data-request]"), function (btn) {
               btn.addEventListener("click", function () {
-                state.requested[btn.getAttribute("data-request")] = true;
+                var id = btn.getAttribute("data-request");
+                var cand = candidates.filter(function (c) { return c.id === id; })[0];
+                state.requested[id] = true;
                 persist(); renderCandidates();
+                var sent = el("candidates-list")
+                  .querySelector('[data-sent-request="' + id + '"]');
+                if (sent) sent.focus();
+                announce("Solicitud de conversión a script enviada para «" +
+                  (cand ? cand.title : id) + "». Se implementará en la siguiente comprobación.");
               });
             });
           el("summary-candidatos").textContent =
@@ -1477,9 +1592,24 @@
             el("scripts-list").querySelectorAll("[data-delete-script]"), function (btn) {
               btn.addEventListener("click", function () {
                 var id = btn.getAttribute("data-delete-script");
+                var script = candidates.filter(function (c) { return c.id === id; })[0];
+                var buttons = Array.prototype.slice.call(
+                  el("scripts-list").querySelectorAll("[data-delete-script]"));
+                var idx = buttons.indexOf(btn);
+                var neighbour = buttons[idx + 1] || buttons[idx - 1];
+                var neighbourId = neighbour &&
+                  neighbour.getAttribute("data-delete-script");
                 state.removedScripts[id] = true;
                 delete state.requested[id];
                 persist(); renderCandidates();
+                var target = neighbourId && el("scripts-list")
+                  .querySelector('[data-delete-script="' + neighbourId + '"]');
+                if (!target) {
+                  target = document.querySelector('[data-toggle="scripts"]');
+                }
+                if (target) target.focus();
+                announce("Script «" + (script ? script.title : id) + "» eliminado. " +
+                  "Ha vuelto a «Candidatos a convertirse en scripts» con su botón habilitado.");
               });
             });
           el("summary-scripts").textContent = impl.length
@@ -1497,7 +1627,7 @@
         var configReturnFocus = null;
         var toastTimer = null;
         function cfg() { return configDraft || state; }
-        function renderConfig() {
+        function renderConfig(forceTime) {
           var c = cfg();
           var next = new Intl.DateTimeFormat("es-ES", {
             timeZone: c.timezone, weekday: "short", day: "numeric", month: "short",
@@ -1513,11 +1643,10 @@
             : c.cleanupEnabled
               ? "Un script borra la caché y los temporales antiguos a la hora de la actualización."
               : "Desactivada: no se borrará la caché en la actualización automática.";
-          if (document.activeElement !== el("auto-time")) el("auto-time").value = c.autoTime;
-          var tzLabel = timezoneLabel(c.timezone, Date.now());
-          el("tz-label").textContent = tzLabel;
-          el("tz-button").setAttribute("aria-label",
-            "Zona horaria: " + tzLabel + ". Toca para cambiarla.");
+          /* No pisar lo que la persona está escribiendo en la hora (ni un
+             valor vacío/inválido pendiente de corregir) salvo al abrir/cerrar. */
+          if (forceTime || el("config-modal").hidden) el("auto-time").value = c.autoTime;
+          el("tz-label").textContent = timezoneLabel(c.timezone, Date.now());
           el("next-auto").textContent = c.autoEnabled
             ? "Próxima actualización automática: " + next + " (" + zonePhrase(c.timezone) + ")"
             : "Actualización automática desactivada: solo se actualiza con «Actualizar ahora».";
@@ -1537,14 +1666,36 @@
           }
           return configDraft;
         }
+        var TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
         function syncDraftTime() {
           var value = el("auto-time").value;
-          if (/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) ensureDraft().autoTime = value;
+          if (TIME_RE.test(value)) { ensureDraft().autoTime = value; return true; }
+          return false;
+        }
+        /* Error de hora identificado en texto, asociado al campo
+           (WCAG 3.3.1 y 3.3.3): nunca se ignora en silencio. */
+        function validateTime(showError) {
+          var input = el("auto-time");
+          var valid = TIME_RE.test(input.value);
+          var error = el("auto-time-error");
+          if (valid || !showError) {
+            error.hidden = true;
+            error.textContent = "";
+            input.removeAttribute("aria-invalid");
+          } else {
+            error.textContent = "Error: escribe una hora válida para la " +
+              "actualización, por ejemplo 08:00. Sin una hora válida no se " +
+              "pueden aceptar los cambios.";
+            error.hidden = false;
+            input.setAttribute("aria-invalid", "true");
+          }
+          return valid;
         }
         function draftDirty() {
           if (!configDraft) return false;
-          syncDraftTime();
-          return configDraft.autoEnabled !== state.autoEnabled ||
+          var timeOk = syncDraftTime();
+          return !timeOk && el("auto-time").value !== state.autoTime ||
+            configDraft.autoEnabled !== state.autoEnabled ||
             configDraft.autoTime !== state.autoTime ||
             configDraft.timezone !== state.timezone ||
             configDraft.cleanupEnabled !== state.cleanupEnabled;
@@ -1553,29 +1704,46 @@
           var toast = el("config-toast");
           toast.textContent = text;
           toast.hidden = false;
+          announce(text);
           window.clearTimeout(toastTimer);
-          toastTimer = window.setTimeout(function () { toast.hidden = true; }, 4500);
+          toastTimer = window.setTimeout(function () { toast.hidden = true; }, 6000);
         }
         function openConfig() {
           ensureDraft();
           configReturnFocus = document.activeElement;
-          renderConfig();
+          validateTime(false);
+          renderConfig(true);
           el("config-modal").hidden = false;
           document.body.style.overflow = "hidden";
-          el("config-close").focus();
+          /* El fondo queda inerte: ni teclado ni lector de pantalla salen
+             del diálogo mientras está abierto. */
+          el("contenido").inert = true;
+          el("config-title").focus();
         }
-        function closeConfig(accepted) {
+        function closeConfig(accepted, appliedMessage) {
           var dirty = !accepted && draftDirty();
           closeTz();
           configDraft = null;
+          validateTime(false);
           el("config-modal").hidden = true;
           document.body.style.overflow = "";
-          renderConfig();
+          el("contenido").inert = false;
+          renderConfig(true);
           if (dirty) showToast("No se aplicará ningún cambio");
-          if (configReturnFocus && configReturnFocus.focus) configReturnFocus.focus();
+          else if (appliedMessage) announce(appliedMessage);
+          else if (!accepted) announce("Menú de configuración cerrado sin cambios.");
+          var back = configReturnFocus;
+          if (!back || !back.isConnected) {
+            back = document.querySelector("[data-config]");
+          }
+          if (back && back.focus) back.focus();
           configReturnFocus = null;
         }
         el("config-accept").addEventListener("click", function () {
+          if (!validateTime(true)) {
+            el("auto-time").focus();
+            return;
+          }
           syncDraftTime();
           var d = ensureDraft();
           state.autoEnabled = d.autoEnabled;
@@ -1583,77 +1751,181 @@
           state.timezone = d.timezone;
           state.cleanupEnabled = d.cleanupEnabled;
           persist();
-          closeConfig(true);
+          closeConfig(true, "Configuración aplicada: actualización automática " +
+            (state.autoEnabled ? "activada" : "desactivada") + " a las " +
+            state.autoTime + " (" + zonePhrase(state.timezone) + "); limpieza " +
+            "diaria de caché " + (state.cleanupEnabled ? "activada" : "desactivada") + ".");
           renderUsage(); renderRuns(); renderRanking(); renderOneoff();
           renderCandidates(); renderConfig(); measureScrolls();
         });
         el("config-cancel").addEventListener("click", function () { closeConfig(false); });
         el("config-close").addEventListener("click", function () { closeConfig(false); });
         el("config-modal").addEventListener("click", function (event) {
-          if (event.target === this) closeConfig(false);
+          if (event.target === this) { closeConfig(false); return; }
+          if (!el("tz-dropdown").hidden &&
+              !el("tz-dropdown").contains(event.target) &&
+              !el("tz-button").contains(event.target)) {
+            closeTz();
+          }
         });
         document.addEventListener("keydown", function (event) {
           if (el("config-modal").hidden) return;
-          if (event.key === "Escape") { closeConfig(false); return; }
+          if (event.key === "Escape") {
+            if (!el("tz-dropdown").hidden) {
+              closeTz();
+              el("tz-button").focus();
+            } else {
+              closeConfig(false);
+            }
+            return;
+          }
           if (event.key !== "Tab") return;
+          if (!el("tz-dropdown").hidden &&
+              document.activeElement === el("tz-search")) {
+            closeTz();
+            if (event.shiftKey) {
+              event.preventDefault();
+              el("tz-button").focus();
+              return;
+            }
+          }
           var focusables = Array.prototype.filter.call(
             el("config-modal").querySelectorAll("button, input, [tabindex]"),
-            function (node) { return !node.disabled && node.offsetParent !== null; });
+            function (node) {
+              return !node.disabled && node.tabIndex >= 0 &&
+                node.getClientRects().length > 0;
+            });
           if (!focusables.length) return;
           var first = focusables[0], last = focusables[focusables.length - 1];
-          if (event.shiftKey && document.activeElement === first) {
+          var active = document.activeElement;
+          if (event.shiftKey && (active === first || focusables.indexOf(active) < 0)) {
             event.preventDefault(); last.focus();
-          } else if (!event.shiftKey && document.activeElement === last) {
+          } else if (!event.shiftKey && active === last) {
             event.preventDefault(); first.focus();
           }
         });
         el("auto-switch").addEventListener("click", function () {
           var d = ensureDraft(); d.autoEnabled = !d.autoEnabled; renderConfig();
+          announce("Actualización automática diaria " +
+            (d.autoEnabled ? "activada" : "desactivada") +
+            ". Se aplicará al pulsar «Aceptar».");
         });
         el("cleanup-switch").addEventListener("click", function () {
           var d = ensureDraft(); d.cleanupEnabled = !d.cleanupEnabled; renderConfig();
+          announce("Limpieza diaria de caché " +
+            (d.cleanupEnabled ? "activada" : "desactivada") +
+            ". Se aplicará al pulsar «Aceptar».");
+        });
+        el("auto-title").addEventListener("click", function () {
+          el("auto-switch").click();
+        });
+        el("cleanup-title").addEventListener("click", function () {
+          el("cleanup-switch").click();
+        });
+        el("auto-time").addEventListener("input", function () {
+          if (TIME_RE.test(this.value)) validateTime(false);
         });
         el("auto-time").addEventListener("change", function () {
+          if (!validateTime(true)) return;
           syncDraftTime(); renderConfig();
+          announce("Hora de actualización: " + ensureDraft().autoTime +
+            ". Se aplicará al pulsar «Aceptar».");
         });
 
         /* Seleccionable de zona horaria como el de Google Calendar: lista
            IANA completa con su GMT actual, buscador y scroll interno. */
         el("tz-chev").innerHTML = CHEV_DOWN;
+        /* Patrón combobox + listbox (APG): el foco se queda en el buscador,
+           las flechas mueven la opción activa (aria-activedescendant),
+           Intro elige, Escape cierra y devuelve el foco al botón. Sin
+           cientos de tabulaciones. */
         var tzOptionsCache = null;
-        function renderTzList() {
+        var tzFiltered = [];
+        var tzActiveIndex = -1;
+        function tzOptionId(value) {
+          return "tz-opt-" + String(value).replace(/[^A-Za-z0-9]+/g, "-");
+        }
+        function setTzActive(index, scroll) {
+          var options = el("tz-list").querySelectorAll("[data-tz]");
+          if (!options.length) {
+            tzActiveIndex = -1;
+            el("tz-search").removeAttribute("aria-activedescendant");
+            return;
+          }
+          tzActiveIndex = Math.max(0, Math.min(index, options.length - 1));
+          Array.prototype.forEach.call(options, function (opt, i) {
+            opt.classList.toggle("tz-active", i === tzActiveIndex);
+          });
+          var active = options[tzActiveIndex];
+          el("tz-search").setAttribute("aria-activedescendant", active.id);
+          if (scroll !== false) {
+            var list = el("tz-list");
+            var delta = active.getBoundingClientRect().top -
+              list.getBoundingClientRect().top;
+            if (delta < 0) list.scrollTop += delta;
+            else if (delta + active.clientHeight > list.clientHeight) {
+              list.scrollTop += delta + active.clientHeight - list.clientHeight;
+            }
+          }
+        }
+        function renderTzList(preferSelected) {
           if (!tzOptionsCache) tzOptionsCache = timezoneOptions(cfg().timezone, Date.now());
           var query = el("tz-search").value.trim().toLowerCase();
-          var filtered = query
+          tzFiltered = query
             ? tzOptionsCache.filter(function (o) { return o.label.toLowerCase().indexOf(query) >= 0; })
             : tzOptionsCache;
-          el("tz-list").innerHTML = filtered.length === 0
+          el("tz-list").innerHTML = tzFiltered.length === 0
             ? '<p class="tz-empty">Ninguna zona coincide con «' + esc(el("tz-search").value.trim()) + "».</p>"
-            : filtered.map(function (o) {
-                return '<button type="button" class="tz-option tnum" role="option" data-tz="' +
-                  esc(o.value) + '" aria-selected="' + String(o.value === cfg().timezone) +
-                  '" aria-label="' + esc(o.label) + '">' + esc(o.label) + "</button>";
+            : tzFiltered.map(function (o) {
+                return '<div class="tz-option tnum" role="option" tabindex="-1" id="' +
+                  tzOptionId(o.value) + '" data-tz="' + esc(o.value) +
+                  '" aria-selected="' + String(o.value === cfg().timezone) + '">' +
+                  esc(o.label) + "</div>";
               }).join("");
-          Array.prototype.forEach.call(el("tz-list").querySelectorAll("[data-tz]"), function (btn) {
-            btn.addEventListener("click", function () {
-              var value = btn.getAttribute("data-tz");
-              closeTz();
-              ensureDraft().timezone = validTimezone(value);
-              renderConfig();
+          Array.prototype.forEach.call(el("tz-list").querySelectorAll("[data-tz]"),
+            function (opt, i) {
+              opt.addEventListener("click", function () {
+                selectTz(opt.getAttribute("data-tz"));
+              });
+              opt.addEventListener("mousemove", function () {
+                if (tzActiveIndex !== i) setTzActive(i, false);
+              });
             });
-          });
+          var startIndex = 0;
+          if (preferSelected) {
+            var sel = tzFiltered.map(function (o) { return o.value; })
+              .indexOf(cfg().timezone);
+            if (sel >= 0) startIndex = sel;
+          }
+          setTzActive(tzFiltered.length ? startIndex : -1, false);
+          el("tz-status").textContent = tzFiltered.length === 0
+            ? "Ninguna zona horaria coincide con la búsqueda."
+            : tzFiltered.length + (tzFiltered.length === 1
+                ? " zona horaria coincide." : " zonas horarias coinciden.");
+        }
+        function selectTz(value) {
+          ensureDraft().timezone = validTimezone(value);
+          closeTz();
+          renderConfig();
+          el("tz-button").focus();
+          announce("Zona horaria elegida: " +
+            timezoneLabel(ensureDraft().timezone, Date.now()) +
+            ". Se aplicará al pulsar «Aceptar».");
         }
         function closeTz() {
           el("tz-dropdown").hidden = true;
           el("tz-button").setAttribute("aria-expanded", "false");
+          el("tz-search").setAttribute("aria-expanded", "false");
+          el("tz-search").removeAttribute("aria-activedescendant");
           el("tz-search").value = "";
+          tzActiveIndex = -1;
         }
-        el("tz-button").addEventListener("click", function () {
-          var open = el("tz-dropdown").hidden;
-          if (!open) { closeTz(); return; }
+        function openTz() {
           el("tz-dropdown").hidden = false;
           el("tz-button").setAttribute("aria-expanded", "true");
-          renderTzList();
+          el("tz-search").setAttribute("aria-expanded", "true");
+          renderTzList(true);
+          el("tz-search").focus();
           var list = el("tz-list");
           var selected = list.querySelector('[aria-selected="true"]');
           if (selected) {
@@ -1662,8 +1934,51 @@
               (list.clientHeight - selected.clientHeight) / 2;
             list.scrollTop = Math.max(0, list.scrollTop + delta);
           }
+        }
+        el("tz-button").addEventListener("click", function () {
+          if (el("tz-dropdown").hidden) openTz();
+          else closeTz();
         });
-        el("tz-search").addEventListener("input", renderTzList);
+        el("tz-button").addEventListener("keydown", function (event) {
+          if ((event.key === "ArrowDown" || event.key === "ArrowUp") &&
+              el("tz-dropdown").hidden) {
+            event.preventDefault();
+            openTz();
+          }
+        });
+        el("tz-search").addEventListener("input", function () { renderTzList(false); });
+        el("tz-search").addEventListener("keydown", function (event) {
+          var count = tzFiltered.length;
+          if (event.key === "ArrowDown") {
+            event.preventDefault();
+            if (count) setTzActive(tzActiveIndex < 0 ? 0 : tzActiveIndex + 1);
+          } else if (event.key === "ArrowUp") {
+            event.preventDefault();
+            if (count) setTzActive(tzActiveIndex < 0 ? count - 1 : tzActiveIndex - 1);
+          } else if (event.key === "Home") {
+            event.preventDefault();
+            if (count) setTzActive(0);
+          } else if (event.key === "End") {
+            event.preventDefault();
+            if (count) setTzActive(count - 1);
+          } else if (event.key === "PageDown") {
+            event.preventDefault();
+            if (count) setTzActive(tzActiveIndex + 10);
+          } else if (event.key === "PageUp") {
+            event.preventDefault();
+            if (count) setTzActive(tzActiveIndex - 10);
+          } else if (event.key === "Enter") {
+            event.preventDefault();
+            if (tzActiveIndex >= 0 && tzFiltered[tzActiveIndex]) {
+              selectTz(tzFiltered[tzActiveIndex].value);
+            }
+          } else if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            closeTz();
+            el("tz-button").focus();
+          }
+        });
 
         /* ---------- Plegar/desplegar tocando la cabecera (salvo «Uso de Muse») ---------- */
         function renderOpen() {
@@ -1674,9 +1989,12 @@
             section.classList.toggle("collapsed", !open);
             var head = section.querySelector("[data-toggle]");
             head.setAttribute("aria-expanded", String(open));
-            head.setAttribute("aria-label",
-              (open ? "Plegar" : "Desplegar") + " el panel «" + TITLES[panel] + "»");
+            /* Sin aria-label: el nombre accesible es el título visible
+               (y el resumen cuando está plegado), WCAG 2.5.3. */
+            head.removeAttribute("aria-label");
             head.querySelector(".chev").innerHTML = CHEV_DOWN;
+            var body = section.querySelector(".panel-body");
+            if (body) body.inert = !open;
           });
         }
         Array.prototype.forEach.call(document.querySelectorAll("[data-toggle]"), function (head) {
@@ -1692,7 +2010,47 @@
         function visiblePanels() {
           return state.order.filter(function (p) { return state.hidden.indexOf(p) < 0; });
         }
-        function renderLayout() {
+        function captureLayoutFocus() {
+          var active = document.activeElement;
+          if (!active || !active.getAttribute) return null;
+          if (active.hasAttribute("data-config")) return { kind: "config" };
+          if (active.hasAttribute("data-restore")) {
+            return { kind: "restore", panel: active.getAttribute("data-restore") };
+          }
+          var section = active.closest && active.closest("section.panel");
+          if (!section) return null;
+          var panel = section.getAttribute("data-panel");
+          if (active.hasAttribute("data-hide")) return { kind: "hide", panel: panel };
+          if (active.hasAttribute("data-move")) {
+            return { kind: "move", panel: panel,
+              dir: active.getAttribute("data-move") };
+          }
+          return null;
+        }
+        function restoreLayoutFocus(spec) {
+          if (!spec) return;
+          var target = null;
+          var box = spec.panel &&
+            document.querySelector('[data-controls="' + spec.panel + '"]');
+          if (spec.kind === "config") {
+            target = document.querySelector("[data-config]");
+          } else if (spec.kind === "hide") {
+            target = document.querySelector(
+              '[data-restore="' + spec.panel + '"]');
+          } else if (spec.kind === "restore" && box) {
+            target = box.querySelector("[data-hide]");
+          } else if (spec.kind === "move" && box) {
+            target = box.querySelector('[data-move="' + spec.dir + '"]');
+            if (target && target.disabled) {
+              target = box.querySelector(
+                '[data-move="' + (spec.dir === "1" ? "-1" : "1") + '"]');
+            }
+            if (target && target.disabled) target = box.querySelector("[data-hide]");
+          }
+          if (target) target.focus();
+        }
+        function renderLayout(message) {
+          var focusSpec = captureLayoutFocus();
           var container = el("panels");
           state.order.forEach(function (panel) {
             var section = container.querySelector('[data-panel="' + panel + '"]');
@@ -1723,8 +2081,11 @@
             Array.prototype.forEach.call(box.querySelectorAll("button"), function (btn) {
               btn.addEventListener("click", function () {
                 if (btn.hasAttribute("data-config")) { openConfig(); return; }
+                var message;
                 if (btn.hasAttribute("data-hide")) {
                   if (state.hidden.indexOf(panel) < 0) state.hidden.push(panel);
+                  message = "Panel «" + TITLES[panel] + "» oculto. Puedes " +
+                    "restaurarlo en «Paneles ocultos», al final de la lista.";
                 } else {
                   var dir = Number(btn.getAttribute("data-move"));
                   var vis = visiblePanels();
@@ -1732,27 +2093,32 @@
                   if (!neighbour) return;
                   var a = state.order.indexOf(panel), b = state.order.indexOf(neighbour);
                   state.order[a] = neighbour; state.order[b] = panel;
+                  var pos = visiblePanels().indexOf(panel) + 1;
+                  message = "Panel «" + TITLES[panel] + "» movido a la posición " +
+                    pos + " de " + visiblePanels().length + ".";
                 }
-                persist(); renderLayout();
+                persist(); renderLayout(message);
               });
             });
           });
           var hiddenBox = el("hidden-box");
           if (state.hidden.length > 0) {
             hiddenBox.innerHTML =
-              '<p class="title">Paneles ocultos</p>' +
+              '<h2 class="title">Paneles ocultos</h2>' +
               '<p class="desc">Ocultar un panel no detiene las actualizaciones automáticas.</p>' +
               '<div class="restore-row">' + state.hidden.map(function (panel) {
                 return '<button type="button" class="btn-restore" data-restore="' + panel +
-                  '" aria-label="Restaurar el panel «' + TITLES[panel] + '»">Restaurar «' +
-                  TITLES[panel] + "»</button>";
+                  '">Restaurar «' + TITLES[panel] + "»</button>";
               }).join("") + "</div>";
             Array.prototype.forEach.call(
               hiddenBox.querySelectorAll("[data-restore]"), function (btn) {
                 btn.addEventListener("click", function () {
                   var panel = btn.getAttribute("data-restore");
                   state.hidden = state.hidden.filter(function (p) { return p !== panel; });
-                  persist(); renderLayout();
+                  persist();
+                  renderLayout("Panel «" + TITLES[panel] + "» restaurado, en la " +
+                    "posición " + (visiblePanels().indexOf(panel) + 1) + " de " +
+                    visiblePanels().length + ".");
                 });
               });
           } else {
@@ -1763,11 +2129,14 @@
               "los dejes; «Volver al orden inicial», dentro del menú de configuración " +
               "(el engranaje rosa), restaura siempre el orden de partida.</p>";
           }
+          restoreLayoutFocus(focusSpec);
+          if (message) announce(message);
         }
         el("reset-layout").addEventListener("click", function () {
           state.order = PANELS.slice(); state.hidden = [];
           persist(); renderLayout(); measureScrolls();
-          showToast("Orden inicial restaurado");
+          showToast("Orden inicial restaurado: «Uso de Muse» primero y el " +
+            "resto en el orden de partida. Todos los paneles visibles.");
         });
 
         /* ---------- «Usar con tu Muse»: copiar el mensaje y abrir Muse ---------- */
@@ -1798,6 +2167,7 @@
           "Además:",
           "- Todas las secciones se abren y se cierran tocando su cabecera, con una animación suave, salvo «Uso de Muse», que queda siempre abierto. Al cerrar una sección se ve su título con un resumen cortito, y se guarda cómo las dejo.",
           "- Los paneles se pueden reordenar con flechas y ocultar, con forma de restaurarlos. Si los muevo a mi antojo, su posición, su visibilidad y su plegado se guardan en el navegador tal como los deje; al pulsar «Volver al orden inicial» dentro del menú de configuración se restaura siempre el orden inicial de arriba: «Uso de Muse» primero, después «Últimas ejecuciones», «Ejecuciones programadas», «Candidatos a convertirse en scripts», «Scripts implementados», «Tareas programadas para una fecha y hora concretas» y «Clasificación de consumo de tokens».",
+          "- Accesibilidad: que cumpla WCAG 2.2 nivel AA y la EN 301 549 en lo que depende de la página: título principal y encabezados de panel, nombres accesibles que coincidan con las etiquetas visibles, foco visible y nunca perdido al mover u ocultar paneles, cancelar, solicitar, eliminar o elegir zona horaria, lista de zonas horarias navegable con flechas, anuncios para lectores de pantalla de cada cambio, contraste de texto de al menos 4,5:1 y de bordes y controles de al menos 3:1, mensaje de error claro si la hora está vacía o no es válida, reflujo sin desplazamiento lateral a 320 px y con zoom, colores forzados y movimiento reducido respetados.",
           "- Diseño oscuro, limpio y responsive, sin desplazamiento lateral: en el móvil una sola columna como la de la demo, y en pantallas anchas el contenido centrado con un ancho cómodo, el panel «Uso de Muse» a todo el ancho con los anillos más grandes y el resto de paneles en dos columnas leyendo por filas en el orden guardado, sin mezclar secciones.",
           "",
           "Cuando esté creado, enséñamelo y dime qué datos son reales y cuáles, si los hay, no has podido obtener."
@@ -1818,13 +2188,11 @@
         }
         function copyPrompt() {
           var done = function () {
-            museStatus.hidden = false;
-            museStatus.textContent = "Mensaje copiado: pégalo en tu Muse";
+            setStatusText(museStatus, "Mensaje copiado: pégalo en tu Muse");
           };
           var failed = function () {
-            museStatus.hidden = false;
-            museStatus.textContent =
-              "No se pudo copiar automáticamente: copia el mensaje de abajo y pégalo en tu Muse.";
+            setStatusText(museStatus,
+              "No se pudo copiar automáticamente: copia el mensaje de abajo y pégalo en tu Muse.");
             showPromptFallback(false);
           };
           if (navigator.clipboard && navigator.clipboard.writeText) {

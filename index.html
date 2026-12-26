@@ -38,6 +38,10 @@
         --surface-alt: #2c2128;
         --text: #f5ecef;
         --dim: #b8a3ad;
+        /* «Próxima actualización…» y «Próxima limpieza…» del menú de
+           configuración, un poco más atenuadas que --dim (mezcla del
+           85 % de --dim con la superficie): >=4,5:1 en todos los temas. */
+        --dim-soft: #a28e98;
         --border: #3a2c34;
         /* Borde de controles: >=3:1 sobre superficie y superficie-alt
            (WCAG 1.4.11 / EN 301 549 9.1.4.11). El --border suave queda
@@ -68,7 +72,7 @@
       html[data-theme="claro"] {
         color-scheme: light;
         --bg: #fdf4f7; --surface: #ffffff; --surface-alt: #f6e7ee;
-        --text: #2b1220; --dim: #5c3f4f; --border: #e3cbd6;
+        --text: #2b1220; --dim: #5c3f4f; --dim-soft: #745c69; --border: #e3cbd6;
         --control-border: #8a5a72; --track: #e8cdd9; --amber-border: #8a6200;
         --error: #b00030; --accent: #b51e5e; --accent-soft: #fde7f0;
         --on-accent: #ffffff; --teal: #00695c; --teal-soft: #d7f0ea;
@@ -82,7 +86,7 @@
       html[data-theme="oscuro"] {
         color-scheme: dark;
         --bg: #0d0e10; --surface: #17181b; --surface-alt: #212327;
-        --text: #f3f4f6; --dim: #b6bac2; --border: #2b2e34;
+        --text: #f3f4f6; --dim: #b6bac2; --dim-soft: #9ea2a9; --border: #2b2e34;
         --control-border: #9096a2; --track: #33363e; --amber-border: #c79a2e;
         --error: #ffb3c2; --accent: #aecbf7; --accent-soft: #222d42;
         --on-accent: #0f1a2e; --teal: #2dd4bf; --teal-soft: #0f2e2a;
@@ -94,7 +98,7 @@
       html[data-theme="alto-contraste"] {
         color-scheme: dark;
         --bg: #000000; --surface: #000000; --surface-alt: #1a1a1a;
-        --text: #ffffff; --dim: #e8e8e8; --border: #ffffff;
+        --text: #ffffff; --dim: #e8e8e8; --dim-soft: #c5c5c5; --border: #ffffff;
         --control-border: #ffffff; --track: #595959; --amber-border: #ffd700;
         --error: #ff9eb5; --accent: #ffff00; --accent-soft: #000000;
         --on-accent: #000000; --teal: #00ffff; --teal-soft: #000000;
@@ -106,7 +110,7 @@
       html[data-theme="verde"] {
         color-scheme: dark;
         --bg: #0f1f16; --surface: #182c20; --surface-alt: #213a2b;
-        --text: #edf7ef; --dim: #b5cfbc; --border: #2e4a38;
+        --text: #edf7ef; --dim: #b5cfbc; --dim-soft: #9db7a5; --border: #2e4a38;
         --control-border: #86a98f; --track: #2c4a36; --amber-border: #c79a2e;
         --error: #ffb3c2; --accent: #7ee2a0; --accent-soft: #1d3d28;
         --on-accent: #0b2413; --teal: #5eead4; --teal-soft: #14332e;
@@ -561,7 +565,8 @@
         background: var(--surface-alt); padding: 0.5rem 0.75rem;
         font-size: 1rem; color: var(--text); font-family: inherit;
       }
-      .next-auto { margin: 0; font-size: 0.875rem; color: var(--dim); }
+      /* Atenuadas a propósito: son datos secundarios del menú. */
+      .next-auto { margin: 0; font-size: 0.875rem; color: var(--dim-soft); }
       .field-error { margin: 0.45rem 0 0; font-size: 0.8rem; line-height: 1.5; font-weight: 600; color: var(--error); }
       .field-error[hidden] { display: none; }
       .time-input[aria-invalid="true"] { border-color: var(--error); box-shadow: 0 0 0 1px var(--error); }
@@ -932,7 +937,7 @@
         html[data-theme="verde"] {
           color-scheme: light;
           --bg: #ffffff; --surface: #ffffff; --surface-alt: #fdf0f5;
-          --text: #2b1220; --dim: #57424e; --border: #ecd7e1;
+          --text: #2b1220; --dim: #57424e; --dim-soft: #705e69; --border: #ecd7e1;
           --control-border: #c99db2; --track: #f3dbe7; --amber-border: #e5b45c;
           --error: #9d174d; --accent: #b51e5e; --accent-soft: #fde7f0;
           --on-accent: #ffffff; --teal: #065f56; --teal-soft: #d7f0ea;

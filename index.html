@@ -410,8 +410,14 @@
         padding: 0.5rem 1rem; font-size: 0.875rem; font-weight: 600; color: var(--text);
       }
       .config-hint { margin: 0.75rem 0 0; font-size: 0.75rem; line-height: 1.6; color: var(--dim); }
+      /* «Volver al orden inicial» dentro del menú de configuración. */
+      .layout-reset { border-top: 1px solid var(--border); padding-top: 1rem; }
+      .layout-reset .title { margin: 0; font-size: 0.875rem; font-weight: 600; }
+      .layout-reset .desc { margin: 0; font-size: 0.75rem; line-height: 1.5; color: var(--dim); }
+      .layout-reset .btn-reset { width: 100%; margin-top: 0.6rem; padding: 0.55rem 1rem; color: var(--accent); }
       .toast {
         position: fixed; left: 50%; z-index: 60; transform: translateX(-50%);
+        pointer-events: none;
         bottom: calc(1rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
         max-width: calc(100vw - 2rem); border-radius: 999px;
         background: var(--amber-soft); color: var(--amber);
@@ -739,16 +745,15 @@
 
       <div class="layout-box">
         <div id="hidden-box"></div>
-        <button type="button" class="btn-reset" id="reset-layout">Volver al orden inicial</button>
       </div>
 
-      <!-- Configuración: menú centrado desde el engranaje rosa de «Uso de Muse» -->
+      <!-- Menú de configuración: centrado, desde el engranaje rosa de «Uso de Muse» -->
       <div class="modal-backdrop" id="config-modal" hidden>
         <div class="modal" role="dialog" aria-modal="true" aria-labelledby="config-title">
           <div class="modal-head">
-            <h2 id="config-title">Configuración de actualización automática</h2>
+            <h2 id="config-title">Menú de configuración</h2>
             <button type="button" class="icon-btn" id="config-close"
-              aria-label="Cerrar la configuración sin aceptar" title="Cerrar sin aceptar">
+              aria-label="Cerrar el menú de configuración sin aceptar" title="Cerrar sin aceptar">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                 stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
                 <path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -800,7 +805,13 @@
             </div>
             <p class="next-auto tnum" id="next-auto"></p>
             <p class="next-auto tnum" id="next-cleanup"></p>
-            <p class="config-hint">Los cambios solo se aplican al pulsar «Aceptar».</p>
+            <div class="layout-reset">
+              <p class="title">Orden de los paneles</p>
+              <p class="desc">«Uso de Muse» primero y el resto en el orden inicial.
+                Se aplica al momento al pulsarlo.</p>
+              <button type="button" class="btn-reset" id="reset-layout">Volver al orden inicial</button>
+            </div>
+            <p class="config-hint">Los demás cambios solo se aplican al pulsar «Aceptar».</p>
           </div>
           <div class="modal-actions">
             <button type="button" class="btn-cancel" id="config-cancel">Cancelar</button>
@@ -1361,7 +1372,7 @@
               "y en manual no se limpia.";
           }
           if (!state.cleanupEnabled) {
-            return "Ahora mismo está desactivada en la configuración de actualización automática.";
+            return "Ahora mismo está desactivada en el menú de configuración.";
           }
           return "Próxima limpieza: " + fmtDateTime(nextAutoUpdate(state.autoTime)) +
             " (" + zonePhrase(currentTz()) + "), junto con la actualización.";
@@ -1657,8 +1668,8 @@
             box.innerHTML =
               (panel === "anillos"
                 ? '<button type="button" class="icon-btn gear" data-config="1" ' +
-                  'aria-label="Abrir la configuración de actualización automática" ' +
-                  'title="Configuración de actualización automática">' + GEAR + "</button>"
+                  'aria-label="Abrir el menú de configuración" ' +
+                  'title="Menú de configuración">' + GEAR + "</button>"
                 : "") +
               '<button type="button" class="icon-btn" data-move="-1" ' +
                 (index <= 0 ? "disabled " : "") +
@@ -1711,12 +1722,14 @@
               '<p class="desc">Puedes reordenar los paneles con las flechas y ocultar los que no ' +
               "necesites; toca la cabecera de un panel para plegarlo o desplegarlo. La " +
               "posición, la visibilidad y el plegado se guardan en este navegador tal como " +
-              "los dejes; «Volver al orden inicial» restaura siempre el orden de partida.</p>";
+              "los dejes; «Volver al orden inicial», dentro del menú de configuración " +
+              "(el engranaje rosa), restaura siempre el orden de partida.</p>";
           }
         }
         el("reset-layout").addEventListener("click", function () {
           state.order = PANELS.slice(); state.hidden = [];
-          persist(); renderLayout();
+          persist(); renderLayout(); measureScrolls();
+          showToast("Orden inicial restaurado");
         });
 
         /* ---------- «Usar con tu Muse»: copiar el mensaje y abrir Muse ---------- */
@@ -1742,11 +1755,11 @@
           "",
           "7. «Clasificación de consumo de tokens»: ranking de mis tareas periódicas ordenado por consumo estimado, calculado a partir de la frecuencia de cada tarea y aclarando que es una estimación, no una medición real. Cada puesto con su frecuencia, la base del cálculo y una sugerencia para reducir el consumo. Que se recalcula en cada actualización del uso. Se ven 3 puestos en escritorio y 2 en el móvil, y el resto se alcanza con desplazamiento interno; si hay ese número o menos, altura natural, sin desplazamiento interno.",
           "",
-          "La «Configuración de actualización automática» no es un panel de la rejilla ni un botón inferior: se abre desde un engranaje rosa bien alineado junto a las flechas de mover y el ojo de ocultar en la cabecera de «Uso de Muse», en móvil y en PC, y el menú sale en medio de la pantalla. Dentro, lo primero es la «Hora de actualización» (por defecto a las 8:00), con un seleccionable de zona horaria como el de Google Calendar justo debajo —lista completa de zonas con su GMT actual y buscador, también en el móvil— en vez de una hora fija de una ciudad. Después, el interruptor de actualización automática diaria, activada de inicio, y dentro de esta misma sección una fila «Limpieza diaria de caché» con su interruptor, ligada a esa configuración: la limpieza se hace a la misma hora y en la misma zona que la actualización automática; si cambio la hora o la zona, cambia conmigo; si desactivo la actualización automática o la limpieza, no se hace, y la página lo dice claramente, con la próxima actualización y la próxima limpieza según la zona elegida. El resultado de la limpieza aparece en «Ejecuciones programadas». Los cambios solo se aplican al pulsar «Aceptar»; si cierro el menú sin aceptar habiendo cambiado algo, sale el anuncio «No se aplicará ningún cambio» y no se guarda nada.",
+          "El «Menú de configuración» no es un panel de la rejilla ni un botón inferior: se abre desde un engranaje rosa bien alineado junto a las flechas de mover y el ojo de ocultar en la cabecera de «Uso de Muse», en móvil y en PC, y el menú sale en medio de la pantalla. Dentro, lo primero es la «Hora de actualización» (por defecto a las 8:00), con un seleccionable de zona horaria como el de Google Calendar justo debajo —lista completa de zonas con su GMT actual y buscador, también en el móvil— en vez de una hora fija de una ciudad. Después, el interruptor de actualización automática diaria, activada de inicio, y dentro de esta misma sección una fila «Limpieza diaria de caché» con su interruptor, ligada a esa configuración: la limpieza se hace a la misma hora y en la misma zona que la actualización automática; si cambio la hora o la zona, cambia conmigo; si desactivo la actualización automática o la limpieza, no se hace, y la página lo dice claramente, con la próxima actualización y la próxima limpieza según la zona elegida. El resultado de la limpieza aparece en «Ejecuciones programadas». Dentro del mismo menú, como una opción más, va el botón «Volver al orden inicial» (no hay ningún botón así fuera del menú): al pulsarlo se restaura al momento el orden inicial de los paneles, se guarda en el navegador y sale un anuncio visible de que se ha restaurado. Los demás cambios solo se aplican al pulsar «Aceptar»; si cierro el menú sin aceptar habiendo cambiado algo, sale el anuncio «No se aplicará ningún cambio» y no se guarda nada.",
           "",
           "Además:",
           "- Todas las secciones se abren y se cierran tocando su cabecera, con una animación suave, salvo «Uso de Muse», que queda siempre abierto. Al cerrar una sección se ve su título con un resumen cortito, y se guarda cómo las dejo.",
-          "- Los paneles se pueden reordenar con flechas y ocultar, con forma de restaurarlos. Si los muevo a mi antojo, su posición, su visibilidad y su plegado se guardan en el navegador tal como los deje; al pulsar «Volver al orden inicial» se restaura siempre el orden inicial de arriba: «Uso de Muse» primero, después «Últimas ejecuciones», «Ejecuciones programadas», «Candidatos a convertirse en scripts», «Scripts implementados», «Tareas programadas para una fecha y hora concretas» y «Clasificación de consumo de tokens».",
+          "- Los paneles se pueden reordenar con flechas y ocultar, con forma de restaurarlos. Si los muevo a mi antojo, su posición, su visibilidad y su plegado se guardan en el navegador tal como los deje; al pulsar «Volver al orden inicial» dentro del menú de configuración se restaura siempre el orden inicial de arriba: «Uso de Muse» primero, después «Últimas ejecuciones», «Ejecuciones programadas», «Candidatos a convertirse en scripts», «Scripts implementados», «Tareas programadas para una fecha y hora concretas» y «Clasificación de consumo de tokens».",
           "- Diseño oscuro, limpio y responsive, sin desplazamiento lateral: en el móvil una sola columna como la de la demo, y en pantallas anchas el contenido centrado con un ancho cómodo, el panel «Uso de Muse» a todo el ancho con los anillos más grandes y el resto de paneles en dos columnas leyendo por filas en el orden guardado, sin mezclar secciones.",
           "",
           "Cuando esté creado, enséñamelo y dime qué datos son reales y cuáles, si los hay, no has podido obtener."

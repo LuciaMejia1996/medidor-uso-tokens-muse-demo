@@ -96,8 +96,6 @@
         object-fit: cover; box-shadow: 0 0 0 1px var(--border);
       }
       @media (min-width: 1024px) { .muse-avatar { height: 2.75rem; width: 2.75rem; } }
-      .summary-config { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.5; }
-      .summary-config span { display: block; }
       .controls { display: flex; flex-shrink: 0; align-items: center; margin-left: auto; }
       .icon-btn {
         display: flex; height: 2.25rem; width: 2rem; flex-shrink: 0;
@@ -105,6 +103,9 @@
         border: 0; border-radius: 999px; background: transparent; color: var(--dim);
       }
       .icon-btn:hover:not(:disabled) { background: var(--surface-alt); color: var(--text); }
+      /* Engranaje rosa de configuración, alineado con flechas y ojo. */
+      .icon-btn.gear { color: var(--accent); }
+      .icon-btn.gear:hover { background: var(--accent-soft); color: var(--accent); }
       .icon-btn:disabled { opacity: 0.3; }
 
       /* Cabecera plegable: tocar para abrir/cerrar (todos salvo «Uso de Muse») */
@@ -384,6 +385,42 @@
       .tz-option[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
       .tz-empty { margin: 0; padding: 0.75rem; font-size: 0.875rem; color: var(--dim); }
 
+      /* Menú de configuración en medio de la pantalla. */
+      .modal-backdrop {
+        position: fixed; inset: 0; z-index: 50; display: flex;
+        align-items: center; justify-content: center;
+        background: rgba(10, 6, 9, 0.72); padding: 1rem;
+        padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .modal-backdrop[hidden] { display: none; }
+      .modal {
+        width: 100%; max-width: 30rem; max-height: calc(100dvh - 2rem);
+        overflow-y: auto; overscroll-behavior: contain;
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: var(--radius); padding: 1.1rem;
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+      }
+      .modal-head { display: flex; align-items: center; gap: 0.5rem; }
+      .modal-head h2 { flex: 1; min-width: 0; margin: 0; font-size: 1rem; line-height: 1.35; font-weight: 700; }
+      .modal-actions {
+        margin-top: 1.1rem; display: flex; justify-content: flex-end; gap: 0.5rem; flex-wrap: wrap;
+      }
+      .btn-cancel {
+        border: 1px solid var(--border); border-radius: 999px; background: transparent;
+        padding: 0.5rem 1rem; font-size: 0.875rem; font-weight: 600; color: var(--text);
+      }
+      .config-hint { margin: 0.75rem 0 0; font-size: 0.75rem; line-height: 1.6; color: var(--dim); }
+      .toast {
+        position: fixed; left: 50%; z-index: 60; transform: translateX(-50%);
+        bottom: calc(1rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        max-width: calc(100vw - 2rem); border-radius: 999px;
+        background: var(--amber-soft); color: var(--amber);
+        border: 1px solid #57451a; padding: 0.6rem 1.1rem;
+        font-size: 0.875rem; font-weight: 600; text-align: center;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      }
+      .toast[hidden] { display: none; }
+
       .layout-box {
         margin-top: 1.25rem; border: 1px dashed var(--border);
         border-radius: var(--radius); padding: 1rem;
@@ -582,61 +619,7 @@
           </div></div>
         </section>
 
-        <!-- 4 · Clasificación de consumo -->
-        <section class="panel" data-panel="clasificacion" aria-label="Clasificación de consumo de tokens">
-          <div class="panel-head">
-            <button type="button" class="toggle-head" data-toggle="clasificacion"
-              aria-expanded="true" aria-controls="body-clasificacion">
-              <span class="titles">
-                <span class="panel-title">Clasificación de consumo de tokens</span>
-                <span class="summary tnum" id="summary-clasificacion"></span>
-              </span>
-              <span class="chev" aria-hidden="true"></span>
-            </button>
-            <div class="controls" data-controls="clasificacion"></div>
-          </div>
-          <div class="panel-body" id="body-clasificacion"><div class="panel-body-inner">
-            <p class="estimate-note">
-              Es una <strong>estimación basada en la frecuencia</strong> de cada tarea, no una
-              medición real del consumo. Se recalcula en cada actualización del uso.
-            </p>
-            <div class="row-scroll-wrap">
-              <div class="row-scroll" data-scroll data-count="8" data-label="Clasificación de consumo de tokens">
-                <ol class="rows" id="ranking-list"></ol>
-              </div>
-              <div class="scroll-fade" hidden aria-hidden="true"></div>
-            </div>
-          </div></div>
-        </section>
-
-        <!-- 5 · Tareas únicas -->
-        <section class="panel" data-panel="unicas" aria-label="Tareas programadas para una fecha y hora concretas">
-          <div class="panel-head">
-            <button type="button" class="toggle-head" data-toggle="unicas"
-              aria-expanded="true" aria-controls="body-unicas">
-              <span class="titles">
-                <span class="panel-title">Tareas programadas para una fecha y hora concretas</span>
-                <span class="summary tnum" id="summary-unicas"></span>
-              </span>
-              <span class="chev" aria-hidden="true"></span>
-            </button>
-            <div class="controls" data-controls="unicas"></div>
-          </div>
-          <div class="panel-body" id="body-unicas"><div class="panel-body-inner">
-            <div class="row-scroll-wrap">
-              <div class="row-scroll" data-scroll data-count="3" data-label="Tareas programadas para una fecha y hora concretas">
-                <ul class="rows" id="oneoff-list"></ul>
-              </div>
-              <div class="scroll-fade" hidden aria-hidden="true"></div>
-            </div>
-            <p class="note" style="margin-top: 0.5rem">
-              Al pulsar «Cancelar» se registra la solicitud; la tarea se cancela de verdad en la
-              siguiente comprobación, al actualizar el uso.
-            </p>
-          </div></div>
-        </section>
-
-        <!-- 6 · Candidatos a script -->
+        <!-- 4 · Candidatos a script -->
         <section class="panel" data-panel="candidatos" aria-label="Candidatos a convertirse en scripts">
           <div class="panel-head">
             <button type="button" class="toggle-head" data-toggle="candidatos"
@@ -669,7 +652,7 @@
           </div></div>
         </section>
 
-        <!-- 7 · Scripts implementados -->
+        <!-- 5 · Scripts implementados -->
         <section class="panel" data-panel="scripts" aria-label="Scripts implementados">
           <div class="panel-head">
             <button type="button" class="toggle-head" data-toggle="scripts"
@@ -699,67 +682,56 @@
           </div></div>
         </section>
 
-        <!-- 8 · Configuración -->
-        <section class="panel" data-panel="configuracion" aria-label="Configuración de actualización automática">
+        <!-- 6 · Tareas únicas -->
+        <section class="panel" data-panel="unicas" aria-label="Tareas programadas para una fecha y hora concretas">
           <div class="panel-head">
-            <button type="button" class="toggle-head" data-toggle="configuracion"
-              aria-expanded="true" aria-controls="body-configuracion">
+            <button type="button" class="toggle-head" data-toggle="unicas"
+              aria-expanded="true" aria-controls="body-unicas">
               <span class="titles">
-                <span class="panel-title">Configuración de actualización automática</span>
-                <span class="summary summary-config tnum" id="summary-configuracion"></span>
+                <span class="panel-title">Tareas programadas para una fecha y hora concretas</span>
+                <span class="summary tnum" id="summary-unicas"></span>
               </span>
               <span class="chev" aria-hidden="true"></span>
             </button>
-            <div class="controls" data-controls="configuracion"></div>
+            <div class="controls" data-controls="unicas"></div>
           </div>
-          <div class="panel-body" id="body-configuracion"><div class="panel-body-inner">
-            <div class="config-body">
-              <div>
-                <div class="config-row">
-                  <label class="body" for="auto-time">
-                    <span class="title">Hora de actualización</span>
-                    <span class="desc" style="display: block">Cada día, en la zona horaria elegida.</span>
-                  </label>
-                  <input class="time-input tnum" id="auto-time" type="time" value="08:00" />
-                </div>
-                <div class="tz-block">
-                  <p class="title">Zona horaria</p>
-                  <p class="desc">La hora de arriba y las horas de la app se muestran en esta zona.</p>
-                  <button type="button" class="tz-button" id="tz-button" aria-haspopup="listbox"
-                    aria-expanded="false" aria-label="Zona horaria">
-                    <span class="tz-label tnum" id="tz-label"></span>
-                    <span class="chev" id="tz-chev" aria-hidden="true"></span>
-                  </button>
-                  <div class="tz-dropdown" id="tz-dropdown" hidden>
-                    <input class="tz-search" id="tz-search" type="search"
-                      placeholder="Buscar zona horaria…" aria-label="Buscar zona horaria" />
-                    <div class="tz-list" id="tz-list" role="listbox" aria-label="Zonas horarias"></div>
-                  </div>
-                </div>
+          <div class="panel-body" id="body-unicas"><div class="panel-body-inner">
+            <div class="row-scroll-wrap">
+              <div class="row-scroll" data-scroll data-count="3" data-label="Tareas programadas para una fecha y hora concretas">
+                <ul class="rows" id="oneoff-list"></ul>
               </div>
-              <div class="config-row">
-                <div class="body">
-                  <p class="title">Actualización automática diaria</p>
-                  <p class="desc" id="auto-desc"></p>
-                </div>
-                <button type="button" class="switch" id="auto-switch" role="switch"
-                  aria-checked="true" aria-label="Activar o desactivar la actualización automática">
-                  <span class="knob"></span>
-                </button>
+              <div class="scroll-fade" hidden aria-hidden="true"></div>
+            </div>
+            <p class="note" style="margin-top: 0.5rem">
+              Al pulsar «Cancelar» se registra la solicitud; la tarea se cancela de verdad en la
+              siguiente comprobación, al actualizar el uso.
+            </p>
+          </div></div>
+        </section>
+
+        <!-- 7 · Clasificación de consumo -->
+        <section class="panel" data-panel="clasificacion" aria-label="Clasificación de consumo de tokens">
+          <div class="panel-head">
+            <button type="button" class="toggle-head" data-toggle="clasificacion"
+              aria-expanded="true" aria-controls="body-clasificacion">
+              <span class="titles">
+                <span class="panel-title">Clasificación de consumo de tokens</span>
+                <span class="summary tnum" id="summary-clasificacion"></span>
+              </span>
+              <span class="chev" aria-hidden="true"></span>
+            </button>
+            <div class="controls" data-controls="clasificacion"></div>
+          </div>
+          <div class="panel-body" id="body-clasificacion"><div class="panel-body-inner">
+            <p class="estimate-note">
+              Es una <strong>estimación basada en la frecuencia</strong> de cada tarea, no una
+              medición real del consumo. Se recalcula en cada actualización del uso.
+            </p>
+            <div class="row-scroll-wrap">
+              <div class="row-scroll" data-scroll data-count="8" data-label="Clasificación de consumo de tokens">
+                <ol class="rows" id="ranking-list"></ol>
               </div>
-              <div class="config-row">
-                <div class="body">
-                  <p class="title">Limpieza diaria de caché</p>
-                  <p class="desc" id="cleanup-desc"></p>
-                </div>
-                <button type="button" class="switch" id="cleanup-switch" role="switch"
-                  aria-checked="true" aria-label="Activar o desactivar la limpieza diaria de caché">
-                  <span class="knob"></span>
-                </button>
-              </div>
-              <p class="next-auto tnum" id="next-auto"></p>
-              <p class="next-auto tnum" id="next-cleanup"></p>
-              <p class="note" id="config-notice" role="status"></p>
+              <div class="scroll-fade" hidden aria-hidden="true"></div>
             </div>
           </div></div>
         </section>
@@ -769,6 +741,74 @@
         <div id="hidden-box"></div>
         <button type="button" class="btn-reset" id="reset-layout">Volver al orden inicial</button>
       </div>
+
+      <!-- Configuración: menú centrado desde el engranaje rosa de «Uso de Muse» -->
+      <div class="modal-backdrop" id="config-modal" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="config-title">
+          <div class="modal-head">
+            <h2 id="config-title">Configuración de actualización automática</h2>
+            <button type="button" class="icon-btn" id="config-close"
+              aria-label="Cerrar la configuración sin aceptar" title="Cerrar sin aceptar">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div class="config-body">
+            <div>
+              <div class="config-row">
+                <label class="body" for="auto-time">
+                  <span class="title">Hora de actualización</span>
+                  <span class="desc" style="display: block">Cada día, en la zona horaria elegida.</span>
+                </label>
+                <input class="time-input tnum" id="auto-time" type="time" value="08:00" />
+              </div>
+              <div class="tz-block">
+                <p class="title">Zona horaria</p>
+                <p class="desc">La hora de arriba y las horas de la app se muestran en esta zona.</p>
+                <button type="button" class="tz-button" id="tz-button" aria-haspopup="listbox"
+                  aria-expanded="false" aria-label="Zona horaria">
+                  <span class="tz-label tnum" id="tz-label"></span>
+                  <span class="chev" id="tz-chev" aria-hidden="true"></span>
+                </button>
+                <div class="tz-dropdown" id="tz-dropdown" hidden>
+                  <input class="tz-search" id="tz-search" type="search"
+                    placeholder="Buscar zona horaria…" aria-label="Buscar zona horaria" />
+                  <div class="tz-list" id="tz-list" role="listbox" aria-label="Zonas horarias"></div>
+                </div>
+              </div>
+            </div>
+            <div class="config-row">
+              <div class="body">
+                <p class="title">Actualización automática diaria</p>
+                <p class="desc" id="auto-desc"></p>
+              </div>
+              <button type="button" class="switch" id="auto-switch" role="switch"
+                aria-checked="true" aria-label="Activar o desactivar la actualización automática">
+                <span class="knob"></span>
+              </button>
+            </div>
+            <div class="config-row">
+              <div class="body">
+                <p class="title">Limpieza diaria de caché</p>
+                <p class="desc" id="cleanup-desc"></p>
+              </div>
+              <button type="button" class="switch" id="cleanup-switch" role="switch"
+                aria-checked="true" aria-label="Activar o desactivar la limpieza diaria de caché">
+                <span class="knob"></span>
+              </button>
+            </div>
+            <p class="next-auto tnum" id="next-auto"></p>
+            <p class="next-auto tnum" id="next-cleanup"></p>
+            <p class="config-hint">Los cambios solo se aplican al pulsar «Aceptar».</p>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-cancel" id="config-cancel">Cancelar</button>
+            <button type="button" class="btn-accent" id="config-accept">Aceptar</button>
+          </div>
+        </div>
+      </div>
+      <div class="toast" id="config-toast" role="status" aria-live="polite" hidden></div>
 
       <section class="use-muse" aria-label="Usar este medidor con tu Muse">
         <h2>¿Lo quieres en tu Muse?</h2>
@@ -938,8 +978,8 @@
           return "faltan " + days + (days === 1 ? " día" : " días") +
             (restHours ? " y " + restHours + " h" : "");
         }
-        function nextAutoUpdate(autoTime) {
-          var tz = currentTz();
+        function nextAutoUpdate(autoTime, tzOverride) {
+          var tz = tzOverride || currentTz();
           var bits = autoTime.split(":").map(Number);
           var parts = new Intl.DateTimeFormat("en-GB", {
             timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit"
@@ -1064,8 +1104,10 @@
         ];
 
         /* ---------- Estado del visitante (disposición y ajustes de la demo) ---------- */
-        var PANELS = ["anillos", "ejecuciones", "programadas", "clasificacion",
-          "unicas", "candidatos", "scripts", "configuracion"];
+        /* Orden inicial: «Uso de Muse» primero y el resto como la captura;
+           la configuración no es un panel, va en el engranaje rosa. */
+        var PANELS = ["anillos", "ejecuciones", "programadas", "candidatos",
+          "scripts", "unicas", "clasificacion"];
         var TITLES = {
           anillos: "Uso de Muse",
           ejecuciones: "Últimas ejecuciones",
@@ -1073,8 +1115,7 @@
           clasificacion: "Clasificación de consumo de tokens",
           unicas: "Tareas programadas para una fecha y hora concretas",
           candidatos: "Candidatos a convertirse en scripts",
-          scripts: "Scripts implementados",
-          configuracion: "Configuración de actualización automática"
+          scripts: "Scripts implementados"
         };
         var state = {
           order: PANELS.slice(), hidden: [], open: {},
@@ -1127,6 +1168,7 @@
 
         var CHEV_UP = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg>';
         var CHEV_DOWN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>';
+        var GEAR = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/><circle cx="12" cy="12" r="3"/></svg>';
         var EYE_OFF = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c5 0 8.5 4.5 9.5 7a12.6 12.6 0 0 1-2.9 3.9M6.6 6.9A12.4 12.4 0 0 0 2.5 12C3.5 14.5 7 19 12 19c1.5 0 2.9-.4 4.1-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
 
         /* ---------- Anillos y uso ---------- */
@@ -1398,54 +1440,132 @@
           measureScrolls();
         }
 
-        /* ---------- Configuración ---------- */
+        /* ---------- Configuración (engranaje rosa, menú centrado) ----------
+           Los controles editan un borrador: nada se aplica ni se guarda
+           hasta pulsar «Aceptar». Cerrar sin aceptar con cambios muestra
+           el anuncio «No se aplicará ningún cambio». */
+        var configDraft = null;
+        var configReturnFocus = null;
+        var toastTimer = null;
+        function cfg() { return configDraft || state; }
         function renderConfig() {
-          var next = fmtDateTime(nextAutoUpdate(state.autoTime));
-          el("auto-switch").setAttribute("aria-checked", String(state.autoEnabled));
-          el("cleanup-switch").setAttribute("aria-checked", String(state.cleanupEnabled));
-          el("auto-desc").textContent = state.autoEnabled
+          var c = cfg();
+          var next = new Intl.DateTimeFormat("es-ES", {
+            timeZone: c.timezone, weekday: "short", day: "numeric", month: "short",
+            hour: "2-digit", minute: "2-digit"
+          }).format(new Date(nextAutoUpdate(c.autoTime, c.timezone)));
+          el("auto-switch").setAttribute("aria-checked", String(c.autoEnabled));
+          el("cleanup-switch").setAttribute("aria-checked", String(c.cleanupEnabled));
+          el("auto-desc").textContent = c.autoEnabled
             ? "El medidor se actualiza una vez al día a la hora elegida."
             : "Desactivada: el medidor solo se actualiza al pulsar «Actualizar ahora».";
-          el("cleanup-desc").textContent = !state.autoEnabled
+          el("cleanup-desc").textContent = !c.autoEnabled
             ? "En pausa: sin actualización automática no hay limpieza; en manual no se limpia."
-            : state.cleanupEnabled
+            : c.cleanupEnabled
               ? "Un script borra la caché y los temporales antiguos a la hora de la actualización."
               : "Desactivada: no se borrará la caché en la actualización automática.";
-          el("auto-time").value = state.autoTime;
-          var tzLabel = timezoneLabel(currentTz(), Date.now());
+          if (document.activeElement !== el("auto-time")) el("auto-time").value = c.autoTime;
+          var tzLabel = timezoneLabel(c.timezone, Date.now());
           el("tz-label").textContent = tzLabel;
           el("tz-button").setAttribute("aria-label",
             "Zona horaria: " + tzLabel + ". Toca para cambiarla.");
-          var nextAutoText = state.autoEnabled
-            ? "Próxima actualización automática: " + next + " (" + zonePhrase(currentTz()) + ")"
+          el("next-auto").textContent = c.autoEnabled
+            ? "Próxima actualización automática: " + next + " (" + zonePhrase(c.timezone) + ")"
             : "Actualización automática desactivada: solo se actualiza con «Actualizar ahora».";
-          var nextCleanupText = !state.cleanupEnabled
+          el("next-cleanup").textContent = !c.cleanupEnabled
             ? "No se hará la limpieza hasta que actives este interruptor."
-            : !state.autoEnabled
+            : !c.autoEnabled
               ? "No se hará la limpieza hasta que actives la actualización automática."
-              : "Próxima limpieza de caché: " + next + " (" + zonePhrase(currentTz()) +
+              : "Próxima limpieza de caché: " + next + " (" + zonePhrase(c.timezone) +
                 "), junto con la actualización automática.";
-          el("next-auto").textContent = nextAutoText;
-          el("next-cleanup").textContent = nextCleanupText;
-          el("summary-configuracion").innerHTML =
-            "<span>" + esc(nextAutoText) + "</span><span>" + esc(nextCleanupText) + "</span>";
         }
-        function configChanged() {
-          persist(); renderConfig(); renderCandidates();
-          renderUsage(); renderRuns(); renderOneoff();
-          el("config-notice").textContent = "Ajuste guardado en este navegador.";
+        function ensureDraft() {
+          if (!configDraft) {
+            configDraft = {
+              autoEnabled: state.autoEnabled, autoTime: state.autoTime,
+              timezone: state.timezone, cleanupEnabled: state.cleanupEnabled
+            };
+          }
+          return configDraft;
         }
+        function syncDraftTime() {
+          var value = el("auto-time").value;
+          if (/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) ensureDraft().autoTime = value;
+        }
+        function draftDirty() {
+          if (!configDraft) return false;
+          syncDraftTime();
+          return configDraft.autoEnabled !== state.autoEnabled ||
+            configDraft.autoTime !== state.autoTime ||
+            configDraft.timezone !== state.timezone ||
+            configDraft.cleanupEnabled !== state.cleanupEnabled;
+        }
+        function showToast(text) {
+          var toast = el("config-toast");
+          toast.textContent = text;
+          toast.hidden = false;
+          window.clearTimeout(toastTimer);
+          toastTimer = window.setTimeout(function () { toast.hidden = true; }, 4500);
+        }
+        function openConfig() {
+          ensureDraft();
+          configReturnFocus = document.activeElement;
+          renderConfig();
+          el("config-modal").hidden = false;
+          document.body.style.overflow = "hidden";
+          el("config-close").focus();
+        }
+        function closeConfig(accepted) {
+          var dirty = !accepted && draftDirty();
+          closeTz();
+          configDraft = null;
+          el("config-modal").hidden = true;
+          document.body.style.overflow = "";
+          renderConfig();
+          if (dirty) showToast("No se aplicará ningún cambio");
+          if (configReturnFocus && configReturnFocus.focus) configReturnFocus.focus();
+          configReturnFocus = null;
+        }
+        el("config-accept").addEventListener("click", function () {
+          syncDraftTime();
+          var d = ensureDraft();
+          state.autoEnabled = d.autoEnabled;
+          state.autoTime = d.autoTime;
+          state.timezone = d.timezone;
+          state.cleanupEnabled = d.cleanupEnabled;
+          persist();
+          closeConfig(true);
+          renderUsage(); renderRuns(); renderRanking(); renderOneoff();
+          renderCandidates(); renderConfig(); measureScrolls();
+        });
+        el("config-cancel").addEventListener("click", function () { closeConfig(false); });
+        el("config-close").addEventListener("click", function () { closeConfig(false); });
+        el("config-modal").addEventListener("click", function (event) {
+          if (event.target === this) closeConfig(false);
+        });
+        document.addEventListener("keydown", function (event) {
+          if (el("config-modal").hidden) return;
+          if (event.key === "Escape") { closeConfig(false); return; }
+          if (event.key !== "Tab") return;
+          var focusables = Array.prototype.filter.call(
+            el("config-modal").querySelectorAll("button, input, [tabindex]"),
+            function (node) { return !node.disabled && node.offsetParent !== null; });
+          if (!focusables.length) return;
+          var first = focusables[0], last = focusables[focusables.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault(); last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault(); first.focus();
+          }
+        });
         el("auto-switch").addEventListener("click", function () {
-          state.autoEnabled = !state.autoEnabled; configChanged();
+          var d = ensureDraft(); d.autoEnabled = !d.autoEnabled; renderConfig();
         });
         el("cleanup-switch").addEventListener("click", function () {
-          state.cleanupEnabled = !state.cleanupEnabled; configChanged();
+          var d = ensureDraft(); d.cleanupEnabled = !d.cleanupEnabled; renderConfig();
         });
-        el("auto-time").addEventListener("change", function (event) {
-          var value = event.target.value;
-          if (/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) {
-            state.autoTime = value; configChanged();
-          }
+        el("auto-time").addEventListener("change", function () {
+          syncDraftTime(); renderConfig();
         });
 
         /* Seleccionable de zona horaria como el de Google Calendar: lista
@@ -1453,7 +1573,7 @@
         el("tz-chev").innerHTML = CHEV_DOWN;
         var tzOptionsCache = null;
         function renderTzList() {
-          if (!tzOptionsCache) tzOptionsCache = timezoneOptions(currentTz(), Date.now());
+          if (!tzOptionsCache) tzOptionsCache = timezoneOptions(cfg().timezone, Date.now());
           var query = el("tz-search").value.trim().toLowerCase();
           var filtered = query
             ? tzOptionsCache.filter(function (o) { return o.label.toLowerCase().indexOf(query) >= 0; })
@@ -1462,17 +1582,15 @@
             ? '<p class="tz-empty">Ninguna zona coincide con «' + esc(el("tz-search").value.trim()) + "».</p>"
             : filtered.map(function (o) {
                 return '<button type="button" class="tz-option tnum" role="option" data-tz="' +
-                  esc(o.value) + '" aria-selected="' + String(o.value === currentTz()) +
+                  esc(o.value) + '" aria-selected="' + String(o.value === cfg().timezone) +
                   '" aria-label="' + esc(o.label) + '">' + esc(o.label) + "</button>";
               }).join("");
           Array.prototype.forEach.call(el("tz-list").querySelectorAll("[data-tz]"), function (btn) {
             btn.addEventListener("click", function () {
               var value = btn.getAttribute("data-tz");
               closeTz();
-              if (value !== currentTz()) {
-                state.timezone = validTimezone(value);
-                configChanged();
-              }
+              ensureDraft().timezone = validTimezone(value);
+              renderConfig();
             });
           });
         }
@@ -1537,6 +1655,11 @@
             var box = document.querySelector('[data-controls="' + panel + '"]');
             var index = visible.indexOf(panel);
             box.innerHTML =
+              (panel === "anillos"
+                ? '<button type="button" class="icon-btn gear" data-config="1" ' +
+                  'aria-label="Abrir la configuración de actualización automática" ' +
+                  'title="Configuración de actualización automática">' + GEAR + "</button>"
+                : "") +
               '<button type="button" class="icon-btn" data-move="-1" ' +
                 (index <= 0 ? "disabled " : "") +
                 'aria-label="Subir el panel «' + TITLES[panel] + '»" title="Subir el panel «' +
@@ -1550,6 +1673,7 @@
                 TITLES[panel] + '»">' + EYE_OFF + "</button>";
             Array.prototype.forEach.call(box.querySelectorAll("button"), function (btn) {
               btn.addEventListener("click", function () {
+                if (btn.hasAttribute("data-config")) { openConfig(); return; }
                 if (btn.hasAttribute("data-hide")) {
                   if (state.hidden.indexOf(panel) < 0) state.hidden.push(panel);
                 } else {
@@ -1585,8 +1709,9 @@
           } else {
             hiddenBox.innerHTML =
               '<p class="desc">Puedes reordenar los paneles con las flechas y ocultar los que no ' +
-              "necesites; toca la cabecera de un panel para plegarlo o desplegarlo. Se guarda " +
-              "en este navegador para la próxima vez.</p>";
+              "necesites; toca la cabecera de un panel para plegarlo o desplegarlo. La " +
+              "posición, la visibilidad y el plegado se guardan en este navegador tal como " +
+              "los dejes; «Volver al orden inicial» restaura siempre el orden de partida.</p>";
           }
         }
         el("reset-layout").addEventListener("click", function () {
@@ -1609,20 +1734,20 @@
           "",
           "3. «Ejecuciones programadas»: solo las tareas automáticas y los detectores. Esta sección y la anterior deben estar siempre separadas y no mezclarse nunca: ningún trabajo a petición en la de programadas y ninguna tarea automática en la de últimas ejecuciones (en escritorio van lado a lado, cada una en su columna). Las comprobaciones hechas solo por script deben marcarse como 0 tokens. También aquí se ven 3 elementos en escritorio y 2 en el móvil, con desplazamiento interno para el resto.",
           "",
-          "4. «Clasificación de consumo de tokens»: ranking de mis tareas periódicas ordenado por consumo estimado, calculado a partir de la frecuencia de cada tarea y aclarando que es una estimación, no una medición real. Cada puesto con su frecuencia, la base del cálculo y una sugerencia para reducir el consumo. Que se recalcula en cada actualización del uso. Se ven 3 puestos en escritorio y 2 en el móvil, y el resto se alcanza con desplazamiento interno; si hay ese número o menos, altura natural, sin desplazamiento interno.",
+          "4. «Candidatos a convertirse en scripts»: qué tareas periódicas podrían pasar a script para no gastar tokens, con el efecto esperado y un botón para solicitar la conversión, que se implementa en la siguiente comprobación. Incluye una subsección «Conversión incompatible» con las tareas evaluadas que no se pueden convertir y el motivo de cada una, también en el futuro. Aquí solo van los candidatos y los incompatibles: los ya implementados van en la sección siguiente. Se ven 3 tarjetas en escritorio y 2 en el móvil, contando candidatos e incompatibles, y el resto —incluida la subsección de incompatibles— se alcanza con desplazamiento interno; si hay ese número o menos, altura natural.",
           "",
-          "5. «Tareas programadas para una fecha y hora concretas»: mis tareas únicas pendientes, cada una cancelable desde la página. Al pulsar «Cancelar» se registra la solicitud y la tarea se cancela de verdad en la siguiente comprobación, al actualizar el uso. Si hay más de 3 en escritorio o más de 2 en el móvil, el resto se ve con desplazamiento interno; si no, altura natural.",
+          "5. «Scripts implementados»: las tareas que ya se pudieron hacer script, cada una con su título, una pequeña descripción y, al lado, un botón «Eliminar». Si elimino una de esta sección, la tarea vuelve a «Candidatos a convertirse en scripts» con el botón «Solicitar conversión a script» habilitado de nuevo (y al solicitarla pasa a «Solicitud enviada», como las demás). También aquí se ven 3 elementos en escritorio y 2 en el móvil, con desplazamiento interno para el resto; si hay ese número o menos, altura natural.",
           "",
-          "6. «Candidatos a convertirse en scripts»: qué tareas periódicas podrían pasar a script para no gastar tokens, con el efecto esperado y un botón para solicitar la conversión, que se implementa en la siguiente comprobación. Incluye una subsección «Conversión incompatible» con las tareas evaluadas que no se pueden convertir y el motivo de cada una, también en el futuro. Aquí solo van los candidatos y los incompatibles: los ya implementados van en la sección siguiente. Se ven 3 tarjetas en escritorio y 2 en el móvil, contando candidatos e incompatibles, y el resto —incluida la subsección de incompatibles— se alcanza con desplazamiento interno; si hay ese número o menos, altura natural.",
+          "6. «Tareas programadas para una fecha y hora concretas»: mis tareas únicas pendientes, cada una cancelable desde la página. Al pulsar «Cancelar» se registra la solicitud y la tarea se cancela de verdad en la siguiente comprobación, al actualizar el uso. Si hay más de 3 en escritorio o más de 2 en el móvil, el resto se ve con desplazamiento interno; si no, altura natural.",
           "",
-          "7. «Scripts implementados»: las tareas que ya se pudieron hacer script, cada una con su título, una pequeña descripción y, al lado, un botón «Eliminar». Si elimino una de esta sección, la tarea vuelve a «Candidatos a convertirse en scripts» con el botón «Solicitar conversión a script» habilitado de nuevo (y al solicitarla pasa a «Solicitud enviada», como las demás). También aquí se ven 3 elementos en escritorio y 2 en el móvil, con desplazamiento interno para el resto; si hay ese número o menos, altura natural.",
+          "7. «Clasificación de consumo de tokens»: ranking de mis tareas periódicas ordenado por consumo estimado, calculado a partir de la frecuencia de cada tarea y aclarando que es una estimación, no una medición real. Cada puesto con su frecuencia, la base del cálculo y una sugerencia para reducir el consumo. Que se recalcula en cada actualización del uso. Se ven 3 puestos en escritorio y 2 en el móvil, y el resto se alcanza con desplazamiento interno; si hay ese número o menos, altura natural, sin desplazamiento interno.",
           "",
-          "8. «Configuración de actualización automática»: lo primero es la «Hora de actualización» (por defecto a las 8:00), con un seleccionable de zona horaria como el de Google Calendar justo debajo —lista completa de zonas con su GMT actual y buscador, también en el móvil— en vez de una hora fija de una ciudad. Después, el interruptor de actualización automática diaria, activada de inicio, y dentro de esta misma sección una fila «Limpieza diaria de caché» con su interruptor, ligada a esa configuración: la limpieza se hace a la misma hora y en la misma zona que la actualización automática; si cambio la hora o la zona, cambia conmigo; si desactivo la actualización automática o la limpieza, no se hace, y la página lo dice claramente, con la próxima actualización y la próxima limpieza según la zona elegida. El resultado de la limpieza aparece en «Ejecuciones programadas».",
+          "La «Configuración de actualización automática» no es un panel de la rejilla ni un botón inferior: se abre desde un engranaje rosa bien alineado junto a las flechas de mover y el ojo de ocultar en la cabecera de «Uso de Muse», en móvil y en PC, y el menú sale en medio de la pantalla. Dentro, lo primero es la «Hora de actualización» (por defecto a las 8:00), con un seleccionable de zona horaria como el de Google Calendar justo debajo —lista completa de zonas con su GMT actual y buscador, también en el móvil— en vez de una hora fija de una ciudad. Después, el interruptor de actualización automática diaria, activada de inicio, y dentro de esta misma sección una fila «Limpieza diaria de caché» con su interruptor, ligada a esa configuración: la limpieza se hace a la misma hora y en la misma zona que la actualización automática; si cambio la hora o la zona, cambia conmigo; si desactivo la actualización automática o la limpieza, no se hace, y la página lo dice claramente, con la próxima actualización y la próxima limpieza según la zona elegida. El resultado de la limpieza aparece en «Ejecuciones programadas». Los cambios solo se aplican al pulsar «Aceptar»; si cierro el menú sin aceptar habiendo cambiado algo, sale el anuncio «No se aplicará ningún cambio» y no se guarda nada.",
           "",
           "Además:",
           "- Todas las secciones se abren y se cierran tocando su cabecera, con una animación suave, salvo «Uso de Muse», que queda siempre abierto. Al cerrar una sección se ve su título con un resumen cortito, y se guarda cómo las dejo.",
-          "- Los paneles se pueden reordenar con flechas y ocultar, con forma de restaurarlos y de volver al orden inicial; la disposición se guarda para la próxima vez.",
-          "- Diseño oscuro, limpio y responsive, sin desplazamiento lateral: en el móvil una sola columna como la de la demo, y en pantallas anchas el contenido centrado con un ancho cómodo, el panel «Uso de Muse» a todo el ancho con los anillos más grandes y el resto de paneles en dos columnas en el orden guardado, sin mezclar secciones.",
+          "- Los paneles se pueden reordenar con flechas y ocultar, con forma de restaurarlos. Si los muevo a mi antojo, su posición, su visibilidad y su plegado se guardan en el navegador tal como los deje; al pulsar «Volver al orden inicial» se restaura siempre el orden inicial de arriba: «Uso de Muse» primero, después «Últimas ejecuciones», «Ejecuciones programadas», «Candidatos a convertirse en scripts», «Scripts implementados», «Tareas programadas para una fecha y hora concretas» y «Clasificación de consumo de tokens».",
+          "- Diseño oscuro, limpio y responsive, sin desplazamiento lateral: en el móvil una sola columna como la de la demo, y en pantallas anchas el contenido centrado con un ancho cómodo, el panel «Uso de Muse» a todo el ancho con los anillos más grandes y el resto de paneles en dos columnas leyendo por filas en el orden guardado, sin mezclar secciones.",
           "",
           "Cuando esté creado, enséñamelo y dime qué datos son reales y cuáles, si los hay, no has podido obtener."
         ].join("\n");

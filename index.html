@@ -190,10 +190,13 @@
       .panel-head { display: flex; align-items: center; gap: 0.25rem; }
       .panel-head h2 { font-size: 0.95rem; line-height: 1.35; font-weight: 700; margin: 0; }
       .panel-head h2.panel-heading { flex: 1; min-width: 0; display: flex; }
-      .panel-head.compact { align-items: flex-start; }
+      /* «Uso de Muse»: icono, título y controles comparten centro vertical. */
+      .panel-head.compact { align-items: center; gap: 0.625rem; }
       .panel-head.compact h2 {
-        flex-shrink: 0; font-size: 0.9rem; white-space: nowrap;
+        flex-shrink: 0; font-size: 0.9rem; line-height: 1.2; white-space: nowrap;
+        align-self: center;
       }
+      .panel-head.compact .controls { align-self: center; }
       @media (min-width: 640px) { .panel-head.compact h2 { font-size: 0.95rem; } }
       @media (min-width: 1024px) {
         .panel-head h2, .toggle-head .panel-title { font-size: 1rem; }
@@ -201,8 +204,10 @@
       }
       /* Iconito con el personaje predeterminado de Muse junto a «Uso de Muse». */
       .muse-avatar {
+        display: block; align-self: center;
         height: 2.5rem; width: 2.5rem; flex-shrink: 0; border-radius: 999px;
-        object-fit: cover; box-shadow: 0 0 0 1px var(--control-border);
+        object-fit: cover; object-position: center;
+        box-shadow: 0 0 0 1px var(--control-border);
       }
       @media (min-width: 1024px) { .muse-avatar { height: 2.75rem; width: 2.75rem; } }
       .controls { display: flex; flex-shrink: 0; align-items: center; margin-left: auto; }

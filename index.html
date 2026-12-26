@@ -509,9 +509,10 @@
          en el panel antes de pasar al historial (24 horas). */
       .cand-when { margin: 0.3rem 0 0; font-size: 0.75rem; line-height: 1.6; color: var(--amber); }
       .sub-block[hidden] { display: none; }
-      /* Historial de scripts incompatibles: solo para la vista impresa;
-         en pantalla vive dentro del menú de configuración. */
-      .print-history { display: none; }
+      /* Historial de incompatibles y scripts eliminados recuperables:
+         solo para la vista impresa; en pantalla viven dentro del menú
+         de configuración. */
+      .print-history, .print-recover { display: none; }
       .btn-teal {
         margin-top: 0.5rem; border: 0; border-radius: 999px; background: var(--teal-btn-bg); color: var(--teal-btn-text);
         padding: 0.4rem 0.9rem; font-size: 0.875rem; font-weight: 600;
@@ -672,43 +673,48 @@
       }
       .btn-report-open:hover { background: var(--surface-alt); }
       .report-open .desc { margin-top: 0.45rem; text-align: center; }
-      /* «Scripts incompatibles» dentro del menú de configuración: botón
-         que abre otro menú centrado, como el de configuración, con el
-         historial en forma de lista (título, efecto, fecha y hora) de
-         las conversiones incompatibles que ya cumplieron 24 horas en
-         el panel de candidatos, y una X para cerrarlo y volver al menú
-         de configuración. Solo consulta: no aplica ni descarta los
-         cambios pendientes de «Aceptar». */
-      .history-block { border-top: 1px solid var(--border); padding-top: 1rem; }
-      .history-block .title { margin: 0; font-size: 0.875rem; font-weight: 600; }
-      .history-block .desc { margin: 0; font-size: 0.75rem; line-height: 1.5; color: var(--dim); }
-      .btn-history {
+      /* «Recuperar scripts» (encima) y «Scripts incompatibles» dentro
+         del menú de configuración: botones que abren otro menú
+         centrado, como el de configuración, con la lista (título,
+         efecto, fecha y hora) y una X para cerrarlo y volver al menú
+         de configuración. El de incompatibles es el historial de las
+         conversiones que ya cumplieron 24 horas en el panel de
+         candidatos (solo consulta); el de recuperar guarda los scripts
+         eliminados, parados, para reinstalarlos al momento. Ninguno
+         aplica ni descarta los cambios pendientes de «Aceptar». */
+      .recover-block, .history-block { border-top: 1px solid var(--border); padding-top: 1rem; }
+      .recover-block .title, .history-block .title { margin: 0; font-size: 0.875rem; font-weight: 600; }
+      .recover-block .desc, .history-block .desc { margin: 0; font-size: 0.75rem; line-height: 1.5; color: var(--dim); }
+      .btn-recover, .btn-history {
         display: flex; align-items: center; justify-content: center; gap: 0.5rem;
         width: 100%; margin-top: 0.6rem; padding: 0.55rem 1rem;
         border: 1px solid var(--amber); border-radius: 999px;
         background: var(--amber-soft); color: var(--amber);
         font-size: 0.875rem; font-weight: 600;
       }
-      .btn-history:hover { background: var(--surface-alt); }
-      .btn-history svg { flex-shrink: 0; }
-      .btn-history .history-count {
+      .btn-recover {
+        border-color: var(--teal); background: var(--teal-soft); color: var(--teal);
+      }
+      .btn-recover:hover, .btn-history:hover { background: var(--surface-alt); }
+      .btn-recover svg, .btn-history svg { flex-shrink: 0; }
+      .btn-recover .recover-count, .btn-history .history-count {
         flex-shrink: 0; border: 1px solid currentColor; border-radius: 999px;
         padding: 0.05rem 0.5rem; font-size: 0.75rem; line-height: 1.4;
       }
-      /* Menú del historial de incompatibles: centrado como el de
+      /* Menús de recuperar e incompatibles: centrados como el de
          configuración, encima de él; su X vuelve a ese menú. Con más
-         de 3 incompatibles, la lista tiene su propio scroll interno
+         de 3 elementos, la lista tiene su propio scroll interno
          mostrando 3, en móvil y en PC; con 3 o menos, altura natural. */
-      .modal-backdrop.history-backdrop { z-index: 55; }
-      .history-modal-desc { margin-top: 0.6rem; }
-      ul.history-list { list-style: none; margin: 0.25rem 0 0; padding: 0; }
-      ul.history-list > li { border-top: 1px solid var(--border); }
-      ul.history-list > li:first-child { border-top: 0; }
-      .history-row { padding: 0.65rem 0; }
-      .history-row .cand-head .title { font-size: 0.85rem; }
-      .history-when { margin: 0.3rem 0 0; font-size: 0.75rem; line-height: 1.6; color: var(--amber); }
-      .history-empty { margin: 0.5rem 0 0; font-size: 0.8rem; line-height: 1.6; color: var(--dim); }
-      .history-empty[hidden] { display: none; }
+      .modal-backdrop.recover-backdrop, .modal-backdrop.history-backdrop { z-index: 55; }
+      .recover-modal-desc, .history-modal-desc { margin-top: 0.6rem; }
+      ul.recover-list, ul.history-list { list-style: none; margin: 0.25rem 0 0; padding: 0; }
+      ul.recover-list > li, ul.history-list > li { border-top: 1px solid var(--border); }
+      ul.recover-list > li:first-child, ul.history-list > li:first-child { border-top: 0; }
+      .recover-row, .history-row { padding: 0.65rem 0; }
+      .recover-row .cand-head .title, .history-row .cand-head .title { font-size: 0.85rem; }
+      .recover-when, .history-when { margin: 0.3rem 0 0; font-size: 0.75rem; line-height: 1.6; color: var(--amber); }
+      .recover-empty, .history-empty { margin: 0.5rem 0 0; font-size: 0.8rem; line-height: 1.6; color: var(--dim); }
+      .recover-empty[hidden], .history-empty[hidden] { display: none; }
       /* Sección «Tema» del menú: seleccionable desplegable con muestra
          de color del tema elegido en el borrador. */
       .theme-block { border-top: 1px solid var(--border); padding-top: 1rem; }
@@ -761,10 +767,10 @@
         .modal .config-row { gap: 0.6rem; }
         .modal .config-row .title, .modal .tz-block .title,
         .modal .layout-reset .title, .modal .report-block .title,
-        .modal .history-block .title { font-size: 0.82rem; }
+        .modal .recover-block .title, .modal .history-block .title { font-size: 0.82rem; }
         .modal .config-row .desc, .modal .tz-block .desc,
         .modal .layout-reset .desc, .modal .report-block .desc,
-        .modal .history-block .desc { font-size: 0.7rem; line-height: 1.4; }
+        .modal .recover-block .desc, .modal .history-block .desc { font-size: 0.7rem; line-height: 1.4; }
         .modal .switch { height: 1.75rem; width: 3.1rem; min-height: 1.75rem; }
         .modal .switch .knob { top: 0.225rem; left: 0.225rem; height: 1.3rem; width: 1.3rem; }
         .modal .switch[aria-checked="true"] .knob { left: 1.575rem; }
@@ -787,11 +793,11 @@
         .modal .btn-report-open {
           min-height: 2.15rem; padding: 0.45rem 0.8rem; font-size: 0.82rem;
         }
-        .modal .history-block { padding-top: 0.7rem; }
-        .modal .btn-history {
+        .modal .recover-block, .modal .history-block { padding-top: 0.7rem; }
+        .modal .btn-recover, .modal .btn-history {
           min-height: 2.15rem; margin-top: 0.45rem; padding: 0.45rem 0.8rem; font-size: 0.82rem;
         }
-        .modal .history-row .cand-head .title { font-size: 0.8rem; }
+        .modal .recover-row .cand-head .title, .modal .history-row .cand-head .title { font-size: 0.8rem; }
         .modal .config-hint { margin-top: 0.45rem; font-size: 0.7rem; line-height: 1.45; }
         .modal-actions {
           bottom: -0.85rem; margin: 0.8rem 0 -0.85rem;
@@ -874,7 +880,7 @@
         :focus-visible, .js-focus:focus, .tz-search:focus-visible,
         .tz-option.tz-active { outline-color: Highlight; }
         .switch, .time-input, .tz-button, .tz-dropdown, .modal,
-        .btn-cancel, .btn-wide, .btn-restore, .btn-reset, .btn-report, .btn-history,
+        .btn-cancel, .btn-wide, .btn-restore, .btn-reset, .btn-report, .btn-recover, .btn-history,
         .prompt-fallback textarea, .layout-box, .theme-select { border: 1px solid ButtonText; }
         .switch .knob { background: ButtonText; border-color: ButtonText; }
         .switch[aria-checked="true"] { background: Highlight; }
@@ -931,12 +937,12 @@
         }
         .demo-band span { color: var(--demo-text); }
         .panels { display: block; }
-        section.panel, section.panel[hidden], .print-history {
+        section.panel, section.panel[hidden], .print-history, .print-recover {
           display: block; background: #ffffff; border: 1px solid var(--border);
           border-radius: 14px; box-shadow: none; padding: 1rem 1.1rem;
           margin-bottom: 0.85rem;
         }
-        .print-history h2 {
+        .print-history h2, .print-recover h2 {
           margin: 0; font-size: 1.05rem; color: #2b1220;
           border-left: 5px solid #d94f8a; padding-left: 0.55rem;
         }
@@ -962,12 +968,13 @@
         }
         .balance-pill { background: var(--teal-soft); color: var(--teal); }
         ul.rows > li, ol.rows > li { border-top: 0; }
-        .task-row, .rank-row, .oneoff-row, .cand-row, .script-row, .history-row {
+        .task-row, .rank-row, .oneoff-row, .cand-row, .script-row, .history-row, .recover-row {
           border: 1px solid var(--border); border-radius: 10px;
           padding: 0.65rem 0.8rem; margin-bottom: 0.4rem;
         }
-        ul.history-list > li { border-top: 0; }
-        ul.history-list > li:nth-child(even).history-row { background: #fdf4f8; }
+        ul.history-list > li, ul.recover-list > li { border-top: 0; }
+        ul.history-list > li:nth-child(even).history-row,
+        ul.recover-list > li:nth-child(even).recover-row { background: #fdf4f8; }
         ul.rows > li:nth-child(even).task-row,
         ul.rows > li:nth-child(even).cand-row,
         ul.rows > li:nth-child(even).script-row,
@@ -975,7 +982,7 @@
         ol.rows > li:nth-child(even).rank-row { background: #fdf4f8; }
         .rank-pos { background: var(--accent-soft); color: var(--accent); }
         .muse-avatar { box-shadow: 0 0 0 1px var(--border); }
-        .task-row, .rank-row, .oneoff-row, .cand-row, .script-row, .history-row,
+        .task-row, .rank-row, .oneoff-row, .cand-row, .script-row, .history-row, .recover-row,
         .ring-cell, .pace-block { break-inside: avoid; }
         .panel-head { break-after: avoid; }
         a { color: #2b1220; text-decoration: none; }
@@ -1203,7 +1210,8 @@
           <div class="panel-body" id="body-scripts"><div class="panel-body-inner">
             <p class="note">
               Tareas que ya funcionan como script: no gastan tokens del agente. Si eliminas
-              una, vuelve a «Candidatos a convertirse en scripts» con su botón habilitado.
+              una, deja de funcionar y pasa a «Recuperar scripts» en el menú de
+              configuración, desde donde puedes reinstalarla.
             </p>
             <div class="row-scroll-wrap">
               <div class="row-scroll teal" data-scroll data-count="3" id="scripts-scroll" data-label="Scripts implementados">
@@ -1212,7 +1220,8 @@
               <div class="scroll-fade" hidden aria-hidden="true"></div>
             </div>
             <p class="note" id="scripts-empty" hidden style="margin-top: 0.5rem">
-              Todavía no hay scripts implementados.
+              Todavía no hay scripts implementados. Puedes reinstalar los eliminados
+              desde «Recuperar scripts» en el menú de configuración.
             </p>
           </div></div>
         </section>
@@ -1284,6 +1293,20 @@
         <ul class="history-list" id="print-incompatible-history-list"></ul>
         <p class="history-empty" id="print-incompatible-history-empty" hidden>
           Todavía no hay scripts incompatibles en el historial.
+        </p>
+      </section>
+
+      <!-- Scripts eliminados recuperables: en pantalla están en el menú
+           de configuración; esta copia solo sale al imprimir. -->
+      <section class="print-recover" aria-hidden="true">
+        <h2>Recuperar scripts (eliminados)</h2>
+        <p class="note">
+          Scripts eliminados: están parados y no hacen nada. Se pueden recuperar
+          y reinstalar desde «Recuperar scripts» del menú de configuración.
+        </p>
+        <ul class="recover-list" id="print-recover-list"></ul>
+        <p class="recover-empty" id="print-recover-empty" hidden>
+          No hay scripts eliminados por recuperar.
         </p>
       </section>
 
@@ -1442,6 +1465,26 @@
                 guardarlo o compartirlo.</p>
             </div>
           </div>
+          <div class="recover-block">
+            <p class="title">Scripts eliminados</p>
+            <p class="desc" id="recover-desc">Si eliminas un script implementado, deja de
+              funcionar y queda guardado aquí. Al pulsar el botón se abre otro menú
+              con los scripts eliminados en forma de lista, con su título, su efecto
+              y la fecha y la hora en que se eliminaron, para recuperarlos y
+              reinstalarlos al momento. Reinstalar no aplica ni descarta los cambios
+              pendientes del menú.</p>
+            <button type="button" class="btn-recover" id="recover-scripts-btn"
+              aria-haspopup="dialog" aria-controls="recover-modal"
+              aria-describedby="recover-desc">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="20" height="5" x="2" y="3" rx="1"/>
+                <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/>
+                <path d="m9 15 3-3 3 3"/><path d="M12 12v9"/></svg>
+              Recuperar scripts
+              <span class="recover-count tnum" id="recover-count">0</span>
+            </button>
+          </div>
           <div class="history-block">
             <p class="title">Historial de conversiones incompatibles</p>
             <p class="desc" id="history-desc">Las conversiones incompatibles se ven 24 horas en
@@ -1499,6 +1542,40 @@
           Todavía no hay scripts incompatibles en el historial. Cuando una
           conversión incompatible cumpla 24 horas en el panel de candidatos,
           aparecerá aquí.
+        </p>
+      </div>
+    </div>
+    <!-- Menú de «Recuperar scripts»: centrado como el de configuración
+         y encima de él, igual que el de scripts incompatibles; la X lo
+         cierra y vuelve a ese menú sin perder los cambios pendientes. -->
+    <div class="modal-backdrop recover-backdrop" id="recover-modal" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="recover-title"
+        aria-describedby="recover-modal-desc">
+        <div class="modal-head">
+          <h2 id="recover-title" tabindex="-1">Recuperar scripts</h2>
+          <button type="button" class="icon-btn" id="recover-close"
+            aria-label="Cerrar «Recuperar scripts» y volver al menú de configuración"
+            title="Cerrar «Recuperar scripts»">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <p class="note recover-modal-desc" id="recover-modal-desc">Scripts eliminados,
+          de lo más reciente a lo más antiguo. Están parados y no hacen nada;
+          al recuperarlos se reinstalan al momento y vuelven a
+          «Scripts implementados»:</p>
+        <div class="row-scroll-wrap">
+          <div class="row-scroll teal" data-scroll data-visible="3" data-count="0"
+            id="recover-scroll" data-label="Recuperar scripts">
+            <ul class="recover-list" id="recover-list"></ul>
+          </div>
+          <div class="scroll-fade" aria-hidden="true" hidden></div>
+        </div>
+        <p class="recover-empty" id="recover-empty" hidden>
+          Todavía no hay scripts eliminados. Cuando elimines un script de
+          «Scripts implementados», dejará de funcionar y aparecerá aquí para
+          que puedas recuperarlo y reinstalarlo.
         </p>
       </div>
     </div>
@@ -1759,6 +1836,11 @@
             effect: "Un script comprueba el precio a diario y avisa solo si baja: 0 tokens del agente." },
           { id: "entradas", title: "Comprobación de disponibilidad de entradas", status: "implemented",
             effect: "Un script revisa la disponibilidad y avisa cuando salen entradas: 0 tokens del agente." },
+          /* Ejemplo ya eliminado: se ve en «Recuperar scripts» del menú
+             de configuración, parado, hasta que se reinstala. */
+          { id: "vuelo", title: "Aviso de bajada de precio de un vuelo", status: "implemented",
+            initiallyDeleted: true, deletedAt: now0 - 2 * DAY - 3 * HOUR,
+            effect: "Un script comprueba el precio del vuelo y avisa solo si baja: 0 tokens del agente." },
           { id: "paquete", title: "Seguimiento de un paquete", status: "candidate",
             effect: "Un script consultaría el estado del envío y avisaría solo cuando cambie, sin gastar tokens en cada comprobación." },
           { id: "ofertas", title: "Revisión de ofertas del supermercado", status: "candidate",
@@ -1816,7 +1898,8 @@
           showAllRanking: false, autoEnabled: true, autoTime: "08:00",
           timezone: DEFAULT_TZ,
           cleanupEnabled: true, theme: "original",
-          cancelled: {}, requested: {}, removedScripts: {}
+          cancelled: {}, requested: {}, removedScripts: {},
+          deletedScripts: {}, recoveredScripts: {}
         };
         PANELS.forEach(function (p) { state.open[p] = true; });
         var STORE_KEY = "medidor-tokens-demo-v2";
@@ -1851,6 +1934,15 @@
             if (saved.cancelled && typeof saved.cancelled === "object") state.cancelled = saved.cancelled;
             if (saved.requested && typeof saved.requested === "object") state.requested = saved.requested;
             if (saved.removedScripts && typeof saved.removedScripts === "object") state.removedScripts = saved.removedScripts;
+            if (saved.deletedScripts && typeof saved.deletedScripts === "object") {
+              state.deletedScripts = saved.deletedScripts;
+            } else {
+              /* Versiones anteriores: eliminados sin fecha registrada. */
+              Object.keys(state.removedScripts).forEach(function (id) {
+                if (state.removedScripts[id]) state.deletedScripts[id] = 0;
+              });
+            }
+            if (saved.recoveredScripts && typeof saved.recoveredScripts === "object") state.recoveredScripts = saved.recoveredScripts;
           }
         } catch (e) { /* sin almacenamiento: la demo funciona igual en memoria */ }
         function persist() {
@@ -2271,21 +2363,95 @@
             '<p class="cand-effect"><span class="k">Efecto:</span> ' + esc(effect) + "</p>" +
             extra + "</li>";
         }
+        /* Scripts eliminados: dejan de funcionar y ya no vuelven a
+           candidatos; quedan guardados en «Recuperar scripts» del menú
+           de configuración, con su fecha y hora de eliminación, hasta
+           que se recuperan y se reinstalan desde ahí. */
+        function scriptDeletedAt(c) {
+          if (Object.prototype.hasOwnProperty.call(state.deletedScripts, c.id)) {
+            return Number(state.deletedScripts[c.id]) || 0;
+          }
+          if (c.initiallyDeleted && !state.recoveredScripts[c.id]) {
+            return c.deletedAt || 0;
+          }
+          return null;
+        }
+        function isDeletedScript(c) { return scriptDeletedAt(c) !== null; }
+        function deletedScripts() {
+          return candidates.filter(function (c) {
+            return c.status === "implemented" && isDeletedScript(c);
+          }).sort(function (a, b) {
+            return scriptDeletedAt(b) - scriptDeletedAt(a);
+          });
+        }
         function implementedScripts() {
           return candidates.filter(function (c) {
-            return c.status === "implemented" && !state.removedScripts[c.id];
+            return c.status === "implemented" && !isDeletedScript(c);
           });
         }
         function visibleCandidates() {
-          return candidates.filter(function (c) {
-            return c.status === "candidate" ||
-              (c.status === "implemented" && state.removedScripts[c.id]);
-          }).map(function (c) {
-            /* Una implementada eliminada vuelve como candidata, con el botón habilitado. */
-            return c.status === "implemented"
-              ? { id: c.id, title: c.title, status: "candidate", dynamic: c.dynamic, effect: c.effect }
-              : c;
-          });
+          return candidates.filter(function (c) { return c.status === "candidate"; });
+        }
+        function recoverRow(c, forPrint) {
+          var at = scriptDeletedAt(c);
+          var when = at
+            ? "Eliminado el " + fmtIncompatibleDate(at) + " (" +
+              zonePhrase(currentTz()) + ")"
+            : "Fecha de eliminación no registrada";
+          return '<li class="recover-row"><div class="cand-head"><p class="title">' +
+            esc(c.title) + '</p><span class="pill amber">Eliminado</span></div>' +
+            '<p class="cand-effect"><span class="k">Efecto:</span> ' + esc(c.effect) + "</p>" +
+            '<p class="recover-when tnum">' + esc(when) +
+            ". Está parado: no hace nada hasta que lo reinstales.</p>" +
+            (forPrint ? "" :
+              '<button type="button" class="btn-teal" data-recover-script="' + c.id +
+              '" aria-label="Recuperar y reinstalar el script «' + esc(c.title) +
+              '»">Recuperar y reinstalar</button>') +
+            "</li>";
+        }
+        function renderDeletedScripts() {
+          var deleted = deletedScripts();
+          /* Conservar el desplazamiento interno si el menú está abierto
+             y se vuelve a pintar (cada minuto, al actualizar). */
+          var recoverScroll = el("recover-scroll").scrollTop;
+          el("recover-list").innerHTML = deleted.map(function (c) {
+            return recoverRow(c, false);
+          }).join("");
+          el("recover-scroll").scrollTop = recoverScroll;
+          el("recover-scroll").setAttribute("data-count", String(deleted.length));
+          el("recover-empty").hidden = deleted.length > 0;
+          el("recover-count").textContent = String(deleted.length);
+          el("print-recover-list").innerHTML = deleted.map(function (c) {
+            return recoverRow(c, true);
+          }).join("");
+          el("print-recover-empty").hidden = deleted.length > 0;
+          Array.prototype.forEach.call(
+            el("recover-list").querySelectorAll("[data-recover-script]"), function (btn) {
+              btn.addEventListener("click", function () {
+                var id = btn.getAttribute("data-recover-script");
+                var script = candidates.filter(function (c) { return c.id === id; })[0];
+                var buttons = Array.prototype.slice.call(
+                  el("recover-list").querySelectorAll("[data-recover-script]"));
+                var idx = buttons.indexOf(btn);
+                var neighbour = buttons[idx + 1] || buttons[idx - 1];
+                var neighbourId = neighbour &&
+                  neighbour.getAttribute("data-recover-script");
+                /* Reinstalación inmediata: vuelve a implementados y a
+                   funcionar, sin esperar a «Aceptar». */
+                delete state.deletedScripts[id];
+                delete state.removedScripts[id];
+                state.recoveredScripts[id] = true;
+                persist(); renderCandidates(); measureScrolls();
+                var target = neighbourId && el("recover-list")
+                  .querySelector('[data-recover-script="' + neighbourId + '"]');
+                if (!target) target = el("recover-title");
+                if (target) target.focus();
+                announce("Script «" + (script ? script.title : id) +
+                  "» recuperado y reinstalado. Ha vuelto a «Scripts " +
+                  "implementados» y vuelve a funcionar.");
+              });
+            });
+          return deleted;
         }
         function scriptRow(c) {
           var desc = c.effect + (c.dynamic === "cleanup" ? " " + cleanupStatusText() : "");
@@ -2301,6 +2467,7 @@
              incompatibles de las últimas 24 horas; el resto, al historial. */
           var recent = recentIncompatible();
           var history = renderIncompatibleHistory();
+          renderDeletedScripts();
           scheduleIncompatibleMove(recent);
           el("candidates-list").innerHTML = cand.map(candidateRow).join("");
           el("incompatible-block").hidden = recent.length === 0;
@@ -2339,6 +2506,15 @@
                 var neighbour = buttons[idx + 1] || buttons[idx - 1];
                 var neighbourId = neighbour &&
                   neighbour.getAttribute("data-delete-script");
+                /* Marca creciente: el último eliminado siempre va
+                   primero en «Recuperar scripts», aunque se eliminen
+                   varios en el mismo milisegundo. */
+                var deletedAtMs = Date.now();
+                Object.keys(state.deletedScripts).forEach(function (key) {
+                  deletedAtMs = Math.max(deletedAtMs,
+                    (Number(state.deletedScripts[key]) || 0) + 1);
+                });
+                state.deletedScripts[id] = deletedAtMs;
                 state.removedScripts[id] = true;
                 delete state.requested[id];
                 persist(); renderCandidates();
@@ -2349,13 +2525,19 @@
                 }
                 if (target) target.focus();
                 announce("Script «" + (script ? script.title : id) + "» eliminado. " +
-                  "Ha vuelto a «Candidatos a convertirse en scripts» con su botón habilitado.");
+                  "Ha dejado de funcionar y ha pasado a «Recuperar scripts» del " +
+                  "menú de configuración, desde donde puedes reinstalarlo.");
               });
             });
-          el("summary-scripts").textContent = impl.length
+          var deletedCount = deletedScripts().length;
+          el("summary-scripts").textContent = (impl.length
             ? impl.length + (impl.length === 1 ? " script" : " scripts") +
               " · 0 tokens del agente"
-            : "Sin scripts implementados";
+            : "Sin scripts implementados") +
+            (deletedCount
+              ? " · " + deletedCount + (deletedCount === 1
+                  ? " eliminado recuperable" : " eliminados recuperables")
+              : "");
           measureScrolls();
         }
 
@@ -2731,7 +2913,9 @@
             } else if (panel === "scripts") {
               var impl = implementedScripts();
               heading(TITLES[panel], impl.length + " scripts · 0 tokens", "teal");
-              note("Tareas que ya funcionan como script: no gastan tokens del agente.");
+              note("Tareas que ya funcionan como script: no gastan tokens del agente. " +
+                "Si se elimina una, deja de funcionar y pasa a «Recuperar scripts» " +
+                "del menú de configuración.");
               if (!impl.length) {
                 row({ title: "Todavía no hay scripts implementados." }, false);
               }
@@ -2740,6 +2924,24 @@
                   desc: c.effect +
                     (c.dynamic === "cleanup" ? " " + cleanupStatusText() : ""),
                   pill: { label: "0 tokens", tone: "teal" } }, i % 2 === 1);
+              });
+              var deletedImpl = deletedScripts();
+              subheading("Recuperar scripts (eliminados)");
+              note("Scripts eliminados: están parados y no hacen nada. Se pueden " +
+                "recuperar y reinstalar desde «Recuperar scripts» del menú de " +
+                "configuración.");
+              if (!deletedImpl.length) {
+                row({ title: "No hay scripts eliminados por recuperar." }, false);
+              }
+              deletedImpl.forEach(function (c, i) {
+                var at = scriptDeletedAt(c);
+                row({ title: c.title,
+                  meta: at
+                    ? "Eliminado el " + fmtIncompatibleDate(at) + " (" +
+                      zonePhrase(currentTz()) + ")"
+                    : "Fecha de eliminación no registrada",
+                  desc: "Efecto: " + c.effect,
+                  pill: { label: "Eliminado", tone: "amber" } }, i % 2 === 1);
               });
             } else if (panel === "unicas") {
               heading(TITLES[panel], oneoffTasks.length + " tareas", "pink");
@@ -3152,12 +3354,55 @@
         el("history-modal").addEventListener("click", function (event) {
           if (event.target === this) closeIncompatibleHistory();
         });
+        /* «Recuperar scripts»: mismo tipo de menú que el historial de
+           incompatibles, encima del de configuración, con los scripts
+           eliminados en forma de lista para reinstalarlos al momento.
+           Su X vuelve al menú de configuración sin tocar el borrador
+           de «Aceptar». */
+        var recoverReturnFocus = null;
+        function openRecoverScripts() {
+          renderCandidates();
+          recoverReturnFocus = el("recover-scripts-btn");
+          el("recover-modal").hidden = false;
+          el("config-modal").inert = true;
+          /* Ya visible: con más de 3, la lista se mide y muestra 3 con
+             su propio scroll interno (móvil y PC); con 3 o menos queda
+             a su altura natural. */
+          measureScrolls();
+          el("recover-title").focus();
+          var count = deletedScripts().length;
+          announce("Menú «Recuperar scripts» abierto: " + count +
+            (count === 1 ? " script eliminado" : " scripts eliminados") +
+            ", parados, con su título, su efecto y la fecha y la hora en " +
+            "que se eliminaron. Cada uno se puede recuperar y reinstalar " +
+            "al momento." +
+            (count > 3 ? " Se muestran 3 y el resto se alcanza con el " +
+              "desplazamiento interno de la lista." : "") +
+            " La X cierra este menú y vuelve al menú de configuración.");
+        }
+        function closeRecoverScripts() {
+          if (el("recover-modal").hidden) return;
+          el("recover-modal").hidden = true;
+          el("config-modal").inert = false;
+          announce("«Recuperar scripts» cerrado. Has vuelto al menú de " +
+            "configuración, con tus cambios pendientes como estaban.");
+          var back = recoverReturnFocus;
+          if (!back || !back.isConnected) back = el("recover-scripts-btn");
+          if (back && back.focus) back.focus();
+          recoverReturnFocus = null;
+        }
+        el("recover-scripts-btn").addEventListener("click", openRecoverScripts);
+        el("recover-close").addEventListener("click", closeRecoverScripts);
+        el("recover-modal").addEventListener("click", function (event) {
+          if (event.target === this) closeRecoverScripts();
+        });
         function openConfig() {
           ensureDraft();
           configReturnFocus = document.activeElement;
           validateTime(false);
           renderCandidates();
           el("history-modal").hidden = true;
+          el("recover-modal").hidden = true;
           el("config-modal").inert = false;
           renderConfig(true);
           el("config-modal").hidden = false;
@@ -3171,6 +3416,7 @@
           var dirty = !accepted && draftDirty();
           closeTz();
           el("history-modal").hidden = true;
+          el("recover-modal").hidden = true;
           el("config-modal").inert = false;
           configDraft = null;
           validateTime(false);
@@ -3229,8 +3475,11 @@
           /* Con el historial abierto, Escape y Tab actúan sobre ese menú:
              Escape lo cierra y vuelve a configuración, sin cerrar este. */
           var historyOpen = !el("history-modal").hidden;
+          var recoverOpen = !el("recover-modal").hidden;
           if (event.key === "Escape") {
-            if (historyOpen) {
+            if (recoverOpen) {
+              closeRecoverScripts();
+            } else if (historyOpen) {
               closeIncompatibleHistory();
             } else if (!el("tz-dropdown").hidden) {
               closeTz();
@@ -3241,7 +3490,7 @@
             return;
           }
           if (event.key !== "Tab") return;
-          if (!historyOpen && !el("tz-dropdown").hidden &&
+          if (!historyOpen && !recoverOpen && !el("tz-dropdown").hidden &&
               document.activeElement === el("tz-search")) {
             closeTz();
             if (event.shiftKey) {
@@ -3251,7 +3500,7 @@
             }
           }
           var focusables = Array.prototype.filter.call(
-            el(historyOpen ? "history-modal" : "config-modal")
+            el(recoverOpen ? "recover-modal" : historyOpen ? "history-modal" : "config-modal")
               .querySelectorAll("button, input, select, [tabindex]"),
             function (node) {
               return !node.disabled && node.tabIndex >= 0 &&
@@ -3624,18 +3873,18 @@
           "",
           "4. «Candidatos a convertirse en scripts»: qué tareas periódicas podrían pasar a script para no gastar tokens, con el efecto esperado y un botón «Solicitar conversión a script» para solicitar la conversión, que se implementa en la siguiente comprobación; los que aún tengan ese botón se siguen mostrando aquí. Incluye una subsección «Conversión incompatible» solo con las conversiones incompatibles recientes: cada una se muestra en este panel únicamente durante 24 horas desde que se detecta incompatible, con su título, su efecto, la fecha y la hora en que se detectó, cuánto le queda en el panel y, junto a la etiqueta «Incompatible», las horas desde que se vio incompatible (por ejemplo «Incompatible · hace 7 h»), coherente con el corte de 24 horas. Al cumplir las 24 horas sale de este panel y pasa al historial «Scripts incompatibles» del menú de configuración (abajo). Si no hay incompatibles recientes, la subsección no se muestra. Aquí solo van los candidatos con su botón y los incompatibles de las últimas 24 horas: los ya implementados van en la sección siguiente y los incompatibles antiguos, en el historial. Se ven 3 tarjetas en escritorio y 2 en el móvil, contando candidatos e incompatibles recientes, y el resto —incluida la subsección de incompatibles— se alcanza con desplazamiento interno; si hay ese número o menos, altura natural.",
           "",
-          "5. «Scripts implementados»: las tareas que ya se pudieron hacer script, cada una con su título, una pequeña descripción y, al lado, un botón «Eliminar». Si elimino una de esta sección, la tarea vuelve a «Candidatos a convertirse en scripts» con el botón «Solicitar conversión a script» habilitado de nuevo (y al solicitarla pasa a «Solicitud enviada», como las demás). También aquí se ven 3 elementos en escritorio y 2 en el móvil, con desplazamiento interno para el resto; si hay ese número o menos, altura natural.",
+          "5. «Scripts implementados»: las tareas que ya se pudieron hacer script, cada una con su título, una pequeña descripción y, al lado, un botón «Eliminar». Si elimino una de esta sección, el script debe dejar de hacer lo que hacía y borrarse de aquí (no vuelve a candidatos): queda guardado en «Recuperar scripts» del menú de configuración (abajo), parado, para poder recuperarlo y reinstalarlo cuando quiera. También aquí se ven 3 elementos en escritorio y 2 en el móvil, con desplazamiento interno para el resto; si hay ese número o menos, altura natural.",
           "",
           "6. «Tareas programadas para una fecha y hora concretas»: mis tareas únicas pendientes, cada una cancelable desde la página. Al pulsar «Cancelar» se registra la solicitud y la tarea se cancela de verdad en la siguiente comprobación, al actualizar el uso. Si hay más de 3 en escritorio o más de 2 en el móvil, el resto se ve con desplazamiento interno; si no, altura natural.",
           "",
           "7. «Clasificación de consumo de tokens»: ranking de mis tareas periódicas ordenado por consumo estimado, calculado a partir de la frecuencia de cada tarea y aclarando que es una estimación, no una medición real. Cada puesto con su frecuencia, la base del cálculo y una sugerencia para reducir el consumo. Que se recalcula en cada actualización del uso. Se ven 3 puestos en escritorio y 2 en el móvil, y el resto se alcanza con desplazamiento interno; si hay ese número o menos, altura natural, sin desplazamiento interno.",
           "",
-          "El «Menú de configuración» no es un panel de la rejilla ni un botón inferior: se abre desde un engranaje rosa bien alineado junto a las flechas de mover y el ojo de ocultar en la cabecera de «Uso de Muse», en móvil y en PC, y el menú sale en medio de la pantalla. Dentro del menú de configuración, como una opción más, va un botón «Generar informe completo», con icono en forma de papel/documento y texto, que genera un PDF con todos los datos para imprimirlo o guardarlo (en iOS, donde la descarga directa no funciona, se entrega con la hoja de compartir del sistema y, si esta no acepta archivos, aparece un enlace «Abrir informe PDF» que lo abre en una vista nueva para guardarlo desde ahí; en el resto se descarga directamente): una vista limpia con todos los paneles y valores (también los ocultos o plegados en pantalla), sin controles, con cabecera con título y fecha, tarjetas resumen con barras de color y porcentajes grandes, ritmo y proyección destacados, secciones claras, filas alternas, píldoras de estado y pie con paginación, bonito en color y legible también impreso en blanco y negro, y un anuncio al generarlo; se genera al momento con los datos actuales, sin interferir con «Aceptar»/«Cancelar» (no aplica ni descarta los cambios pendientes del menú), y la impresión desde el navegador debe mostrar esa misma vista limpia. No hay ningún icono de papel fuera del menú, junto al engranaje. El informe incluye también los incompatibles recientes de las últimas 24 horas y el historial completo de scripts incompatibles, cada uno con su título, su efecto y su fecha y hora. Dentro del mismo menú, como una opción más, va un botón «Scripts incompatibles» con un contador: al presionarlo aparece otro menú como el de configuración, en medio de la pantalla y encima de este, donde en forma de lista estarán los incompatibles que ya cumplieron 24 horas en «Candidatos a convertirse en scripts», cada uno con su título, su efecto y la fecha y la hora en que se detectó incompatible, de lo más reciente a lo más antiguo, y con un mensaje claro si el historial está vacío. Cuando sean más de 3, tanto en el móvil como en PC la lista tendrá su propio scroll interno mostrando 3 incompatibles y el resto se alcanzará desplazándose dentro de la lista, sin que el menú crezca; con 3 o menos, la lista tendrá su altura natural, sin scroll interno. Ese menú del historial tendrá una X para cuando deje de querer ver el historial de incompatibilidad: al pulsarla se cierra solo ese menú y se vuelve al menú de configuración, sin perder los cambios pendientes; consultarlo es solo lectura y no aplica ni descarta los cambios pendientes de «Aceptar»/«Cancelar». Dentro, lo primero es la «Hora de actualización» (por defecto a las 8:00), con un seleccionable de zona horaria como el de Google Calendar justo debajo —lista completa de zonas con su GMT actual y buscador, también en el móvil— en vez de una hora fija de una ciudad. Después, el interruptor de actualización automática diaria, activada de inicio, y dentro de esta misma sección una fila «Limpieza diaria de caché» con su interruptor, ligada a esa configuración: la limpieza se hace a la misma hora y en la misma zona que la actualización automática; si cambio la hora o la zona, cambia conmigo; si desactivo la actualización automática o la limpieza, no se hace, y la página lo dice claramente, con la próxima actualización y la próxima limpieza según la zona elegida. El resultado de la limpieza aparece en «Ejecuciones programadas». Dentro del mismo menú, como una opción más, va el botón «Volver al orden inicial», con un icono al lado del texto en el mismo estilo y alineación que el resto de botones del menú (no hay ningún botón así fuera del menú): al pulsarlo se restaura al momento el orden inicial de los paneles, se guarda en el navegador y sale un anuncio visible de que se ha restaurado. Dentro del mismo menú va también una sección «Tema» para elegir entre cinco temas —«Tema claro», «Tema original (el rosita)» (el de inicio), «Tema oscuro», «Tema alto contraste» y «Tema verde»— con un seleccionable desplegable accesible y una muestra de color del tema elegido (el oscuro, neutro, profundo y suave, distinto del rosita), aplicados a toda la página en móvil y en PC; el tema elegido se guarda en el navegador. Los demás cambios solo se aplican al pulsar «Aceptar»; si cierro el menú sin aceptar habiendo cambiado algo, sale el anuncio «No se aplicará ningún cambio» y no se guarda nada.",
+          "El «Menú de configuración» no es un panel de la rejilla ni un botón inferior: se abre desde un engranaje rosa bien alineado junto a las flechas de mover y el ojo de ocultar en la cabecera de «Uso de Muse», en móvil y en PC, y el menú sale en medio de la pantalla. Dentro del menú de configuración, como una opción más, va un botón «Generar informe completo», con icono en forma de papel/documento y texto, que genera un PDF con todos los datos para imprimirlo o guardarlo (en iOS, donde la descarga directa no funciona, se entrega con la hoja de compartir del sistema y, si esta no acepta archivos, aparece un enlace «Abrir informe PDF» que lo abre en una vista nueva para guardarlo desde ahí; en el resto se descarga directamente): una vista limpia con todos los paneles y valores (también los ocultos o plegados en pantalla), sin controles, con cabecera con título y fecha, tarjetas resumen con barras de color y porcentajes grandes, ritmo y proyección destacados, secciones claras, filas alternas, píldoras de estado y pie con paginación, bonito en color y legible también impreso en blanco y negro, y un anuncio al generarlo; se genera al momento con los datos actuales, sin interferir con «Aceptar»/«Cancelar» (no aplica ni descarta los cambios pendientes del menú), y la impresión desde el navegador debe mostrar esa misma vista limpia. No hay ningún icono de papel fuera del menú, junto al engranaje. El informe incluye también los incompatibles recientes de las últimas 24 horas, el historial completo de scripts incompatibles y los scripts eliminados de «Recuperar scripts», cada uno con su título, su efecto y su fecha y hora. Dentro del mismo menú, encima de la opción de scripts incompatibles, va un botón «Recuperar scripts» con un contador: al presionarlo aparece otro menú como el de configuración, en medio de la pantalla y encima de este, del mismo tipo que el de scripts incompatibles, donde en forma de lista estarán los scripts que haya eliminado, cada uno con su título, su efecto, la fecha y la hora en que se eliminó y un botón «Recuperar y reinstalar» que lo reinstala al momento y lo devuelve a «Scripts implementados» funcionando de nuevo, de lo más reciente a lo más antiguo, y con un mensaje claro si no hay ninguno eliminado. Cuando sean más de 3, tanto en el móvil como en PC la lista tendrá su propio scroll interno mostrando 3 y el resto se alcanzará desplazándose dentro de la lista, sin que el menú crezca; con 3 o menos, la lista tendrá su altura natural, sin scroll interno. Ese menú tendrá una X para cuando deje de querer verlo: al pulsarla se cierra solo ese menú y se vuelve al menú de configuración, sin perder los cambios pendientes; reinstalar un script se aplica al momento y no aplica ni descarta los cambios pendientes de «Aceptar»/«Cancelar». Dentro del mismo menú, como una opción más, va un botón «Scripts incompatibles» con un contador: al presionarlo aparece otro menú como el de configuración, en medio de la pantalla y encima de este, donde en forma de lista estarán los incompatibles que ya cumplieron 24 horas en «Candidatos a convertirse en scripts», cada uno con su título, su efecto y la fecha y la hora en que se detectó incompatible, de lo más reciente a lo más antiguo, y con un mensaje claro si el historial está vacío. Cuando sean más de 3, tanto en el móvil como en PC la lista tendrá su propio scroll interno mostrando 3 incompatibles y el resto se alcanzará desplazándose dentro de la lista, sin que el menú crezca; con 3 o menos, la lista tendrá su altura natural, sin scroll interno. Ese menú del historial tendrá una X para cuando deje de querer ver el historial de incompatibilidad: al pulsarla se cierra solo ese menú y se vuelve al menú de configuración, sin perder los cambios pendientes; consultarlo es solo lectura y no aplica ni descarta los cambios pendientes de «Aceptar»/«Cancelar». Dentro, lo primero es la «Hora de actualización» (por defecto a las 8:00), con un seleccionable de zona horaria como el de Google Calendar justo debajo —lista completa de zonas con su GMT actual y buscador, también en el móvil— en vez de una hora fija de una ciudad. Después, el interruptor de actualización automática diaria, activada de inicio, y dentro de esta misma sección una fila «Limpieza diaria de caché» con su interruptor, ligada a esa configuración: la limpieza se hace a la misma hora y en la misma zona que la actualización automática; si cambio la hora o la zona, cambia conmigo; si desactivo la actualización automática o la limpieza, no se hace, y la página lo dice claramente, con la próxima actualización y la próxima limpieza según la zona elegida. El resultado de la limpieza aparece en «Ejecuciones programadas». Dentro del mismo menú, como una opción más, va el botón «Volver al orden inicial», con un icono al lado del texto en el mismo estilo y alineación que el resto de botones del menú (no hay ningún botón así fuera del menú): al pulsarlo se restaura al momento el orden inicial de los paneles, se guarda en el navegador y sale un anuncio visible de que se ha restaurado. Dentro del mismo menú va también una sección «Tema» para elegir entre cinco temas —«Tema claro», «Tema original (el rosita)» (el de inicio), «Tema oscuro», «Tema alto contraste» y «Tema verde»— con un seleccionable desplegable accesible y una muestra de color del tema elegido (el oscuro, neutro, profundo y suave, distinto del rosita), aplicados a toda la página en móvil y en PC; el tema elegido se guarda en el navegador. Los demás cambios solo se aplican al pulsar «Aceptar»; si cierro el menú sin aceptar habiendo cambiado algo, sale el anuncio «No se aplicará ningún cambio» y no se guarda nada.",
           "",
           "Además:",
           "- Todas las secciones se abren y se cierran tocando su cabecera, con una animación suave, salvo «Uso de Muse», que queda siempre abierto. Al cerrar una sección se ve su título con un resumen cortito, y se guarda cómo las dejo.",
           "- Los paneles se pueden reordenar con flechas y ocultar, con forma de restaurarlos. Si los muevo a mi antojo, su posición, su visibilidad y su plegado se guardan en el navegador tal como los deje; al pulsar «Volver al orden inicial» dentro del menú de configuración se restaura siempre el orden inicial de arriba: «Uso de Muse» primero, después «Últimas ejecuciones», «Ejecuciones programadas», «Candidatos a convertirse en scripts», «Scripts implementados», «Tareas programadas para una fecha y hora concretas» y «Clasificación de consumo de tokens».",
-          "- Accesibilidad: que cumpla WCAG 2.2 nivel AA y la EN 301 549 en lo que depende de la página: título principal y encabezados de panel, nombres accesibles que coincidan con las etiquetas visibles, foco visible y nunca perdido al mover u ocultar paneles, cancelar, solicitar, eliminar o elegir zona horaria, lista de zonas horarias navegable con flechas, anuncios para lectores de pantalla de cada cambio, contraste de texto de al menos 4,5:1 y de bordes y controles de al menos 3:1 en los cinco temas, mensaje de error claro si la hora está vacía o no es válida, reflujo sin desplazamiento lateral a 320 px y con zoom, colores forzados y movimiento reducido respetados.",
+          "- Accesibilidad: que cumpla WCAG 2.2 nivel AA y la EN 301 549 en lo que depende de la página: título principal y encabezados de panel, nombres accesibles que coincidan con las etiquetas visibles, foco visible y nunca perdido al mover u ocultar paneles, cancelar, solicitar, eliminar, recuperar y reinstalar o elegir zona horaria, lista de zonas horarias navegable con flechas, anuncios para lectores de pantalla de cada cambio, contraste de texto de al menos 4,5:1 y de bordes y controles de al menos 3:1 en los cinco temas, mensaje de error claro si la hora está vacía o no es válida, reflujo sin desplazamiento lateral a 320 px y con zoom, colores forzados y movimiento reducido respetados.",
           "- Diseño limpio y responsive, con los cinco temas de la sección «Tema» del menú de configuración aplicados a toda la página y contraste WCAG AA en todos ellos, sin desplazamiento lateral: en el móvil una sola columna como la de la demo, y en pantallas anchas el contenido centrado con un ancho cómodo, el panel «Uso de Muse» a todo el ancho con los anillos más grandes y el resto de paneles en dos columnas leyendo por filas en el orden guardado, sin mezclar secciones.",
           "",
           "Cuando esté creado, enséñamelo y dime qué datos son reales y cuáles, si los hay, no has podido obtener."

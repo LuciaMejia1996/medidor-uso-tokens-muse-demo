@@ -252,6 +252,24 @@
       .pill.agent { background: var(--accent-soft); color: var(--accent); }
       .pill.script { background: var(--teal-soft); color: var(--teal); }
       .pill.amber { background: var(--amber-soft); color: var(--amber); }
+      /* Píldora de tokens estimados de las ejecuciones: ancha y baja, con
+         letra legible. En móvil, dos líneas limpias («≈0,4–0,6» /
+         «millones») sin partir palabras y sin aplastar título/descripción;
+         desde tableta, una sola línea. */
+      .task-row .pill {
+        width: 7rem; padding: 0.4rem 0.6rem;
+        font-size: 0.85rem; line-height: 1.3;
+        overflow-wrap: normal; word-break: normal; hyphens: none;
+      }
+      @media (min-width: 640px) {
+        .task-row .pill {
+          width: auto; white-space: nowrap;
+          padding: 0.4rem 0.85rem; font-size: 0.875rem; line-height: 1.25;
+        }
+      }
+      @media (min-width: 1024px) {
+        .task-row .pill { padding: 0.45rem 0.95rem; font-size: 0.9rem; }
+      }
 
       /* Listas con scroll interno: 2 elementos visibles en móvil y 3 en
          escritorio; con ese número o menos, altura natural sin scroll.
@@ -558,6 +576,7 @@
         .panel-head.compact h2 { font-size: 0.88rem; }
         .config-row { flex-wrap: wrap; }
         .task-row { gap: 0.5rem; }
+        .task-row .pill { width: 6.5rem; padding-left: 0.5rem; padding-right: 0.5rem; }
       }
       /* Colores forzados de Windows (EN 301 549 / WCAG 1.4.1, 1.4.11). */
       @media (forced-colors: active) {

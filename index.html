@@ -314,6 +314,64 @@
         .balance-pill { margin: 0 auto; width: 100%; max-width: 32rem; padding: 0.375rem 0.75rem; font-size: 0.875rem; }
       }
 
+      /* Ritmo de consumo y proyección: en móvil, tarjeta debajo del botón
+         «Actualizar ahora»; en PC, a la derecha de los anillos, en el
+         hueco libre del panel. Un solo bloque en el DOM (orden de lectura:
+         anillos, reinicio, botón, ritmo) recolocado con la rejilla. */
+      .usage-layout { display: flex; flex-direction: column; }
+      .pace-block {
+        margin-top: 1rem; background: var(--surface-alt);
+        border: 1px solid var(--border); border-radius: calc(var(--radius) - 4px);
+        padding: 0.9rem 1rem;
+      }
+      .pace-block h3 { margin: 0; font-size: 0.9rem; font-weight: 700; }
+      .pace-grid {
+        margin-top: 0.75rem; display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.75rem 1rem;
+      }
+      .pace-label { margin: 0; font-size: 0.78rem; font-weight: 600; color: var(--dim); }
+      .pace-value {
+        margin: 0.2rem 0 0; font-size: 1.4rem; line-height: 1.15; font-weight: 700;
+        overflow-wrap: break-word;
+      }
+      .pace-value.rate { color: var(--accent); }
+      .pace-value.projection { color: var(--teal); }
+      .pace-value.projection.is-warning { color: var(--amber); }
+      .pace-detail { margin: 0.25rem 0 0; font-size: 0.78rem; line-height: 1.55; color: var(--dim); }
+      .pace-note {
+        margin: 0.8rem 0 0; border-top: 1px solid var(--border); padding-top: 0.6rem;
+        font-size: 0.75rem; line-height: 1.6; color: var(--dim);
+      }
+      @media (min-width: 1024px) {
+        .usage-layout {
+          display: grid; margin-top: 1.25rem; align-items: start;
+          grid-template-columns: minmax(0, 1.75fr) minmax(17rem, 1fr);
+          grid-template-areas:
+            "rings pace"
+            "refresh pace"
+            "reset reset"
+            "note note";
+          column-gap: 2.5rem; justify-content: center;
+        }
+        .usage-layout .rings {
+          grid-area: rings; margin: 0 auto; width: 100%; max-width: 42rem;
+        }
+        .usage-layout .refresh-desktop { grid-area: refresh; }
+        .usage-layout .reset-block { grid-area: reset; }
+        .usage-layout .usage-foot { grid-area: note; }
+        .pace-block {
+          grid-area: pace; margin-top: 0; align-self: stretch;
+          width: 100%; max-width: 24rem; justify-self: center;
+          display: flex; flex-direction: column; justify-content: center;
+          padding: 1.1rem 1.25rem;
+        }
+        .pace-block h3 { font-size: 1rem; }
+        .pace-grid { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; margin-top: 0.9rem; }
+        .pace-value { font-size: 1.65rem; }
+        .pace-detail { font-size: 0.85rem; }
+        .pace-note { font-size: 0.8rem; }
+      }
+
       .sub-block { margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 0.75rem; }
       .sub-block h3 { margin: 0; font-size: 0.875rem; font-weight: 700; }
       .note { margin: 0.15rem 0 0; font-size: 0.75rem; line-height: 1.6; color: var(--dim); }
@@ -714,7 +772,7 @@
         .switch .knob { background: ButtonText; border-color: ButtonText; }
         .switch[aria-checked="true"] { background: Highlight; }
         .switch[aria-checked="true"] .knob { background: HighlightText; }
-        .pill, .sent-pill, .balance-pill, .estimate-note, .demo-band, .toast {
+        .pill, .sent-pill, .balance-pill, .estimate-note, .demo-band, .toast, .pace-block {
           border: 1px solid CanvasText;
         }
         .tz-option[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
@@ -744,6 +802,7 @@
             <div class="controls" data-controls="anillos"></div>
           </div>
 
+          <div class="usage-layout">
           <div class="rings">
             <div class="ring-cell">
               <div class="ring" role="img" id="ring-weekly" aria-label="">
@@ -805,13 +864,36 @@
             <span class="data-time tnum"></span>
           </div>
 
-          <div class="sub-block">
+          <!-- Ritmo y proyección: en PC a la derecha de los anillos;
+               en móvil, aquí abajo dentro del panel. -->
+          <div class="pace-block" aria-labelledby="pace-title">
+            <h3 id="pace-title">Ritmo de consumo y proyección</h3>
+            <div class="pace-grid">
+              <div>
+                <p class="pace-label">Ritmo de consumo</p>
+                <p class="pace-value rate tnum" id="pace-rate"></p>
+                <p class="pace-detail tnum" id="pace-rate-detail"></p>
+              </div>
+              <div>
+                <p class="pace-label">Proyección</p>
+                <p class="pace-value projection tnum" id="pace-projection"></p>
+                <p class="pace-detail" id="pace-projection-detail"></p>
+              </div>
+            </div>
+            <p class="pace-note">
+              Estimación lineal según el uso y el tiempo transcurrido de la semana:
+              si tu ritmo cambia, la proyección también.
+            </p>
+          </div>
+
+          <div class="sub-block usage-foot">
             <p class="foot-note">
               Al actualizar, el medidor consulta el uso y comprueba también las solicitudes
               pendientes de cancelación y de conversión a script, así que puede tardar un poco.
             </p>
             <p class="status-line" id="refresh-status" role="status" hidden></p>
             <p class="updated-line tnum" id="updated-line"></p>
+          </div>
           </div>
         </section>
 
@@ -1492,6 +1574,63 @@
 
         /* ---------- Anillos y uso ---------- */
         var CIRC = 2 * Math.PI * 52;
+        var paceSummary = "";
+        function fmtOne(v) {
+          return new Intl.NumberFormat("es-ES", {
+            minimumFractionDigits: 1, maximumFractionDigits: 1
+          }).format(v);
+        }
+        /* Ritmo (%/día de media en lo que va de semana) y proyección lineal
+           hasta el reinicio: % estimado al reinicio o fecha de agotamiento
+           si a ese ritmo se llegaría al 100 % antes. */
+        function renderPace(progress) {
+          var used = usage.weeklyUsedPct;
+          var elapsedDays = progress * 7;
+          var remainingDays = Math.max(0, (usage.resetAt - Date.now()) / DAY);
+          var rateEl = el("pace-rate"), rateDetail = el("pace-rate-detail");
+          var projEl = el("pace-projection"), projDetail = el("pace-projection-detail");
+          projEl.classList.remove("is-warning");
+          if (used >= 100) {
+            rateEl.textContent = "≈" + fmtOne(elapsedDays > 0 ? used / elapsedDays : 0) + " % al día";
+            rateDetail.textContent = fmtPct(used) + " usado en " + fmtOne(elapsedDays) +
+              (Math.round(elapsedDays * 10) === 10 ? " día" : " días") + " de semana";
+            projEl.textContent = "100 %";
+            projEl.classList.add("is-warning");
+            projDetail.textContent = "El límite semanal ya está agotado; se reinicia el " +
+              fmtDateTime(usage.resetAt) + ".";
+            paceSummary = "El límite semanal ya está agotado.";
+            return;
+          }
+          if (elapsedDays < 0.5) {
+            /* Al principio de la semana el ritmo saldría disparado y engañoso. */
+            rateEl.textContent = "—";
+            rateDetail.textContent = "Aún es pronto en la semana para calcularlo.";
+            projEl.textContent = "—";
+            projDetail.textContent = "Habrá proyección cuando avance la semana.";
+            paceSummary = "";
+            return;
+          }
+          var rate = used / elapsedDays;
+          var projected = used + rate * remainingDays;
+          rateEl.textContent = "≈" + fmtOne(rate) + " % al día";
+          rateDetail.textContent = fmtPct(used) + " usado en " + fmtOne(elapsedDays) +
+            (Math.round(elapsedDays * 10) === 10 ? " día" : " días") + " de semana";
+          if (projected > 100 && rate > 0) {
+            var exhaustAt = Date.now() + ((100 - used) / rate) * DAY;
+            projEl.textContent = "≈100 %";
+            projEl.classList.add("is-warning");
+            projDetail.textContent = "A este ritmo se agotaría el " + fmtDateTime(exhaustAt) +
+              ", antes del reinicio.";
+            paceSummary = "Ritmo estimado de " + fmtOne(rate) +
+              " % al día; a ese ritmo el límite se agotaría el " + fmtDateTime(exhaustAt) +
+              ", antes del reinicio.";
+          } else {
+            projEl.textContent = "≈" + fmtPct(Math.round(projected));
+            projDetail.textContent = "Al reinicio, a este ritmo: llegarías sin agotar el límite.";
+            paceSummary = "Ritmo estimado de " + fmtOne(rate) +
+              " % al día; proyección de " + fmtPct(Math.round(projected)) + " al reinicio.";
+          }
+        }
         function renderUsage() {
           var setRing = function (arcId, pctId, leftId, ringId, pct, name) {
             var arc = el(arcId);
@@ -1515,6 +1654,7 @@
           el("week-bar").setAttribute("aria-valuetext",
             fmtPct(progress * 100) + " de la semana transcurrido");
           el("week-text").textContent = "Semana actual: " + fmtPct(progress * 100) + " transcurrido";
+          renderPace(progress);
           Array.prototype.forEach.call(document.querySelectorAll(".data-time"), function (node) {
             node.textContent = dataTimeLabel(usage.updatedAt);
           });
@@ -1549,7 +1689,8 @@
             setRefreshUi("Actualizar ahora", false);
             setStatusText(status, "Datos de ejemplo actualizados (simulación): límite " +
               "semanal " + fmtPct(usage.weeklyUsedPct) + " usado, tokens adicionales " +
-              fmtPct(usage.extraUsedPct) + " usado.");
+              fmtPct(usage.extraUsedPct) + " usado." +
+              (paceSummary ? " " + paceSummary : ""));
           }, 1100);
           });
         });
@@ -2364,7 +2505,7 @@
           "",
           "El medidor debe llevar estas secciones, en este orden inicial:",
           "",
-          "1. «Uso de Muse», siempre desplegado, con un iconito pequeño y que se aprecie bien junto al título con el avatar de mi Muse (el de mi asistente, con el nombre que yo le haya puesto; no copies el avatar genérico de la demo). Dos anillos, uno con el porcentaje usado de mi límite semanal y otro con el de mis tokens adicionales, indicando cuánto queda de cada uno, el saldo de tokens adicionales y cuándo se reinicia el límite semanal (con cuánto falta y una barra de progreso de la semana). El botón «Actualizar ahora» va centrado entre los dos anillos en la versión de escritorio, un poco más abajo de las etiquetas de cuánto queda, y en el móvil centrado debajo del aviso del saldo de tokens, un pelín más grande. Al actualizar, además de consultar el uso, comprueba también las solicitudes pendientes de cancelación y de conversión a script.",
+          "1. «Uso de Muse», siempre desplegado, con un iconito pequeño y que se aprecie bien junto al título con el avatar de mi Muse (el de mi asistente, con el nombre que yo le haya puesto; no copies el avatar genérico de la demo). Dos anillos, uno con el porcentaje usado de mi límite semanal y otro con el de mis tokens adicionales, indicando cuánto queda de cada uno, el saldo de tokens adicionales y cuándo se reinicia el límite semanal (con cuánto falta y una barra de progreso de la semana). El botón «Actualizar ahora» va centrado entre los dos anillos en la versión de escritorio, un poco más abajo de las etiquetas de cuánto queda, y en el móvil centrado debajo del aviso del saldo de tokens, un pelín más grande. Dentro de este mismo panel va también una tarjeta «Ritmo de consumo y proyección»: en la versión de escritorio a la derecha de los dos anillos, ocupando el hueco libre del panel, y en el móvil abajo, dentro del panel, debajo del botón «Actualizar ahora». Muestra el ritmo de consumo del límite semanal en % al día de media según el tiempo transcurrido de la semana y una proyección lineal hasta el reinicio: el % estimado al reinicio si a ese ritmo no se agota el límite, o cuándo se agotaría si se llegaría al 100 % antes del reinicio, aclarando que es una estimación lineal y que si el ritmo cambia, la proyección también; al principio de la semana, cuando aún no hay datos suficientes, dilo en lugar de mostrar un ritmo engañoso. Al actualizar, además de consultar el uso, comprueba también las solicitudes pendientes de cancelación y de conversión a script.",
           "",
           "2. «Últimas ejecuciones»: solo los trabajos que te pido a mano, como un registro con fecha, hora, descripción breve y una estimación orientativa de tokens por tarea, aclarando que no hay un conteo exacto por tarea. Se ven 3 elementos en escritorio y 2 en el móvil, y el resto se alcanza con un desplazamiento interno discreto; si hay ese número o menos, la lista tiene su altura natural, sin desplazamiento interno.",
           "",

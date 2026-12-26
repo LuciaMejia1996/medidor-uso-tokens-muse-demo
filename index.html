@@ -220,10 +220,6 @@
       /* Engranaje rosa de configuración, alineado con flechas y ojo. */
       .icon-btn.gear { color: var(--accent); }
       .icon-btn.gear:hover { background: var(--accent-soft); color: var(--accent); }
-      /* Papel para generar el PDF, a la par del engranaje y de su mismo
-         tamaño y alineación (misma caja .icon-btn y mismo trazo). */
-      .icon-btn.paper { color: var(--accent); }
-      .icon-btn.paper:hover { background: var(--accent-soft); color: var(--accent); }
       /* Cabecera solo para la versión impresa/PDF. */
       .print-head { display: none; }
       .icon-btn:disabled { opacity: 0.45; }
@@ -629,6 +625,21 @@
       .layout-reset .title { margin: 0; font-size: 0.875rem; font-weight: 600; }
       .layout-reset .desc { margin: 0; font-size: 0.75rem; line-height: 1.5; color: var(--dim); }
       .layout-reset .btn-reset { width: 100%; margin-top: 0.6rem; padding: 0.55rem 1rem; color: var(--accent); }
+      /* «Generar informe completo» dentro del menú de configuración:
+         botón con icono de papel y texto, acción inmediata que no
+         aplica ni descarta los cambios pendientes de «Aceptar». */
+      .report-block { border-top: 1px solid var(--border); padding-top: 1rem; }
+      .report-block .title { margin: 0; font-size: 0.875rem; font-weight: 600; }
+      .report-block .desc { margin: 0; font-size: 0.75rem; line-height: 1.5; color: var(--dim); }
+      .btn-report {
+        display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+        width: 100%; margin-top: 0.6rem; padding: 0.55rem 1rem;
+        border: 1px solid var(--accent); border-radius: 999px;
+        background: var(--accent-soft); color: var(--accent);
+        font-size: 0.875rem; font-weight: 600;
+      }
+      .btn-report:hover { background: var(--surface-alt); }
+      .btn-report svg { flex-shrink: 0; }
       /* Sección «Tema» del menú: seleccionable desplegable con muestra
          de color del tema elegido en el borrador. */
       .theme-block { border-top: 1px solid var(--border); padding-top: 1rem; }
@@ -680,9 +691,9 @@
         .modal .config-body { margin-top: 0.55rem; gap: 0.7rem; }
         .modal .config-row { gap: 0.6rem; }
         .modal .config-row .title, .modal .tz-block .title,
-        .modal .layout-reset .title { font-size: 0.82rem; }
+        .modal .layout-reset .title, .modal .report-block .title { font-size: 0.82rem; }
         .modal .config-row .desc, .modal .tz-block .desc,
-        .modal .layout-reset .desc { font-size: 0.7rem; line-height: 1.4; }
+        .modal .layout-reset .desc, .modal .report-block .desc { font-size: 0.7rem; line-height: 1.4; }
         .modal .switch { height: 1.75rem; width: 3.1rem; min-height: 1.75rem; }
         .modal .switch .knob { top: 0.225rem; left: 0.225rem; height: 1.3rem; width: 1.3rem; }
         .modal .switch[aria-checked="true"] .knob { left: 1.575rem; }
@@ -696,6 +707,10 @@
         .modal .next-auto { font-size: 0.8rem; }
         .modal .layout-reset { padding-top: 0.7rem; }
         .modal .layout-reset .btn-reset {
+          min-height: 2.15rem; margin-top: 0.45rem; padding: 0.45rem 0.8rem; font-size: 0.82rem;
+        }
+        .modal .report-block { padding-top: 0.7rem; }
+        .modal .btn-report {
           min-height: 2.15rem; margin-top: 0.45rem; padding: 0.45rem 0.8rem; font-size: 0.82rem;
         }
         .modal .config-hint { margin-top: 0.45rem; font-size: 0.7rem; line-height: 1.45; }
@@ -780,7 +795,7 @@
         :focus-visible, .js-focus:focus, .tz-search:focus-visible,
         .tz-option.tz-active { outline-color: Highlight; }
         .switch, .time-input, .tz-button, .tz-dropdown, .modal,
-        .btn-cancel, .btn-wide, .btn-restore, .btn-reset,
+        .btn-cancel, .btn-wide, .btn-restore, .btn-reset, .btn-report,
         .prompt-fallback textarea, .layout-box, .theme-select { border: 1px solid ButtonText; }
         .switch .knob { background: ButtonText; border-color: ButtonText; }
         .switch[aria-checked="true"] { background: Highlight; }
@@ -1267,6 +1282,20 @@
             <button type="button" class="btn-reset" id="reset-layout"
               aria-describedby="layout-reset-desc">Volver al orden inicial</button>
           </div>
+          <div class="report-block">
+            <p class="title">Informe completo</p>
+            <p class="desc" id="report-desc">Genera un PDF con todos los datos para imprimirlo
+              o guardarlo. Se genera al momento con los datos actuales, sin aplicar ni
+              descartar los cambios pendientes del menú.</p>
+            <button type="button" class="btn-report" id="generate-report"
+              aria-describedby="report-desc">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+              Generar informe completo
+            </button>
+          </div>
           <p class="config-hint" id="config-hint">Los demás cambios solo se aplican al pulsar «Aceptar».</p>
         </div>
         <div class="modal-actions">
@@ -1640,8 +1669,6 @@
         var CHEV_DOWN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>';
         var GEAR = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/><circle cx="12" cy="12" r="3"/></svg>';
         var EYE_OFF = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c5 0 8.5 4.5 9.5 7a12.6 12.6 0 0 1-2.9 3.9M6.6 6.9A12.4 12.4 0 0 0 2.5 12C3.5 14.5 7 19 12 19c1.5 0 2.9-.4 4.1-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
-        /* Papel/documento para el PDF: mismo tamaño y trazo que el engranaje. */
-        var PAPER = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>';
 
         /* ---------- Anillos y uso ---------- */
         var CIRC = 2 * Math.PI * 52;
@@ -2013,7 +2040,7 @@
           measureScrolls();
         }
 
-        /* ---------- PDF con todos los datos (icono de papel) ----------
+        /* ---------- Informe completo en PDF (botón del menú de configuración) ----------
            Genera un PDF real, en blanco y negro y sin controles, con
            todos los paneles y valores de ejemplo (también los ocultos o
            plegados en pantalla), para guardarlo o imprimirlo. La vista
@@ -2305,13 +2332,15 @@
             link.click();
             link.remove();
             window.setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-            showToast("PDF generado con todos los datos. " +
+            showToast("Informe completo generado en PDF con todos los datos. " +
               "Revisa tus descargas.");
           } catch (e) {
-            showToast("No se pudo generar el PDF. Prueba a imprimir la " +
+            showToast("No se pudo generar el informe en PDF. Prueba a imprimir la " +
               "página desde tu navegador y guardarla como PDF.");
           }
         }
+
+        el("generate-report").addEventListener("click", generatePdf);
 
         /* ---------- Configuración (engranaje rosa, menú centrado) ----------
            Los controles editan un borrador: nada se aplica ni se guarda
@@ -2742,7 +2771,6 @@
           var active = document.activeElement;
           if (!active || !active.getAttribute) return null;
           if (active.hasAttribute("data-config")) return { kind: "config" };
-          if (active.hasAttribute("data-pdf")) return { kind: "pdf" };
           if (active.hasAttribute("data-restore")) {
             return { kind: "restore", panel: active.getAttribute("data-restore") };
           }
@@ -2763,8 +2791,6 @@
             document.querySelector('[data-controls="' + spec.panel + '"]');
           if (spec.kind === "config") {
             target = document.querySelector("[data-config]");
-          } else if (spec.kind === "pdf") {
-            target = document.querySelector("[data-pdf]");
           } else if (spec.kind === "hide") {
             target = document.querySelector(
               '[data-restore="' + spec.panel + '"]');
@@ -2794,10 +2820,7 @@
             var index = visible.indexOf(panel);
             box.innerHTML =
               (panel === "anillos"
-                ? '<button type="button" class="icon-btn paper" data-pdf="1" ' +
-                  'aria-label="Generar un PDF con todos los datos" ' +
-                  'title="Generar PDF con todos los datos">' + PAPER + "</button>" +
-                  '<button type="button" class="icon-btn gear" data-config="1" ' +
+                ? '<button type="button" class="icon-btn gear" data-config="1" ' +
                   'aria-label="Abrir el menú de configuración" ' +
                   'title="Menú de configuración">' + GEAR + "</button>"
                 : "") +
@@ -2815,7 +2838,6 @@
             Array.prototype.forEach.call(box.querySelectorAll("button"), function (btn) {
               btn.addEventListener("click", function () {
                 if (btn.hasAttribute("data-config")) { openConfig(); return; }
-                if (btn.hasAttribute("data-pdf")) { generatePdf(); return; }
                 var message;
                 if (btn.hasAttribute("data-hide")) {
                   if (state.hidden.indexOf(panel) < 0) state.hidden.push(panel);
@@ -2897,7 +2919,7 @@
           "",
           "7. «Clasificación de consumo de tokens»: ranking de mis tareas periódicas ordenado por consumo estimado, calculado a partir de la frecuencia de cada tarea y aclarando que es una estimación, no una medición real. Cada puesto con su frecuencia, la base del cálculo y una sugerencia para reducir el consumo. Que se recalcula en cada actualización del uso. Se ven 3 puestos en escritorio y 2 en el móvil, y el resto se alcanza con desplazamiento interno; si hay ese número o menos, altura natural, sin desplazamiento interno.",
           "",
-          "El «Menú de configuración» no es un panel de la rejilla ni un botón inferior: se abre desde un engranaje rosa bien alineado junto a las flechas de mover y el ojo de ocultar en la cabecera de «Uso de Muse», en móvil y en PC, y el menú sale en medio de la pantalla. A la par del engranaje rosa, con su mismo tamaño y alineación, va un icono en forma de papel/documento que genera un PDF con todos los datos para imprimirlo o guardarlo: una vista limpia con todos los paneles y valores (también los ocultos o plegados en pantalla), sin controles, legible en blanco y negro, con nombre accesible («Generar un PDF con todos los datos») y un anuncio al generarlo; la impresión desde el navegador debe mostrar esa misma vista limpia. Dentro, lo primero es la «Hora de actualización» (por defecto a las 8:00), con un seleccionable de zona horaria como el de Google Calendar justo debajo —lista completa de zonas con su GMT actual y buscador, también en el móvil— en vez de una hora fija de una ciudad. Después, el interruptor de actualización automática diaria, activada de inicio, y dentro de esta misma sección una fila «Limpieza diaria de caché» con su interruptor, ligada a esa configuración: la limpieza se hace a la misma hora y en la misma zona que la actualización automática; si cambio la hora o la zona, cambia conmigo; si desactivo la actualización automática o la limpieza, no se hace, y la página lo dice claramente, con la próxima actualización y la próxima limpieza según la zona elegida. El resultado de la limpieza aparece en «Ejecuciones programadas». Dentro del mismo menú, como una opción más, va el botón «Volver al orden inicial» (no hay ningún botón así fuera del menú): al pulsarlo se restaura al momento el orden inicial de los paneles, se guarda en el navegador y sale un anuncio visible de que se ha restaurado. Dentro del mismo menú va también una sección «Tema» para elegir entre cinco temas —«Tema claro», «Tema original (el rosita)» (el de inicio), «Tema oscuro», «Tema alto contraste» y «Tema verde»— con un seleccionable desplegable accesible y una muestra de color del tema elegido (el oscuro, neutro, profundo y suave, distinto del rosita), aplicados a toda la página en móvil y en PC; el tema elegido se guarda en el navegador. Los demás cambios solo se aplican al pulsar «Aceptar»; si cierro el menú sin aceptar habiendo cambiado algo, sale el anuncio «No se aplicará ningún cambio» y no se guarda nada.",
+          "El «Menú de configuración» no es un panel de la rejilla ni un botón inferior: se abre desde un engranaje rosa bien alineado junto a las flechas de mover y el ojo de ocultar en la cabecera de «Uso de Muse», en móvil y en PC, y el menú sale en medio de la pantalla. Dentro del menú de configuración, como una opción más, va un botón «Generar informe completo», con icono en forma de papel/documento y texto, que genera un PDF con todos los datos para imprimirlo o guardarlo: una vista limpia con todos los paneles y valores (también los ocultos o plegados en pantalla), sin controles, legible en blanco y negro, y un anuncio al generarlo; se genera al momento con los datos actuales, sin interferir con «Aceptar»/«Cancelar» (no aplica ni descarta los cambios pendientes del menú), y la impresión desde el navegador debe mostrar esa misma vista limpia. No hay ningún icono de papel fuera del menú, junto al engranaje. Dentro, lo primero es la «Hora de actualización» (por defecto a las 8:00), con un seleccionable de zona horaria como el de Google Calendar justo debajo —lista completa de zonas con su GMT actual y buscador, también en el móvil— en vez de una hora fija de una ciudad. Después, el interruptor de actualización automática diaria, activada de inicio, y dentro de esta misma sección una fila «Limpieza diaria de caché» con su interruptor, ligada a esa configuración: la limpieza se hace a la misma hora y en la misma zona que la actualización automática; si cambio la hora o la zona, cambia conmigo; si desactivo la actualización automática o la limpieza, no se hace, y la página lo dice claramente, con la próxima actualización y la próxima limpieza según la zona elegida. El resultado de la limpieza aparece en «Ejecuciones programadas». Dentro del mismo menú, como una opción más, va el botón «Volver al orden inicial» (no hay ningún botón así fuera del menú): al pulsarlo se restaura al momento el orden inicial de los paneles, se guarda en el navegador y sale un anuncio visible de que se ha restaurado. Dentro del mismo menú va también una sección «Tema» para elegir entre cinco temas —«Tema claro», «Tema original (el rosita)» (el de inicio), «Tema oscuro», «Tema alto contraste» y «Tema verde»— con un seleccionable desplegable accesible y una muestra de color del tema elegido (el oscuro, neutro, profundo y suave, distinto del rosita), aplicados a toda la página en móvil y en PC; el tema elegido se guarda en el navegador. Los demás cambios solo se aplican al pulsar «Aceptar»; si cierro el menú sin aceptar habiendo cambiado algo, sale el anuncio «No se aplicará ningún cambio» y no se guarda nada.",
           "",
           "Además:",
           "- Todas las secciones se abren y se cierran tocando su cabecera, con una animación suave, salvo «Uso de Muse», que queda siempre abierto. Al cerrar una sección se ve su título con un resumen cortito, y se guarda cómo las dejo.",

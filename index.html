@@ -497,6 +497,13 @@
       .cand-head .title { flex: 1; min-width: 0; margin: 0; font-size: 0.875rem; font-weight: 600; overflow-wrap: break-word; }
       .cand-effect { margin: 0.25rem 0 0; font-size: 0.75rem; line-height: 1.6; color: var(--dim); }
       .cand-effect .k { font-weight: 500; color: var(--text); }
+      /* Fecha y hora de detección de un incompatible y cuánto le queda
+         en el panel antes de pasar al historial (24 horas). */
+      .cand-when { margin: 0.3rem 0 0; font-size: 0.75rem; line-height: 1.6; color: var(--amber); }
+      .sub-block[hidden] { display: none; }
+      /* Historial de scripts incompatibles: solo para la vista impresa;
+         en pantalla vive dentro del menú de configuración. */
+      .print-history { display: none; }
       .btn-teal {
         margin-top: 0.5rem; border: 0; border-radius: 999px; background: var(--teal-btn-bg); color: var(--teal-btn-text);
         padding: 0.4rem 0.9rem; font-size: 0.875rem; font-weight: 600;
@@ -640,6 +647,40 @@
       }
       .btn-report:hover { background: var(--surface-alt); }
       .btn-report svg { flex-shrink: 0; }
+      /* «Scripts incompatibles» dentro del menú de configuración: botón
+         que despliega el historial (título, efecto, fecha y hora) de
+         las conversiones incompatibles que ya cumplieron 24 horas en
+         el panel de candidatos. Solo consulta: no aplica ni descarta
+         los cambios pendientes de «Aceptar». */
+      .history-block { border-top: 1px solid var(--border); padding-top: 1rem; }
+      .history-block .title { margin: 0; font-size: 0.875rem; font-weight: 600; }
+      .history-block .desc { margin: 0; font-size: 0.75rem; line-height: 1.5; color: var(--dim); }
+      .btn-history {
+        display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+        width: 100%; margin-top: 0.6rem; padding: 0.55rem 1rem;
+        border: 1px solid var(--amber); border-radius: 999px;
+        background: var(--amber-soft); color: var(--amber);
+        font-size: 0.875rem; font-weight: 600;
+      }
+      .btn-history:hover { background: var(--surface-alt); }
+      .btn-history svg { flex-shrink: 0; }
+      .btn-history .history-count {
+        flex-shrink: 0; border: 1px solid currentColor; border-radius: 999px;
+        padding: 0.05rem 0.5rem; font-size: 0.75rem; line-height: 1.4;
+      }
+      .btn-history .chev { display: flex; transition: transform 0.3s ease; }
+      .btn-history[aria-expanded="true"] .chev { transform: rotate(180deg); }
+      .history-panel { margin-top: 0.6rem; }
+      .history-panel[hidden] { display: none; }
+      .history-panel .note { margin-top: 0; }
+      ul.history-list { list-style: none; margin: 0.25rem 0 0; padding: 0; }
+      ul.history-list > li { border-top: 1px solid var(--border); }
+      ul.history-list > li:first-child { border-top: 0; }
+      .history-row { padding: 0.65rem 0; }
+      .history-row .cand-head .title { font-size: 0.85rem; }
+      .history-when { margin: 0.3rem 0 0; font-size: 0.75rem; line-height: 1.6; color: var(--amber); }
+      .history-empty { margin: 0.5rem 0 0; font-size: 0.8rem; line-height: 1.6; color: var(--dim); }
+      .history-empty[hidden] { display: none; }
       /* Sección «Tema» del menú: seleccionable desplegable con muestra
          de color del tema elegido en el borrador. */
       .theme-block { border-top: 1px solid var(--border); padding-top: 1rem; }
@@ -691,9 +732,11 @@
         .modal .config-body { margin-top: 0.55rem; gap: 0.7rem; }
         .modal .config-row { gap: 0.6rem; }
         .modal .config-row .title, .modal .tz-block .title,
-        .modal .layout-reset .title, .modal .report-block .title { font-size: 0.82rem; }
+        .modal .layout-reset .title, .modal .report-block .title,
+        .modal .history-block .title { font-size: 0.82rem; }
         .modal .config-row .desc, .modal .tz-block .desc,
-        .modal .layout-reset .desc, .modal .report-block .desc { font-size: 0.7rem; line-height: 1.4; }
+        .modal .layout-reset .desc, .modal .report-block .desc,
+        .modal .history-block .desc { font-size: 0.7rem; line-height: 1.4; }
         .modal .switch { height: 1.75rem; width: 3.1rem; min-height: 1.75rem; }
         .modal .switch .knob { top: 0.225rem; left: 0.225rem; height: 1.3rem; width: 1.3rem; }
         .modal .switch[aria-checked="true"] .knob { left: 1.575rem; }
@@ -713,6 +756,11 @@
         .modal .btn-report {
           min-height: 2.15rem; margin-top: 0.45rem; padding: 0.45rem 0.8rem; font-size: 0.82rem;
         }
+        .modal .history-block { padding-top: 0.7rem; }
+        .modal .btn-history {
+          min-height: 2.15rem; margin-top: 0.45rem; padding: 0.45rem 0.8rem; font-size: 0.82rem;
+        }
+        .modal .history-row .cand-head .title { font-size: 0.8rem; }
         .modal .config-hint { margin-top: 0.45rem; font-size: 0.7rem; line-height: 1.45; }
         .modal-actions {
           bottom: -0.85rem; margin: 0.8rem 0 -0.85rem;
@@ -795,7 +843,7 @@
         :focus-visible, .js-focus:focus, .tz-search:focus-visible,
         .tz-option.tz-active { outline-color: Highlight; }
         .switch, .time-input, .tz-button, .tz-dropdown, .modal,
-        .btn-cancel, .btn-wide, .btn-restore, .btn-reset, .btn-report,
+        .btn-cancel, .btn-wide, .btn-restore, .btn-reset, .btn-report, .btn-history,
         .prompt-fallback textarea, .layout-box, .theme-select { border: 1px solid ButtonText; }
         .switch .knob { background: ButtonText; border-color: ButtonText; }
         .switch[aria-checked="true"] { background: Highlight; }
@@ -808,7 +856,8 @@
         .scroll-fade { display: none; }
       }
       @media (prefers-reduced-motion: reduce) {
-        .switch, .switch .knob, .panel-body, .toggle-head .chev, .tz-button .chev { transition: none; }
+        .switch, .switch .knob, .panel-body, .toggle-head .chev, .tz-button .chev,
+        .btn-history .chev { transition: none; }
       }
       /* ---------- Impresión / guardar como PDF ----------
          Vista bonita con todos los paneles y valores, sin controles:
@@ -850,10 +899,14 @@
         }
         .demo-band span { color: var(--demo-text); }
         .panels { display: block; }
-        section.panel, section.panel[hidden] {
+        section.panel, section.panel[hidden], .print-history {
           display: block; background: #ffffff; border: 1px solid var(--border);
           border-radius: 14px; box-shadow: none; padding: 1rem 1.1rem;
           margin-bottom: 0.85rem;
+        }
+        .print-history h2 {
+          margin: 0; font-size: 1.05rem; color: #2b1220;
+          border-left: 5px solid #d94f8a; padding-left: 0.55rem;
         }
         .panel-head h2, .toggle-head .panel-title {
           font-size: 1.05rem; color: #2b1220;
@@ -877,10 +930,12 @@
         }
         .balance-pill { background: var(--teal-soft); color: var(--teal); }
         ul.rows > li, ol.rows > li { border-top: 0; }
-        .task-row, .rank-row, .oneoff-row, .cand-row, .script-row {
+        .task-row, .rank-row, .oneoff-row, .cand-row, .script-row, .history-row {
           border: 1px solid var(--border); border-radius: 10px;
           padding: 0.65rem 0.8rem; margin-bottom: 0.4rem;
         }
+        ul.history-list > li { border-top: 0; }
+        ul.history-list > li:nth-child(even).history-row { background: #fdf4f8; }
         ul.rows > li:nth-child(even).task-row,
         ul.rows > li:nth-child(even).cand-row,
         ul.rows > li:nth-child(even).script-row,
@@ -888,7 +943,7 @@
         ol.rows > li:nth-child(even).rank-row { background: #fdf4f8; }
         .rank-pos { background: var(--accent-soft); color: var(--accent); }
         .muse-avatar { box-shadow: 0 0 0 1px var(--border); }
-        .task-row, .rank-row, .oneoff-row, .cand-row, .script-row,
+        .task-row, .rank-row, .oneoff-row, .cand-row, .script-row, .history-row,
         .ring-cell, .pace-block { break-inside: avoid; }
         .panel-head { break-after: avoid; }
         a { color: #2b1220; text-decoration: none; }
@@ -1084,11 +1139,12 @@
               <div class="row-scroll" data-scroll data-count="5" id="candidates-scroll" data-label="Candidatos a convertirse en scripts">
                 <div>
                   <ul class="rows" id="candidates-list"></ul>
-                  <div class="sub-block">
+                  <div class="sub-block" id="incompatible-block">
                     <h3>Conversión incompatible</h3>
                     <p class="note">
-                      Tareas evaluadas que hoy no se pueden convertir en script. Se reevaluarán si
-                      cambian las circunstancias.
+                      Tareas evaluadas que hoy no se pueden convertir en script. Solo se
+                      muestran aquí durante 24 horas desde que se detectan; después pasan
+                      al historial «Scripts incompatibles» del menú de configuración.
                     </p>
                     <ul class="rows" id="incompatible-list"></ul>
                   </div>
@@ -1183,6 +1239,21 @@
           </div></div>
         </section>
       </div>
+
+      <!-- Historial de scripts incompatibles: en pantalla está en el menú
+           de configuración; esta copia solo sale al imprimir. -->
+      <section class="print-history" aria-hidden="true">
+        <h2>Scripts incompatibles (historial)</h2>
+        <p class="note">
+          Conversiones incompatibles que ya cumplieron 24 horas en «Candidatos a
+          convertirse en scripts», con su título, su efecto y la fecha y la hora
+          en que se detectaron.
+        </p>
+        <ul class="history-list" id="print-incompatible-history-list"></ul>
+        <p class="history-empty" id="print-incompatible-history-empty" hidden>
+          Todavía no hay scripts incompatibles en el historial.
+        </p>
+      </section>
 
       <div class="layout-box">
         <div id="hidden-box"></div>
@@ -1326,6 +1397,37 @@
                 <path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
               Generar informe completo
             </button>
+          </div>
+          <div class="history-block">
+            <p class="title">Historial de conversiones incompatibles</p>
+            <p class="desc" id="history-desc">Las conversiones incompatibles se ven 24 horas en
+              «Candidatos a convertirse en scripts» y después quedan aquí, con su título,
+              su efecto y la fecha y la hora en que se detectaron. Consultarlo no aplica
+              ni descarta los cambios pendientes del menú.</p>
+            <button type="button" class="btn-history" id="incompatible-history-btn"
+              aria-expanded="false" aria-controls="incompatible-history"
+              aria-describedby="history-desc">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+                <path d="M12 7v5l3 2"/></svg>
+              Scripts incompatibles
+              <span class="history-count tnum" id="incompatible-history-count">0</span>
+              <span class="chev" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </button>
+            <div class="history-panel" id="incompatible-history" hidden>
+              <p class="note">Historial, de lo más reciente a lo más antiguo:</p>
+              <ul class="history-list" id="incompatible-history-list"></ul>
+              <p class="history-empty" id="incompatible-history-empty" hidden>
+                Todavía no hay scripts incompatibles en el historial. Cuando una
+                conversión incompatible cumpla 24 horas en el panel de candidatos,
+                aparecerá aquí.
+              </p>
+            </div>
           </div>
           <p class="config-hint" id="config-hint">Los demás cambios solo se aplican al pulsar «Aceptar».</p>
         </div>
@@ -1597,12 +1699,18 @@
           { id: "ofertas", title: "Revisión de ofertas del supermercado", status: "candidate",
             effect: "Un script compararía los precios de la lista habitual y avisaría de las bajadas." }
         ];
+        /* Conversiones incompatibles de ejemplo: dos recientes (se ven en
+           el panel de candidatos, dentro de sus 24 horas) y una antigua
+           (ya pasó al historial «Scripts incompatibles» de configuración). */
         var incompatible = [
           { id: "calendario", title: "Avisos de eventos del calendario", status: "incompatible",
+            detectedAt: now0 - 3 * HOUR,
             effect: "No se puede convertir: necesita leer el calendario con la cuenta conectada y redactar cada aviso; un script aislado no tiene acceso a esas credenciales." },
           { id: "noticias", title: "Resumen semanal de noticias", status: "incompatible",
+            detectedAt: now0 - 20 * HOUR,
             effect: "No se puede convertir: requiere leer, seleccionar y redactar con criterio, que es justo el trabajo del agente." },
           { id: "correo", title: "Revisión de la bandeja de correo", status: "incompatible",
+            detectedAt: now0 - 3 * DAY - 2 * HOUR,
             effect: "No se puede convertir: clasificar cada correo exige entender su contenido y decidir qué es importante, no solo aplicar una regla fija." }
         ];
 
@@ -1974,10 +2082,90 @@
           return "Próxima limpieza: " + fmtDateTime(nextAutoUpdate(state.autoTime)) +
             " (" + zonePhrase(currentTz()) + "), junto con la actualización.";
         }
+        /* Incompatibles: 24 horas en el panel de candidatos desde que se
+           detectan; al cumplirlas pasan al historial «Scripts
+           incompatibles» del menú de configuración. */
+        var INCOMPATIBLE_VISIBLE_MS = 24 * HOUR;
+        function recentIncompatible(nowMs) {
+          var now = nowMs || Date.now();
+          return incompatible.filter(function (c) {
+            return now - c.detectedAt < INCOMPATIBLE_VISIBLE_MS;
+          }).sort(function (a, b) { return b.detectedAt - a.detectedAt; });
+        }
+        function incompatibleHistory(nowMs) {
+          var now = nowMs || Date.now();
+          return incompatible.filter(function (c) {
+            return now - c.detectedAt >= INCOMPATIBLE_VISIBLE_MS;
+          }).sort(function (a, b) { return b.detectedAt - a.detectedAt; });
+        }
+        function fmtIncompatibleDate(ms) {
+          return new Intl.DateTimeFormat("es-ES", {
+            timeZone: currentTz(), weekday: "long", day: "numeric",
+            month: "long", year: "numeric", hour: "2-digit", minute: "2-digit"
+          }).format(new Date(ms));
+        }
+        /* «hace 7 h»: horas desde que se vio incompatible, coherente con
+           el corte de 24 h (en el panel nunca llega a 24). */
+        function incompatibleAgeLabel(c, nowMs) {
+          var mins = Math.max(0, Math.floor(((nowMs || Date.now()) - c.detectedAt) / 60000));
+          if (mins < 60) return "hace " + mins + " min";
+          return "hace " + Math.floor(mins / 60) + " h";
+        }
+        function incompatibleLeftLabel(c, nowMs) {
+          var leftMs = c.detectedAt + INCOMPATIBLE_VISIBLE_MS - (nowMs || Date.now());
+          var mins = Math.max(0, Math.ceil(leftMs / 60000));
+          if (mins < 60) return "le quedan " + mins + " min en esta pantalla";
+          var hours = Math.floor(mins / 60), rest = mins % 60;
+          return "le quedan " + hours + " h" + (rest ? " y " + rest + " min" : "") +
+            " en esta pantalla";
+        }
+        function historyRow(c) {
+          return '<li class="history-row"><div class="cand-head"><p class="title">' +
+            esc(c.title) + '</p><span class="pill amber">Incompatible</span></div>' +
+            '<p class="cand-effect"><span class="k">Efecto:</span> ' + esc(c.effect) + "</p>" +
+            '<p class="history-when tnum">Fecha y hora: ' +
+            esc(fmtIncompatibleDate(c.detectedAt)) + " (" + esc(zonePhrase(currentTz())) +
+            ")</p></li>";
+        }
+        function renderIncompatibleHistory() {
+          var history = incompatibleHistory();
+          var html = history.map(historyRow).join("");
+          el("incompatible-history-list").innerHTML = html;
+          el("incompatible-history-empty").hidden = history.length > 0;
+          el("incompatible-history-count").textContent = String(history.length);
+          el("print-incompatible-history-list").innerHTML = html;
+          el("print-incompatible-history-empty").hidden = history.length > 0;
+          return history;
+        }
+        var incompatibleTimer = null;
+        function scheduleIncompatibleMove(recent) {
+          window.clearTimeout(incompatibleTimer);
+          if (!recent.length) return;
+          var nextAt = Math.min.apply(null, recent.map(function (c) {
+            return c.detectedAt + INCOMPATIBLE_VISIBLE_MS;
+          }));
+          var delay = Math.min(Math.max(nextAt - Date.now() + 50, 0), 2147483647);
+          incompatibleTimer = window.setTimeout(function () {
+            renderCandidates();
+            announce("Una conversión incompatible ha cumplido 24 horas en " +
+              "«Candidatos a convertirse en scripts» y ha pasado al historial " +
+              "«Scripts incompatibles» del menú de configuración.");
+          }, delay);
+        }
         function candidateRow(c) {
           var st = STATUS[c.status];
+          var label = c.status === "incompatible"
+            ? st[0] + " · " + incompatibleAgeLabel(c)
+            : st[0];
           var effect = c.effect + (c.dynamic === "cleanup" ? " " + cleanupStatusText() : "");
           var extra = "";
+          if (c.status === "incompatible") {
+            extra = '<p class="cand-when tnum">Detectada el ' +
+              esc(fmtIncompatibleDate(c.detectedAt)) + " (" +
+              esc(zonePhrase(currentTz())) + "); " + incompatibleLeftLabel(c) +
+              " y después pasa al historial «Scripts incompatibles» del menú " +
+              "de configuración.</p>";
+          }
           if (c.status === "candidate") {
             extra = state.requested[c.id]
               ? '<p class="cand-sent js-focus" tabindex="-1" data-sent-request="' + c.id +
@@ -1987,7 +2175,7 @@
                 '»">Solicitar conversión a script</button>';
           }
           return '<li class="cand-row"><div class="cand-head"><p class="title">' + esc(c.title) +
-            '</p><span class="pill ' + st[1] + '">' + st[0] + "</span></div>" +
+            '</p><span class="pill ' + st[1] + '">' + esc(label) + "</span></div>" +
             '<p class="cand-effect"><span class="k">Efecto:</span> ' + esc(effect) + "</p>" +
             extra + "</li>";
         }
@@ -2017,9 +2205,15 @@
         function renderCandidates() {
           var cand = visibleCandidates();
           var impl = implementedScripts();
+          /* En el panel, los candidatos con su botón y solo los
+             incompatibles de las últimas 24 horas; el resto, al historial. */
+          var recent = recentIncompatible();
+          var history = renderIncompatibleHistory();
+          scheduleIncompatibleMove(recent);
           el("candidates-list").innerHTML = cand.map(candidateRow).join("");
-          el("incompatible-list").innerHTML = incompatible.map(candidateRow).join("");
-          el("candidates-scroll").setAttribute("data-count", String(cand.length + incompatible.length));
+          el("incompatible-block").hidden = recent.length === 0;
+          el("incompatible-list").innerHTML = recent.map(candidateRow).join("");
+          el("candidates-scroll").setAttribute("data-count", String(cand.length + recent.length));
           Array.prototype.forEach.call(
             el("candidates-list").querySelectorAll("[data-request]"), function (btn) {
               btn.addEventListener("click", function () {
@@ -2036,7 +2230,9 @@
             });
           el("summary-candidatos").textContent =
             cand.length + (cand.length === 1 ? " candidato" : " candidatos") + " · " +
-            incompatible.length + " incompatibles";
+            recent.length + (recent.length === 1
+              ? " incompatible reciente" : " incompatibles recientes") + " · " +
+            history.length + " en el historial";
           el("scripts-list").innerHTML = impl.map(scriptRow).join("");
           el("scripts-scroll").setAttribute("data-count", String(impl.length));
           el("scripts-empty").hidden = impl.length > 0;
@@ -2087,7 +2283,10 @@
             fmtFull(Date.now()) + " (" + zonePhrase(currentTz()) +
             ") · Última actualización: " + fmtDateTime(usage.updatedAt);
         }
-        window.addEventListener("beforeprint", setPrintMeta);
+        window.addEventListener("beforeprint", function () {
+          renderCandidates();
+          setPrintMeta();
+        });
         /* Texto a bytes WinAnsi (la codificación de Helvetica en PDF):
            acentos y ñ tal cual; lo que no existe ahí, a su equivalente. */
         function pdfTextBytes(str) {
@@ -2404,12 +2603,38 @@
                     : null,
                   pill: { label: STATUS[c.status][0], tone: "pink" } }, i % 2 === 1);
               });
-              subheading("Conversión incompatible");
+              var recentInc = recentIncompatible();
+              var historyInc = incompatibleHistory();
+              subheading("Conversión incompatible (últimas 24 horas)");
               note("Tareas evaluadas que hoy no se pueden convertir en script. " +
-                "Se reevaluarán si cambian las circunstancias.");
-              incompatible.forEach(function (c, i) {
-                row({ title: c.title, desc: "Efecto: " + c.effect,
-                  pill: { label: STATUS[c.status][0], tone: "amber" } }, i % 2 === 1);
+                "Solo se muestran en el panel durante 24 horas desde que se " +
+                "detectan; después pasan al historial «Scripts incompatibles» " +
+                "del menú de configuración.");
+              if (!recentInc.length) {
+                row({ title: "Sin conversiones incompatibles recientes." }, false);
+              }
+              recentInc.forEach(function (c, i) {
+                row({ title: c.title,
+                  meta: "Detectada el " + fmtIncompatibleDate(c.detectedAt) +
+                    " (" + zonePhrase(currentTz()) + "); " +
+                    incompatibleLeftLabel(c) + ".",
+                  desc: "Efecto: " + c.effect,
+                  pill: { label: "Incompatible · " + incompatibleAgeLabel(c),
+                    tone: "amber" } }, i % 2 === 1);
+              });
+              subheading("Scripts incompatibles (historial)");
+              note("Conversiones incompatibles que ya cumplieron 24 horas en " +
+                "el panel de candidatos, con su título, su efecto y la fecha " +
+                "y la hora en que se detectaron.");
+              if (!historyInc.length) {
+                row({ title: "Todavía no hay scripts incompatibles en el historial." }, false);
+              }
+              historyInc.forEach(function (c, i) {
+                row({ title: c.title,
+                  meta: "Fecha y hora: " + fmtIncompatibleDate(c.detectedAt) +
+                    " (" + zonePhrase(currentTz()) + ")",
+                  desc: "Efecto: " + c.effect,
+                  pill: { label: "Incompatible", tone: "amber" } }, i % 2 === 1);
               });
             } else if (panel === "scripts") {
               var impl = implementedScripts();
@@ -2753,10 +2978,32 @@
           window.clearTimeout(toastTimer);
           toastTimer = window.setTimeout(function () { toast.hidden = true; }, 6000);
         }
+        /* Historial «Scripts incompatibles»: desplegable de solo consulta
+           dentro del menú; no toca el borrador de «Aceptar». */
+        function setIncompatibleHistoryOpen(open) {
+          el("incompatible-history-btn").setAttribute("aria-expanded", String(open));
+          el("incompatible-history").hidden = !open;
+        }
+        el("incompatible-history-btn").addEventListener("click", function () {
+          var open = this.getAttribute("aria-expanded") !== "true";
+          if (open) renderCandidates();
+          setIncompatibleHistoryOpen(open);
+          if (open) {
+            var count = incompatibleHistory().length;
+            announce("Historial «Scripts incompatibles» desplegado: " + count +
+              (count === 1 ? " conversión incompatible" : " conversiones incompatibles") +
+              ", con su título, su efecto y la fecha y la hora en que se detectaron.");
+            el("incompatible-history").scrollIntoView({ block: "nearest" });
+          } else {
+            announce("Historial «Scripts incompatibles» recogido.");
+          }
+        });
         function openConfig() {
           ensureDraft();
           configReturnFocus = document.activeElement;
           validateTime(false);
+          renderCandidates();
+          setIncompatibleHistoryOpen(false);
           renderConfig(true);
           el("config-modal").hidden = false;
           document.body.style.overflow = "hidden";
@@ -2768,6 +3015,7 @@
         function closeConfig(accepted, appliedMessage) {
           var dirty = !accepted && draftDirty();
           closeTz();
+          setIncompatibleHistoryOpen(false);
           configDraft = null;
           validateTime(false);
           el("config-modal").hidden = true;
@@ -3212,7 +3460,7 @@
           "",
           "3. «Ejecuciones programadas»: solo las tareas automáticas y los detectores. Esta sección y la anterior deben estar siempre separadas y no mezclarse nunca: ningún trabajo a petición en la de programadas y ninguna tarea automática en la de últimas ejecuciones (en escritorio van lado a lado, cada una en su columna). Las comprobaciones hechas solo por script deben marcarse como 0 tokens. También aquí se ven 3 elementos en escritorio y 2 en el móvil, con desplazamiento interno para el resto.",
           "",
-          "4. «Candidatos a convertirse en scripts»: qué tareas periódicas podrían pasar a script para no gastar tokens, con el efecto esperado y un botón para solicitar la conversión, que se implementa en la siguiente comprobación. Incluye una subsección «Conversión incompatible» con las tareas evaluadas que no se pueden convertir y el motivo de cada una, también en el futuro. Aquí solo van los candidatos y los incompatibles: los ya implementados van en la sección siguiente. Se ven 3 tarjetas en escritorio y 2 en el móvil, contando candidatos e incompatibles, y el resto —incluida la subsección de incompatibles— se alcanza con desplazamiento interno; si hay ese número o menos, altura natural.",
+          "4. «Candidatos a convertirse en scripts»: qué tareas periódicas podrían pasar a script para no gastar tokens, con el efecto esperado y un botón «Solicitar conversión a script» para solicitar la conversión, que se implementa en la siguiente comprobación; los que aún tengan ese botón se siguen mostrando aquí. Incluye una subsección «Conversión incompatible» solo con las conversiones incompatibles recientes: cada una se muestra en este panel únicamente durante 24 horas desde que se detecta incompatible, con su título, su efecto, la fecha y la hora en que se detectó, cuánto le queda en el panel y, junto a la etiqueta «Incompatible», las horas desde que se vio incompatible (por ejemplo «Incompatible · hace 7 h»), coherente con el corte de 24 horas. Al cumplir las 24 horas sale de este panel y pasa al historial «Scripts incompatibles» del menú de configuración (abajo). Si no hay incompatibles recientes, la subsección no se muestra. Aquí solo van los candidatos con su botón y los incompatibles de las últimas 24 horas: los ya implementados van en la sección siguiente y los incompatibles antiguos, en el historial. Se ven 3 tarjetas en escritorio y 2 en el móvil, contando candidatos e incompatibles recientes, y el resto —incluida la subsección de incompatibles— se alcanza con desplazamiento interno; si hay ese número o menos, altura natural.",
           "",
           "5. «Scripts implementados»: las tareas que ya se pudieron hacer script, cada una con su título, una pequeña descripción y, al lado, un botón «Eliminar». Si elimino una de esta sección, la tarea vuelve a «Candidatos a convertirse en scripts» con el botón «Solicitar conversión a script» habilitado de nuevo (y al solicitarla pasa a «Solicitud enviada», como las demás). También aquí se ven 3 elementos en escritorio y 2 en el móvil, con desplazamiento interno para el resto; si hay ese número o menos, altura natural.",
           "",
@@ -3220,7 +3468,7 @@
           "",
           "7. «Clasificación de consumo de tokens»: ranking de mis tareas periódicas ordenado por consumo estimado, calculado a partir de la frecuencia de cada tarea y aclarando que es una estimación, no una medición real. Cada puesto con su frecuencia, la base del cálculo y una sugerencia para reducir el consumo. Que se recalcula en cada actualización del uso. Se ven 3 puestos en escritorio y 2 en el móvil, y el resto se alcanza con desplazamiento interno; si hay ese número o menos, altura natural, sin desplazamiento interno.",
           "",
-          "El «Menú de configuración» no es un panel de la rejilla ni un botón inferior: se abre desde un engranaje rosa bien alineado junto a las flechas de mover y el ojo de ocultar en la cabecera de «Uso de Muse», en móvil y en PC, y el menú sale en medio de la pantalla. Dentro del menú de configuración, como una opción más, va un botón «Generar informe completo», con icono en forma de papel/documento y texto, que genera un PDF con todos los datos para imprimirlo o guardarlo: una vista limpia con todos los paneles y valores (también los ocultos o plegados en pantalla), sin controles, con cabecera con título y fecha, tarjetas resumen con barras de color y porcentajes grandes, ritmo y proyección destacados, secciones claras, filas alternas, píldoras de estado y pie con paginación, bonito en color y legible también impreso en blanco y negro, y un anuncio al generarlo; se genera al momento con los datos actuales, sin interferir con «Aceptar»/«Cancelar» (no aplica ni descarta los cambios pendientes del menú), y la impresión desde el navegador debe mostrar esa misma vista limpia. No hay ningún icono de papel fuera del menú, junto al engranaje. Dentro, lo primero es la «Hora de actualización» (por defecto a las 8:00), con un seleccionable de zona horaria como el de Google Calendar justo debajo —lista completa de zonas con su GMT actual y buscador, también en el móvil— en vez de una hora fija de una ciudad. Después, el interruptor de actualización automática diaria, activada de inicio, y dentro de esta misma sección una fila «Limpieza diaria de caché» con su interruptor, ligada a esa configuración: la limpieza se hace a la misma hora y en la misma zona que la actualización automática; si cambio la hora o la zona, cambia conmigo; si desactivo la actualización automática o la limpieza, no se hace, y la página lo dice claramente, con la próxima actualización y la próxima limpieza según la zona elegida. El resultado de la limpieza aparece en «Ejecuciones programadas». Dentro del mismo menú, como una opción más, va el botón «Volver al orden inicial» (no hay ningún botón así fuera del menú): al pulsarlo se restaura al momento el orden inicial de los paneles, se guarda en el navegador y sale un anuncio visible de que se ha restaurado. Dentro del mismo menú va también una sección «Tema» para elegir entre cinco temas —«Tema claro», «Tema original (el rosita)» (el de inicio), «Tema oscuro», «Tema alto contraste» y «Tema verde»— con un seleccionable desplegable accesible y una muestra de color del tema elegido (el oscuro, neutro, profundo y suave, distinto del rosita), aplicados a toda la página en móvil y en PC; el tema elegido se guarda en el navegador. Los demás cambios solo se aplican al pulsar «Aceptar»; si cierro el menú sin aceptar habiendo cambiado algo, sale el anuncio «No se aplicará ningún cambio» y no se guarda nada.",
+          "El «Menú de configuración» no es un panel de la rejilla ni un botón inferior: se abre desde un engranaje rosa bien alineado junto a las flechas de mover y el ojo de ocultar en la cabecera de «Uso de Muse», en móvil y en PC, y el menú sale en medio de la pantalla. Dentro del menú de configuración, como una opción más, va un botón «Generar informe completo», con icono en forma de papel/documento y texto, que genera un PDF con todos los datos para imprimirlo o guardarlo: una vista limpia con todos los paneles y valores (también los ocultos o plegados en pantalla), sin controles, con cabecera con título y fecha, tarjetas resumen con barras de color y porcentajes grandes, ritmo y proyección destacados, secciones claras, filas alternas, píldoras de estado y pie con paginación, bonito en color y legible también impreso en blanco y negro, y un anuncio al generarlo; se genera al momento con los datos actuales, sin interferir con «Aceptar»/«Cancelar» (no aplica ni descarta los cambios pendientes del menú), y la impresión desde el navegador debe mostrar esa misma vista limpia. No hay ningún icono de papel fuera del menú, junto al engranaje. El informe incluye también los incompatibles recientes de las últimas 24 horas y el historial completo de scripts incompatibles, cada uno con su título, su efecto y su fecha y hora. Dentro del mismo menú, como una opción más, va un botón «Scripts incompatibles» que despliega el historial de las conversiones incompatibles que ya cumplieron 24 horas en «Candidatos a convertirse en scripts»: cada entrada con su título, su efecto y la fecha y la hora en que se detectó incompatible, de lo más reciente a lo más antiguo, con un contador en el botón y un mensaje claro si el historial está vacío; consultarlo es solo lectura y no aplica ni descarta los cambios pendientes de «Aceptar»/«Cancelar». Dentro, lo primero es la «Hora de actualización» (por defecto a las 8:00), con un seleccionable de zona horaria como el de Google Calendar justo debajo —lista completa de zonas con su GMT actual y buscador, también en el móvil— en vez de una hora fija de una ciudad. Después, el interruptor de actualización automática diaria, activada de inicio, y dentro de esta misma sección una fila «Limpieza diaria de caché» con su interruptor, ligada a esa configuración: la limpieza se hace a la misma hora y en la misma zona que la actualización automática; si cambio la hora o la zona, cambia conmigo; si desactivo la actualización automática o la limpieza, no se hace, y la página lo dice claramente, con la próxima actualización y la próxima limpieza según la zona elegida. El resultado de la limpieza aparece en «Ejecuciones programadas». Dentro del mismo menú, como una opción más, va el botón «Volver al orden inicial» (no hay ningún botón así fuera del menú): al pulsarlo se restaura al momento el orden inicial de los paneles, se guarda en el navegador y sale un anuncio visible de que se ha restaurado. Dentro del mismo menú va también una sección «Tema» para elegir entre cinco temas —«Tema claro», «Tema original (el rosita)» (el de inicio), «Tema oscuro», «Tema alto contraste» y «Tema verde»— con un seleccionable desplegable accesible y una muestra de color del tema elegido (el oscuro, neutro, profundo y suave, distinto del rosita), aplicados a toda la página en móvil y en PC; el tema elegido se guarda en el navegador. Los demás cambios solo se aplican al pulsar «Aceptar»; si cierro el menú sin aceptar habiendo cambiado algo, sale el anuncio «No se aplicará ningún cambio» y no se guarda nada.",
           "",
           "Además:",
           "- Todas las secciones se abren y se cierran tocando su cabecera, con una animación suave, salvo «Uso de Muse», que queda siempre abierto. Al cerrar una sección se ve su título con un resumen cortito, y se guarda cómo las dejo.",
@@ -3287,7 +3535,34 @@
         renderLayout();
         measureScrolls();
         window.setTimeout(measureScrolls, 60);
-        window.setInterval(function () { renderUsage(); renderConfig(); }, 60000);
+        /* Cada minuto: uso y configuración, y candidatos (para que el
+           «hace X h» y el paso al historial a las 24 horas estén al día)
+           conservando el foco y el desplazamiento de las listas. */
+        window.setInterval(function () {
+          renderUsage(); renderConfig();
+          var active = document.activeElement;
+          var focusSel = null;
+          if (active && active.getAttribute) {
+            if (active.getAttribute("data-request")) {
+              focusSel = '[data-request="' + active.getAttribute("data-request") + '"]';
+            } else if (active.getAttribute("data-delete-script")) {
+              focusSel = '[data-delete-script="' +
+                active.getAttribute("data-delete-script") + '"]';
+            } else if (active.getAttribute("data-sent-request")) {
+              focusSel = '[data-sent-request="' +
+                active.getAttribute("data-sent-request") + '"]';
+            }
+          }
+          var candScroll = el("candidates-scroll").scrollTop;
+          var scriptsScroll = el("scripts-scroll").scrollTop;
+          renderCandidates();
+          el("candidates-scroll").scrollTop = candScroll;
+          el("scripts-scroll").scrollTop = scriptsScroll;
+          if (focusSel) {
+            var target = document.querySelector(focusSel);
+            if (target) target.focus();
+          }
+        }, 60000);
       })();
     </script>
   </body>

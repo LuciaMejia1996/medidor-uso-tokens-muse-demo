@@ -811,40 +811,55 @@
         .switch, .switch .knob, .panel-body, .toggle-head .chev, .tz-button .chev { transition: none; }
       }
       /* ---------- Impresión / guardar como PDF ----------
-         Vista limpia con todos los paneles y valores, sin controles y
-         legible en blanco y negro, sea cual sea el tema elegido. */
+         Vista bonita con todos los paneles y valores, sin controles:
+         cabecera rosita, tarjetas y píldoras de color, sea cual sea el
+         tema elegido. El texto va en oscuro sobre claro, así que
+         también se lee bien impreso en blanco y negro. */
       @media print {
-        @page { margin: 14mm; }
+        @page { margin: 13mm; }
         html, html[data-theme="claro"], html[data-theme="original"],
         html[data-theme="oscuro"], html[data-theme="alto-contraste"],
         html[data-theme="verde"] {
           color-scheme: light;
-          --bg: #ffffff; --surface: #ffffff; --surface-alt: #f2f2f2;
-          --text: #000000; --dim: #333333; --border: #999999;
-          --control-border: #666666; --track: #dddddd; --amber-border: #666666;
-          --error: #000000; --accent: #000000; --accent-soft: #eeeeee;
-          --on-accent: #000000; --teal: #000000; --teal-soft: #eeeeee;
-          --amber: #000000; --amber-soft: #eeeeee; --demo-text: #000000;
-          --teal-btn-bg: #ffffff; --teal-btn-text: #000000;
+          --bg: #ffffff; --surface: #ffffff; --surface-alt: #fdf0f5;
+          --text: #2b1220; --dim: #57424e; --border: #ecd7e1;
+          --control-border: #c99db2; --track: #f3dbe7; --amber-border: #e5b45c;
+          --error: #9d174d; --accent: #b51e5e; --accent-soft: #fde7f0;
+          --on-accent: #ffffff; --teal: #065f56; --teal-soft: #d7f0ea;
+          --amber: #92400e; --amber-soft: #fef3c7; --demo-text: #92400e;
+          --teal-btn-bg: #ffffff; --teal-btn-text: #065f56;
         }
-        body { background: #ffffff; color: #000000; padding-bottom: 0; }
+        * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        body { background: #ffffff; color: #2b1220; padding-bottom: 0; }
         main { max-width: none; padding: 0; }
-        .print-head { display: block; margin-bottom: 0.75rem; }
-        .print-head .print-title { margin: 0; font-size: 1.3rem; font-weight: 700; }
-        .print-head .print-meta { margin: 0.25rem 0 0; font-size: 0.85rem; color: #333333; }
+        .print-head {
+          display: block; margin-bottom: 0.8rem; background: #2b1220;
+          border-bottom: 4px solid #d94f8a; border-radius: 14px;
+          padding: 1rem 1.15rem; color: #ffffff;
+        }
+        .print-head .print-title { margin: 0; font-size: 1.45rem; font-weight: 700; }
+        .print-head .print-meta { margin: 0.3rem 0 0; font-size: 0.85rem; color: #e3c3d3; }
         /* Sin controles ni elementos solo de pantalla. */
         .skip-link, .controls, .refresh-wrap, .layout-box, .use-muse,
         .modal-backdrop, .toast, .scroll-fade, .toggle-head .chev,
         .toggle-head .summary, .btn-outline, .btn-teal, .btn-delete,
         .btn-wide, #sr-status { display: none !important; }
-        .demo-band { background: #ffffff; color: #000000; border-color: #666666; }
-        .demo-band span { color: #000000; }
+        .demo-band {
+          background: var(--amber-soft); color: var(--amber);
+          border-color: var(--amber-border); border-radius: 12px;
+        }
+        .demo-band span { color: var(--demo-text); }
         .panels { display: block; }
         section.panel, section.panel[hidden] {
-          display: block; background: #ffffff; border: 1px solid #999999;
-          border-radius: 0; box-shadow: none; padding: 0.9rem 1rem;
-          margin-bottom: 0.75rem;
+          display: block; background: #ffffff; border: 1px solid var(--border);
+          border-radius: 14px; box-shadow: none; padding: 1rem 1.1rem;
+          margin-bottom: 0.85rem;
         }
+        .panel-head h2, .toggle-head .panel-title {
+          font-size: 1.05rem; color: #2b1220;
+          border-left: 5px solid #d94f8a; padding-left: 0.55rem;
+        }
+        .panel-head.compact h2 { border-left: 0; padding-left: 0; }
         /* Todos los paneles desplegados en papel, estén como estén en pantalla. */
         section.panel.collapsed .panel-body, .panel-body {
           grid-template-rows: 1fr; opacity: 1; visibility: visible;
@@ -855,12 +870,28 @@
         }
         .usage-layout { display: block; }
         .rings { max-width: 32rem; margin-left: auto; margin-right: auto; }
-        .pace-block { transform: none; max-width: none; margin-top: 1rem; }
-        .muse-avatar { filter: grayscale(1); box-shadow: 0 0 0 1px #999999; }
+        .ring .pct { color: #2b1220; }
+        .pace-block {
+          transform: none; max-width: none; margin-top: 1rem;
+          background: #fdeef4; border-color: #e8a4c0; border-radius: 12px;
+        }
+        .balance-pill { background: var(--teal-soft); color: var(--teal); }
+        ul.rows > li, ol.rows > li { border-top: 0; }
+        .task-row, .rank-row, .oneoff-row, .cand-row, .script-row {
+          border: 1px solid var(--border); border-radius: 10px;
+          padding: 0.65rem 0.8rem; margin-bottom: 0.4rem;
+        }
+        ul.rows > li:nth-child(even).task-row,
+        ul.rows > li:nth-child(even).cand-row,
+        ul.rows > li:nth-child(even).script-row,
+        ul.rows > li:nth-child(even).oneoff-row,
+        ol.rows > li:nth-child(even).rank-row { background: #fdf4f8; }
+        .rank-pos { background: var(--accent-soft); color: var(--accent); }
+        .muse-avatar { box-shadow: 0 0 0 1px var(--border); }
         .task-row, .rank-row, .oneoff-row, .cand-row, .script-row,
         .ring-cell, .pace-block { break-inside: avoid; }
         .panel-head { break-after: avoid; }
-        a { color: #000000; text-decoration: none; }
+        a { color: #2b1220; text-decoration: none; }
       }
     </style>
   </head>
@@ -2041,10 +2072,10 @@
         }
 
         /* ---------- Informe completo en PDF (botón del menú de configuración) ----------
-           Genera un PDF real, en blanco y negro y sin controles, con
-           todos los paneles y valores de ejemplo (también los ocultos o
-           plegados en pantalla), para guardarlo o imprimirlo. La vista
-           de impresión del navegador (@media print) muestra lo mismo. */
+           Genera un PDF real y bonito, sin controles, con todos los
+           paneles y valores de ejemplo (también los ocultos o plegados
+           en pantalla), para guardarlo o imprimirlo. La vista de
+           impresión del navegador (@media print) muestra lo mismo. */
         function fmtFull(ms) {
           return new Intl.DateTimeFormat("es-ES", {
             timeZone: currentTz(), weekday: "long", day: "numeric",
@@ -2057,127 +2088,6 @@
             ") · Última actualización: " + fmtDateTime(usage.updatedAt);
         }
         window.addEventListener("beforeprint", setPrintMeta);
-        function pdfLines() {
-          var lines = [];
-          function add(text, size, bold, gap, indent) {
-            lines.push({ text: String(text), size: size || 10.5,
-              bold: !!bold, gap: gap || 0, indent: indent || 0 });
-          }
-          function heading(text) {
-            add(text, 14, true, 16, 0);
-            lines.push({ rule: true });
-          }
-          function item(title, meta, desc, extra) {
-            add(title, 11, true, 8, 0);
-            if (meta) add(meta, 9.5, false, 1, 12);
-            if (desc) add(desc, 10, false, 1, 12);
-            if (extra) add(extra, 10, false, 1, 12);
-          }
-          add("Medidor de uso de tokens (demo)", 18, true, 0, 0);
-          lines.push({ rule: true });
-          add("Datos de ejemplo: ningún dato es real ni pertenece a ninguna cuenta.",
-            10.5, true, 6, 0);
-          add("Generado el " + fmtFull(Date.now()) + " (" +
-            zonePhrase(currentTz()) + ").", 10, false, 2, 0);
-          add("Última actualización: " + fmtDateTime(usage.updatedAt) + " (" +
-            zonePhrase(currentTz()) + "). " + hoursPhrase(currentTz()) + ".",
-            10, false, 2, 0);
-          state.order.forEach(function (panel) {
-            heading(TITLES[panel]);
-            if (panel === "anillos") {
-              var progress = Math.min(1, Math.max(0,
-                1 - (usage.resetAt - Date.now()) / (7 * DAY)));
-              add("Límite semanal: " + fmtPct(usage.weeklyUsedPct) +
-                " usado, queda " + fmtPct(Math.max(0, 100 - usage.weeklyUsedPct)) + ".",
-                11, true, 6, 0);
-              add("Tokens adicionales: " + fmtPct(usage.extraUsedPct) +
-                " usado, queda " + fmtPct(Math.max(0, 100 - usage.extraUsedPct)) +
-                ". Quedan " + fmtNum(usage.balanceMillions) +
-                " millones de tokens.", 11, true, 4, 0);
-              add("Se reinicia el " + fmtDateTime(usage.resetAt) + " · " +
-                untilLabel(usage.resetAt) + ".", 10.5, false, 4, 0);
-              add("Semana actual: " + fmtPct(progress * 100) + " transcurrido.",
-                10.5, false, 2, 0);
-              add("Ritmo de consumo y proyección", 12, true, 10, 0);
-              add("Ritmo de consumo: " + el("pace-rate").textContent + ". " +
-                el("pace-rate-detail").textContent + ".", 10.5, false, 4, 12);
-              add("Proyección: " + el("pace-projection").textContent + ". " +
-                el("pace-projection-detail").textContent, 10.5, false, 2, 12);
-              add("Estimación lineal según el uso y el tiempo transcurrido de " +
-                "la semana: si tu ritmo cambia, la proyección también.",
-                9.5, false, 2, 12);
-            } else if (panel === "ejecuciones" || panel === "programadas") {
-              add(panel === "ejecuciones"
-                ? "Trabajos pedidos a mano, como un registro. Los tokens por " +
-                  "tarea son una estimación orientativa: no hay un conteo exacto."
-                : "Tareas automáticas y detectores, separados de los trabajos " +
-                  "a petición. Las comprobaciones hechas solo por script no " +
-                  "gastan tokens del agente.", 9.5, false, 4, 0);
-              (panel === "ejecuciones" ? manualRuns : scheduledRuns)
-                .forEach(function (t) {
-                  item(t.title, fmtDateTime(t.at) + " · " + t.label, t.desc);
-                });
-            } else if (panel === "candidatos") {
-              visibleCandidates().forEach(function (c) {
-                item(c.title + " (" + STATUS[c.status][0] + ")", null,
-                  "Efecto: " + c.effect +
-                  (c.dynamic === "cleanup" ? " " + cleanupStatusText() : ""),
-                  state.requested[c.id]
-                    ? "Solicitud enviada. Se implementará en la siguiente comprobación."
-                    : null);
-              });
-              add("Conversión incompatible", 12, true, 12, 0);
-              add("Tareas evaluadas que hoy no se pueden convertir en script. " +
-                "Se reevaluarán si cambian las circunstancias.", 9.5, false, 4, 0);
-              incompatible.forEach(function (c) {
-                item(c.title + " (" + STATUS[c.status][0] + ")", null,
-                  "Efecto: " + c.effect);
-              });
-            } else if (panel === "scripts") {
-              var impl = implementedScripts();
-              add("Tareas que ya funcionan como script: no gastan tokens del agente.",
-                9.5, false, 4, 0);
-              if (!impl.length) add("Todavía no hay scripts implementados.", 10.5, false, 6, 0);
-              impl.forEach(function (c) {
-                item(c.title, null, c.effect +
-                  (c.dynamic === "cleanup" ? " " + cleanupStatusText() : ""));
-              });
-            } else if (panel === "unicas") {
-              oneoffTasks.forEach(function (t) {
-                item(t.title,
-                  fmtDateTime(t.at) + " (" + zonePhrase(currentTz()) + ")",
-                  state.cancelled[t.id]
-                    ? "Solicitud de cancelación enviada; se cancela de verdad " +
-                      "en la siguiente comprobación, al actualizar el uso."
-                    : "Pendiente.");
-              });
-            } else if (panel === "clasificacion") {
-              add("Estimación basada en la frecuencia de cada tarea, no una " +
-                "medición real del consumo. Se recalcula en cada actualización.",
-                9.5, false, 4, 0);
-              ranking.forEach(function (r, i) {
-                item((i + 1) + ". " + r.title,
-                  r.freq + " · ≈ " + fmtPct(r.share) + " del consumo estimado",
-                  "Base del cálculo: " + r.basis,
-                  "Para reducirlo: " + r.suggestion);
-              });
-            }
-          });
-          heading("Menú de configuración");
-          add("Hora de actualización: " + state.autoTime + " (" +
-            zonePhrase(state.timezone) + ").", 10.5, false, 6, 0);
-          add("Zona horaria: " + timezoneLabel(state.timezone, Date.now()) + ".",
-            10.5, false, 2, 0);
-          add("Actualización automática diaria: " +
-            (state.autoEnabled ? "activada" : "desactivada") + ". " +
-            el("next-auto").textContent, 10.5, false, 2, 0);
-          add("Limpieza diaria de caché: " +
-            (state.cleanupEnabled ? "activada" : "desactivada") + ". " +
-            el("next-cleanup").textContent, 10.5, false, 2, 0);
-          add("Tema: " + THEME_NAMES[state.theme] + ".", 10.5, false, 2, 0);
-          add("Demostración con datos inventados.", 9.5, false, 14, 0);
-          return lines;
-        }
         /* Texto a bytes WinAnsi (la codificación de Helvetica en PDF):
            acentos y ñ tal cual; lo que no existe ahí, a su equivalente. */
         function pdfTextBytes(str) {
@@ -2194,10 +2104,16 @@
           }
           return bytes;
         }
-        function buildPdfBlob(lines) {
-          var W = 595.28, H = 841.89, M = 48, TOP = H - 52, BOTTOM = 58;
+        /* Informe bonito en PDF: cabecera con título y fecha, tarjetas
+           resumen con donuts y barras de color, ritmo/proyección
+           destacados, secciones claras, filas alternas y píldoras de
+           estado. Los colores son suaves y todo el texto va en oscuro
+           sobre claro (o blanco sobre la cabecera), así que también se
+           lee bien impreso en blanco y negro. */
+        function buildReportPdf() {
+          var W = 595.28, H = 841.89, M = 42, CW = W - 2 * M, BOTTOM = 54;
           var ctx = document.createElement("canvas").getContext("2d");
-          function textWidth(text, size, bold) {
+          function tw(text, size, bold) {
             if (ctx) {
               ctx.font = (bold ? "700 " : "400 ") + size +
                 "px Helvetica, Arial, sans-serif";
@@ -2205,79 +2121,463 @@
             }
             return text.length * size * 0.5;
           }
-          function wrap(text, size, bold, indent) {
-            var maxW = W - 2 * M - indent, out = [], current = "";
+          function wrap(text, size, bold, maxW) {
+            var out = [], current = "";
             String(text).split(/\s+/).forEach(function (word) {
-              while (word.length > 1 && textWidth(word, size, bold) > maxW) {
+              while (word.length > 1 && tw(word, size, bold) > maxW) {
                 var cut = word.length - 1;
-                while (cut > 1 && textWidth(word.slice(0, cut), size, bold) > maxW) cut--;
+                while (cut > 1 && tw(word.slice(0, cut), size, bold) > maxW) cut--;
                 if (current) { out.push(current); current = ""; }
                 out.push(word.slice(0, cut));
                 word = word.slice(cut);
               }
               var trial = current ? current + " " + word : word;
-              if (current && textWidth(trial, size, bold) > maxW) {
+              if (current && tw(trial, size, bold) > maxW) {
                 out.push(current); current = word;
               } else current = trial;
             });
             if (current) out.push(current);
             return out.length ? out : [""];
           }
-          /* Paginar primero, para poder numerar «Página X de Y». */
-          var pages = [[]], cursor = TOP;
-          function newPage() { pages.push([]); cursor = TOP; }
-          lines.forEach(function (line) {
-            if (line.rule) {
-              if (cursor - 10 < BOTTOM) newPage();
-              cursor -= 4;
-              pages[pages.length - 1].push({ rule: true, y: cursor });
-              cursor -= 8;
-              return;
+          var C = {
+            plum: "#2b1220", plumSoft: "#47253a", ink: "#2b1220",
+            dim: "#6b5560", faint: "#8a7280", border: "#ecd7e1",
+            pink: "#d94f8a", pinkDark: "#9d174d", pinkSoft: "#fdeef4",
+            pinkTrack: "#f6dbe7", teal: "#0f766e", tealDark: "#065f56",
+            tealSoft: "#e2f4f0", tealTrack: "#cdebe4",
+            amber: "#b45309", amberDark: "#92400e", amberSoft: "#fef3c7",
+            white: "#ffffff", rowAlt: "#fdf4f8", headDim: "#e3c3d3"
+          };
+          var TONES = {
+            pink: { bg: "#fde7f0", fg: C.pinkDark, bd: "#e8a4c0" },
+            teal: { bg: "#d7f0ea", fg: C.tealDark, bd: "#7fc9bb" },
+            amber: { bg: C.amberSoft, fg: C.amberDark, bd: "#e5b45c" },
+            gray: { bg: "#f3ecef", fg: "#57424e", bd: "#d8c3ce" }
+          };
+          function text(ops, str, x, y, size, bold, color) {
+            ops.push({ t: "text", str: String(str), x: x, y: y,
+              size: size, bold: !!bold, color: color || C.ink });
+          }
+          function rect(ops, x, y, w, h, fill, stroke, r) {
+            ops.push({ t: "rect", x: x, y: y, w: w, h: h, fill: fill || null,
+              stroke: stroke || null, r: r || 0 });
+          }
+          function clipCard(ops, x, y, w, h, r) {
+            ops.push({ t: "clip", x: x, y: y, w: w, h: h, r: r });
+          }
+          function unclip(ops) { ops.push({ t: "unclip" }); }
+          function line(ops, x1, y1, x2, y2, color, lw) {
+            ops.push({ t: "line", x1: x1, y1: y1, x2: x2, y2: y2,
+              color: color, lw: lw || 0.7 });
+          }
+          function arc(ops, cx, cy, r, fromDeg, toDeg, color, lw) {
+            ops.push({ t: "arc", cx: cx, cy: cy, r: r, from: fromDeg,
+              to: toDeg, color: color, lw: lw });
+          }
+          function pillW(label) { return tw(label, 8.3, true) + 24; }
+          function pill(ops, right, top, label, tone) {
+            var w = pillW(label), th = TONES[tone] || TONES.gray;
+            rect(ops, right - w, top - 17, w, 17, th.bg, th.bd, 8.5);
+            text(ops, label, right - w + 12, top - 12.2, 8.3, true, th.fg);
+            return w;
+          }
+          function bar(ops, x, top, w, pct, color, track) {
+            rect(ops, x, top - 8, w, 8, track, null, 4);
+            var fillW = Math.max(0, Math.min(1, pct / 100)) * w;
+            if (fillW > 0) rect(ops, x, top - 8, Math.max(fillW, 8), 8, color, null, 4);
+          }
+          function donut(ops, cx, cy, pct, color, track) {
+            arc(ops, cx, cy, 33, 90, 90 - 360, track, 10);
+            if (pct > 0) {
+              arc(ops, cx, cy, 33, 90, 90 - 360 * Math.min(100, pct) / 100, color, 10);
             }
-            var height = line.size * 1.35;
-            /* Un encabezado no queda solo al final de la página. */
-            if (line.size >= 12 && cursor - line.gap - height - 30 < BOTTOM &&
-                pages[pages.length - 1].length) newPage();
-            else cursor -= line.gap;
-            wrap(line.text, line.size, line.bold, line.indent)
-              .forEach(function (part) {
-                if (cursor - height < BOTTOM &&
-                    pages[pages.length - 1].length) newPage();
-                cursor -= height;
-                pages[pages.length - 1].push({ text: part, size: line.size,
-                  bold: line.bold, x: M + line.indent,
-                  y: cursor + height - line.size });
-              });
+            var label = fmtPct(pct), size = label.length > 5 ? 16 : 19;
+            text(ops, label, cx - tw(label, size, true) / 2, cy - size * 0.1,
+              size, true, C.ink);
+          }
+
+          var blocks = [];
+          function block(h, draw, keepNext) {
+            blocks.push({ h: h, draw: draw, keepNext: !!keepNext });
+          }
+          var progress = Math.min(1, Math.max(0,
+            1 - (usage.resetAt - Date.now()) / (7 * DAY)));
+          var generated = "Generado el " + fmtFull(Date.now()) +
+            " (" + zonePhrase(currentTz()) + ")";
+          var updated = "Última actualización: " + fmtDateTime(usage.updatedAt) +
+            " (" + zonePhrase(currentTz()) + ") · " + hoursPhrase(currentTz());
+
+          /* Cabecera */
+          block(112, function (ops, top) {
+            rect(ops, 0, top - 112, W, 112, C.plum, null, 0);
+            rect(ops, 0, top - 112, W, 5, C.pink, null, 0);
+            rect(ops, 0, top - 112, W * 0.38, 5, C.teal, null, 0);
+            arc(ops, W - 58, top - 30, 46, 0, 360, C.plumSoft, 14);
+            arc(ops, W - 58, top - 30, 24, 0, 360, "#5a3049", 8);
+            text(ops, "Medidor de uso de tokens", M, top - 42, 22, true, C.white);
+            text(ops, "Informe completo de uso · versión demo", M, top - 62,
+              11, true, "#f3b8d2");
+            text(ops, generated, M, top - 82, 8.8, false, C.headDim);
+            text(ops, updated, M, top - 96, 8.8, false, C.headDim);
+            pill(ops, W - M, top - 18, "DATOS DE EJEMPLO", "amber");
           });
+
+          function heading(title, badge, tone) {
+            block(36, function (ops, top) {
+              rect(ops, M, top - 29, 5, 20, tone === "teal" ? C.teal : C.pink, null, 2.5);
+              text(ops, title, M + 14, top - 23, 14.5, true, C.ink);
+              if (badge) pill(ops, M + CW, top - 10, badge, tone || "pink");
+              line(ops, M, top - 34, M + CW, top - 34, C.border, 0.8);
+            }, true);
+          }
+          function note(str) {
+            var lines = wrap(str, 9, false, CW);
+            block(lines.length * 12.5 + 8, function (ops, top) {
+              lines.forEach(function (ln, i) {
+                text(ops, ln, M, top - 11 - i * 12.5, 9, false, C.dim);
+              });
+            }, true);
+          }
+          function subheading(title) {
+            block(24, function (ops, top) {
+              text(ops, title, M, top - 17, 11.5, true, C.pinkDark);
+            }, true);
+          }
+          /* Fila con fondo alterno, título, metadatos, descripción y píldora. */
+          function row(opts, alt) {
+            var pw = opts.pill ? pillW(opts.pill.label) + 12 : 0;
+            var rankW = opts.rank ? 36 : 0;
+            var textW = CW - 28 - pw - rankW;
+            var titleLines = wrap(opts.title, 10.5, true, textW);
+            var metaLines = opts.meta ? wrap(opts.meta, 8.4, false, textW) : [];
+            var descLines = opts.desc ? wrap(opts.desc, 9.3, false, textW) : [];
+            var extraLines = opts.extra ? wrap(opts.extra, 9.3, false, textW) : [];
+            var inner = titleLines.length * 13.5 +
+              (metaLines.length ? metaLines.length * 11.5 + 1 : 0) +
+              (descLines.length ? descLines.length * 12.5 + 2 : 0) +
+              (extraLines.length ? extraLines.length * 12.5 + 2 : 0) +
+              (opts.share != null ? 18 : 0);
+            var h = inner + 20;
+            block(h + 6, function (ops, top) {
+              rect(ops, M, top - h, CW, h, alt ? C.rowAlt : C.white, C.border, 10);
+              var x = M + 14 + rankW, y = top - 19;
+              if (opts.rank) {
+                arc(ops, M + 24, top - 24, 5.5, 0, 360, C.pinkSoft, 11);
+                var rn = String(opts.rank);
+                text(ops, rn, M + 24 - tw(rn, 10, true) / 2, top - 27.5,
+                  10, true, C.pinkDark);
+              }
+              titleLines.forEach(function (ln) {
+                text(ops, ln, x, y, 10.5, true, C.ink); y -= 13.5;
+              });
+              if (metaLines.length) {
+                y -= 1;
+                metaLines.forEach(function (ln) {
+                  text(ops, ln, x, y + 2, 8.4, false, C.faint); y -= 11.5;
+                });
+              }
+              if (descLines.length) {
+                y -= 2;
+                descLines.forEach(function (ln) {
+                  text(ops, ln, x, y + 2.5, 9.3, false, C.dim); y -= 12.5;
+                });
+              }
+              if (extraLines.length) {
+                y -= 2;
+                extraLines.forEach(function (ln) {
+                  text(ops, ln, x, y + 2.5, 9.3, false, C.dim); y -= 12.5;
+                });
+              }
+              if (opts.share != null) {
+                y -= 4;
+                var bw = textW - 58;
+                bar(ops, x, y + 8, bw, opts.share,
+                  opts.share > 0 ? C.pink : C.teal,
+                  opts.share > 0 ? C.pinkTrack : C.tealTrack);
+                text(ops, "~" + fmtPct(opts.share), x + bw + 10, y + 1,
+                  9.5, true, opts.share > 0 ? C.pinkDark : C.tealDark);
+              }
+              if (opts.pill) pill(ops, M + CW - 12, top - 11, opts.pill.label, opts.pill.tone);
+            });
+          }
+
+          /* Resumen de uso */
+          heading("Uso de Muse", "Resumen", "pink");
+          block(146, function (ops, top) {
+            var cardW = (CW - 14) / 2, cardH = 138;
+            function card(x, label, pct, color, track, dark, queda, detail) {
+              rect(ops, x, top - cardH, cardW, cardH, C.white, null, 12);
+              clipCard(ops, x, top - cardH, cardW, cardH, 12);
+              rect(ops, x, top - 6, cardW, 6, color, null, 0);
+              unclip(ops);
+              rect(ops, x, top - cardH, cardW, cardH, null, C.border, 12);
+              text(ops, label, x + 16, top - 28, 11.5, true, C.ink);
+              donut(ops, x + 54, top - 80, pct, color, track);
+              text(ops, "usado", x + 54 - tw("usado", 8, false) / 2,
+                top - 100, 8, false, C.faint);
+              var rx = x + 106, rw = cardW - 122;
+              text(ops, "Queda", rx, top - 52, 9, true, C.faint);
+              var qLines = wrap(queda, 17, true, rw);
+              qLines.forEach(function (ln, i) {
+                text(ops, ln, rx, top - 74 - i * 20, 17, true, dark);
+              });
+              var dy = top - 74 - qLines.length * 20 - 4;
+              wrap(detail, 8.8, false, rw).forEach(function (ln) {
+                text(ops, ln, rx, dy, 8.8, false, C.dim); dy -= 11.5;
+              });
+              bar(ops, x + 16, top - cardH + 14, cardW - 32, pct, color, track);
+            }
+            card(M, "Límite semanal", usage.weeklyUsedPct, C.pink, C.pinkTrack,
+              C.pinkDark, fmtPct(Math.max(0, 100 - usage.weeklyUsedPct)),
+              "del límite de esta semana");
+            card(M + cardW + 14, "Tokens adicionales", usage.extraUsedPct,
+              C.teal, C.tealTrack, C.tealDark,
+              fmtPct(Math.max(0, 100 - usage.extraUsedPct)),
+              "quedan " + fmtNum(usage.balanceMillions) + " millones de tokens");
+          });
+          block(60, function (ops, top) {
+            rect(ops, M, top - 52, CW, 52, C.pinkSoft, C.border, 12);
+            text(ops, "Reinicio del límite semanal", M + 16, top - 22,
+              10.5, true, C.ink);
+            text(ops, fmtDateTime(usage.resetAt) + " · " + untilLabel(usage.resetAt),
+              M + 16, top - 39, 9.5, false, C.dim);
+            var bx = M + CW - 216;
+            text(ops, "Semana transcurrida: " + fmtPct(progress * 100),
+              bx, top - 22, 9.5, true, C.pinkDark);
+            bar(ops, bx, top - 31, 200, progress * 100, C.pink, C.pinkTrack);
+          });
+          subheading("Ritmo de consumo y proyección");
+          block(108, function (ops, top) {
+            var cardW = (CW - 14) / 2, cardH = 100;
+            function paceCard(x, label, value, detail, bg, bd, dark) {
+              rect(ops, x, top - cardH, cardW, cardH, bg, bd, 12);
+              text(ops, label, x + 16, top - 24, 10, true, dark);
+              var vLines = wrap(value, 19, true, cardW - 32);
+              vLines.forEach(function (ln, i) {
+                text(ops, ln, x + 16, top - 50 - i * 22, 19, true, dark);
+              });
+              var dy = top - 50 - vLines.length * 22 - 4;
+              wrap(detail, 9.2, false, cardW - 32).forEach(function (ln) {
+                text(ops, ln, x + 16, dy, 9.2, false, C.dim); dy -= 12.5;
+              });
+            }
+            var warning = el("pace-projection").classList.contains("is-warning");
+            paceCard(M, "RITMO DE CONSUMO", el("pace-rate").textContent,
+              el("pace-rate-detail").textContent + ".",
+              C.pinkSoft, "#e8a4c0", C.pinkDark);
+            paceCard(M + cardW + 14, "PROYECCIÓN", el("pace-projection").textContent,
+              el("pace-projection-detail").textContent,
+              warning ? C.amberSoft : C.tealSoft,
+              warning ? "#e5b45c" : "#7fc9bb",
+              warning ? C.amberDark : C.tealDark);
+          });
+          note("Estimación lineal según el uso y el tiempo transcurrido de la " +
+            "semana: si tu ritmo cambia, la proyección también.");
+
+          /* Resto de secciones, en el orden de los paneles. */
+          state.order.forEach(function (panel) {
+            if (panel === "anillos") return;
+            if (panel === "ejecuciones" || panel === "programadas") {
+              var list = panel === "ejecuciones" ? manualRuns : scheduledRuns;
+              heading(TITLES[panel], list.length + " registros",
+                panel === "ejecuciones" ? "pink" : "teal");
+              note(panel === "ejecuciones"
+                ? "Trabajos pedidos a mano, como un registro. Los tokens por " +
+                  "tarea son una estimación orientativa: no hay un conteo exacto."
+                : "Tareas automáticas y detectores, separados de los trabajos " +
+                  "a petición. Las comprobaciones hechas solo por script no " +
+                  "gastan tokens del agente.");
+              list.forEach(function (t, i) {
+                row({ title: t.title, meta: fmtDateTime(t.at), desc: t.desc,
+                  pill: { label: t.label, tone: t.kind === "script" ? "teal" : "pink" } },
+                  i % 2 === 1);
+              });
+            } else if (panel === "candidatos") {
+              var cand = visibleCandidates();
+              heading(TITLES[panel], cand.length + " candidatos", "pink");
+              cand.forEach(function (c, i) {
+                row({ title: c.title,
+                  desc: "Efecto: " + c.effect +
+                    (c.dynamic === "cleanup" ? " " + cleanupStatusText() : ""),
+                  extra: state.requested[c.id]
+                    ? "Solicitud enviada. Se implementará en la siguiente comprobación."
+                    : null,
+                  pill: { label: STATUS[c.status][0], tone: "pink" } }, i % 2 === 1);
+              });
+              subheading("Conversión incompatible");
+              note("Tareas evaluadas que hoy no se pueden convertir en script. " +
+                "Se reevaluarán si cambian las circunstancias.");
+              incompatible.forEach(function (c, i) {
+                row({ title: c.title, desc: "Efecto: " + c.effect,
+                  pill: { label: STATUS[c.status][0], tone: "amber" } }, i % 2 === 1);
+              });
+            } else if (panel === "scripts") {
+              var impl = implementedScripts();
+              heading(TITLES[panel], impl.length + " scripts · 0 tokens", "teal");
+              note("Tareas que ya funcionan como script: no gastan tokens del agente.");
+              if (!impl.length) {
+                row({ title: "Todavía no hay scripts implementados." }, false);
+              }
+              impl.forEach(function (c, i) {
+                row({ title: c.title,
+                  desc: c.effect +
+                    (c.dynamic === "cleanup" ? " " + cleanupStatusText() : ""),
+                  pill: { label: "0 tokens", tone: "teal" } }, i % 2 === 1);
+              });
+            } else if (panel === "unicas") {
+              heading(TITLES[panel], oneoffTasks.length + " tareas", "pink");
+              oneoffTasks.forEach(function (t, i) {
+                var cancelled = !!state.cancelled[t.id];
+                row({ title: t.title,
+                  meta: fmtDateTime(t.at) + " (" + zonePhrase(currentTz()) + ")",
+                  desc: cancelled
+                    ? "Solicitud de cancelación enviada; se cancela de verdad " +
+                      "en la siguiente comprobación, al actualizar el uso."
+                    : "Pendiente.",
+                  pill: { label: cancelled ? "Cancelación pedida" : "Pendiente",
+                    tone: cancelled ? "amber" : "pink" } }, i % 2 === 1);
+              });
+            } else if (panel === "clasificacion") {
+              heading(TITLES[panel], "Estimación", "pink");
+              note("Estimación basada en la frecuencia de cada tarea, no una " +
+                "medición real del consumo. Se recalcula en cada actualización.");
+              ranking.forEach(function (r, i) {
+                row({ rank: i + 1, title: r.title, meta: r.freq,
+                  desc: "Base del cálculo: " + r.basis,
+                  extra: "Para reducirlo: " + r.suggestion,
+                  share: r.share }, i % 2 === 1);
+              });
+            }
+          });
+
+          /* Configuración como tabla clave-valor. */
+          heading("Menú de configuración", "Ajustes", "teal");
+          var configRows = [
+            ["Hora de actualización", state.autoTime + " (" + zonePhrase(state.timezone) + ")"],
+            ["Zona horaria", timezoneLabel(state.timezone, Date.now())],
+            ["Actualización automática diaria",
+              (state.autoEnabled ? "Activada. " : "Desactivada. ") + el("next-auto").textContent],
+            ["Limpieza diaria de caché",
+              (state.cleanupEnabled ? "Activada. " : "Desactivada. ") + el("next-cleanup").textContent],
+            ["Tema", THEME_NAMES[state.theme]]
+          ];
+          configRows.forEach(function (pair, i) {
+            var vLines = wrap(pair[1], 9.5, false, CW - 196);
+            var h = Math.max(34, vLines.length * 12.5 + 16);
+            block(h + 5, function (ops, top) {
+              rect(ops, M, top - h, CW, h, i % 2 ? C.white : C.tealSoft, C.border, 10);
+              text(ops, pair[0], M + 14, top - 22, 9.8, true, C.ink);
+              vLines.forEach(function (ln, j) {
+                text(ops, ln, M + 196, top - 22 - j * 12.5, 9.5, false, C.dim);
+              });
+            });
+          });
+          block(36, function (ops, top) {
+            var msg = "Demostración con datos inventados: ningún dato es real " +
+              "ni pertenece a ninguna cuenta.";
+            text(ops, msg, M + (CW - tw(msg, 9, false)) / 2, top - 24,
+              9, false, C.faint);
+          });
+
+          /* Paginar: ningún bloque se parte; los títulos no quedan solos. */
+          var pages = [[]], cursor = H;
+          function newPage() { pages.push([]); cursor = H - 46; }
+          blocks.forEach(function (b, i) {
+            var next = blocks[i + 1];
+            var need = b.h + (b.keepNext && next ? Math.min(next.h, 90) : 0);
+            if (cursor - need < BOTTOM && pages[pages.length - 1].length) newPage();
+            b.draw(pages[pages.length - 1], cursor);
+            cursor -= b.h;
+          });
+
           function ascii(str) {
             var bytes = [];
             for (var i = 0; i < str.length; i++) bytes.push(str.charCodeAt(i) & 127);
             return bytes;
           }
-          function contentBytes(page, index) {
-            var bytes = ascii("0 g\n");
-            page.forEach(function (op) {
-              if (op.rule) {
-                bytes = bytes.concat(ascii("0.45 G 0.7 w " + M + " " +
-                  op.y.toFixed(1) + " m " + (W - M) + " " + op.y.toFixed(1) +
-                  " l S 0 G\n"));
-                return;
+          function rgb(hex) {
+            var n = parseInt(hex.slice(1), 16);
+            return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255,
+              (n & 255) / 255].map(function (v) { return v.toFixed(3); }).join(" ");
+          }
+          function roundedPath(x, y, w, h, r) {
+            x = Math.round(x * 10) / 10; y = Math.round(y * 10) / 10;
+            w = Math.round(w * 10) / 10; h = Math.round(h * 10) / 10;
+            r = Math.min(r, w / 2, h / 2);
+            var k = (r * 0.5523).toFixed(2);
+            return [x + r, y].join(" ") + " m " + [x + w - r, y].join(" ") + " l " +
+              [x + w - r + Number(k), y, x + w, y + r - Number(k), x + w, y + r].join(" ") + " c " +
+              [x + w, y + h - r].join(" ") + " l " +
+              [x + w, y + h - r + Number(k), x + w - r + Number(k), y + h, x + w - r, y + h].join(" ") + " c " +
+              [x + r, y + h].join(" ") + " l " +
+              [x + r - Number(k), y + h, x, y + h - r + Number(k), x, y + h - r].join(" ") + " c " +
+              [x, y + r].join(" ") + " l " +
+              [x, y + r - Number(k), x + r - Number(k), y, x + r, y].join(" ") + " c h\n";
+          }
+          function contentBytes(ops, index) {
+            var bytes = ascii("1 J 1 j\n");
+            function push(str) { bytes = bytes.concat(ascii(str)); }
+            ops.forEach(function (op) {
+              if (op.t === "clip") {
+              push("q " + roundedPath(op.x, op.y, op.w, op.h, op.r) + "W n\n");
+            } else if (op.t === "unclip") {
+              push("Q\n");
+            } else if (op.t === "rect") {
+                var path = op.r > 0
+                  ? roundedPath(op.x, op.y, op.w, op.h, op.r)
+                  : op.x.toFixed(1) + " " + op.y.toFixed(1) + " " +
+                    op.w.toFixed(1) + " " + op.h.toFixed(1) + " re\n";
+                if (op.fill) push(rgb(op.fill) + " rg\n");
+                if (op.stroke) push(rgb(op.stroke) + " RG 0.8 w\n");
+                push(path + (op.fill && op.stroke ? "B\n" : op.fill ? "f\n" : "S\n"));
+              } else if (op.t === "line") {
+                push(rgb(op.color) + " RG " + op.lw + " w " +
+                  op.x1.toFixed(1) + " " + op.y1.toFixed(1) + " m " +
+                  op.x2.toFixed(1) + " " + op.y2.toFixed(1) + " l S\n");
+              } else if (op.t === "arc") {
+                push(rgb(op.color) + " RG " + op.lw + " w\n");
+                var steps = Math.max(2, Math.ceil(Math.abs(op.to - op.from) / 4));
+                for (var s = 0; s <= steps; s++) {
+                  var a = (op.from + (op.to - op.from) * s / steps) * Math.PI / 180;
+                  push((op.cx + op.r * Math.cos(a)).toFixed(1) + " " +
+                    (op.cy + op.r * Math.sin(a)).toFixed(1) +
+                    (s === 0 ? " m " : " l "));
+                }
+                push("S\n");
+              } else if (op.t === "text") {
+                push(rgb(op.color) + " rg BT /" + (op.bold ? "F2" : "F1") +
+                  " " + op.size + " Tf 1 0 0 1 " + op.x.toFixed(1) + " " +
+                  op.y.toFixed(1) + " Tm (");
+                bytes = bytes.concat(pdfTextBytes(op.str));
+                push(") Tj ET\n");
               }
-              bytes = bytes.concat(ascii("BT /" + (op.bold ? "F2" : "F1") +
-                " " + op.size + " Tf 1 0 0 1 " + op.x.toFixed(1) + " " +
-                op.y.toFixed(1) + " Tm ("));
-              bytes = bytes.concat(pdfTextBytes(op.text));
-              bytes = bytes.concat(ascii(") Tj ET\n"));
             });
-            var foot = "Datos de ejemplo (demo)";
+            /* Cabecera pequeña en las páginas siguientes y pie en todas. */
+            if (index > 0) {
+              push(rgb(C.pinkDark) + " rg BT /F2 9.5 Tf 1 0 0 1 " + M + " " +
+                (H - 32) + " Tm (");
+              bytes = bytes.concat(pdfTextBytes("Medidor de uso de tokens (demo)"));
+              push(") Tj ET\n");
+              var dateLabel = fmtDateTime(Date.now());
+              push(rgb(C.faint) + " rg BT /F1 8.5 Tf 1 0 0 1 " +
+                (W - M - tw(dateLabel, 8.5, false)).toFixed(1) + " " +
+                (H - 32) + " Tm (");
+              bytes = bytes.concat(pdfTextBytes(dateLabel));
+              push(") Tj ET\n");
+              push(rgb(C.border) + " RG 0.8 w " + M + " " + (H - 40) +
+                " m " + (W - M) + " " + (H - 40) + " l S\n");
+            }
+            push(rgb(C.border) + " RG 0.8 w " + M + " 44 m " + (W - M) +
+              " 44 l S\n");
+            push(rgb(C.faint) + " rg BT /F1 8 Tf 1 0 0 1 " + M + " 32 Tm (");
+            bytes = bytes.concat(pdfTextBytes(
+              "Medidor de uso de tokens (demo) · Datos de ejemplo"));
+            push(") Tj ET\n");
             var pageLabel = "Página " + (index + 1) + " de " + pages.length;
-            bytes = bytes.concat(ascii("0.35 g BT /F1 8 Tf 1 0 0 1 " + M +
-              " 36 Tm ("));
-            bytes = bytes.concat(pdfTextBytes(foot));
-            bytes = bytes.concat(ascii(") Tj ET BT /F1 8 Tf 1 0 0 1 " +
-              (W - M - textWidth(pageLabel, 8, false)).toFixed(1) + " 36 Tm ("));
+            push(rgb(C.faint) + " rg BT /F1 8 Tf 1 0 0 1 " +
+              (W - M - tw(pageLabel, 8, false)).toFixed(1) + " 32 Tm (");
             bytes = bytes.concat(pdfTextBytes(pageLabel));
-            bytes = bytes.concat(ascii(") Tj ET 0 g\n"));
+            push(") Tj ET\n");
             return bytes;
           }
           var infoObj = 5 + pages.length * 2;
@@ -2319,10 +2619,11 @@
             xref + "\n%%EOF\n"));
           return new Blob([new Uint8Array(out)], { type: "application/pdf" });
         }
+
         function generatePdf() {
           try {
             setPrintMeta();
-            var blob = buildPdfBlob(pdfLines());
+            var blob = buildReportPdf();
             var url = URL.createObjectURL(blob);
             var link = document.createElement("a");
             link.href = url;
@@ -2919,7 +3220,7 @@
           "",
           "7. «Clasificación de consumo de tokens»: ranking de mis tareas periódicas ordenado por consumo estimado, calculado a partir de la frecuencia de cada tarea y aclarando que es una estimación, no una medición real. Cada puesto con su frecuencia, la base del cálculo y una sugerencia para reducir el consumo. Que se recalcula en cada actualización del uso. Se ven 3 puestos en escritorio y 2 en el móvil, y el resto se alcanza con desplazamiento interno; si hay ese número o menos, altura natural, sin desplazamiento interno.",
           "",
-          "El «Menú de configuración» no es un panel de la rejilla ni un botón inferior: se abre desde un engranaje rosa bien alineado junto a las flechas de mover y el ojo de ocultar en la cabecera de «Uso de Muse», en móvil y en PC, y el menú sale en medio de la pantalla. Dentro del menú de configuración, como una opción más, va un botón «Generar informe completo», con icono en forma de papel/documento y texto, que genera un PDF con todos los datos para imprimirlo o guardarlo: una vista limpia con todos los paneles y valores (también los ocultos o plegados en pantalla), sin controles, legible en blanco y negro, y un anuncio al generarlo; se genera al momento con los datos actuales, sin interferir con «Aceptar»/«Cancelar» (no aplica ni descarta los cambios pendientes del menú), y la impresión desde el navegador debe mostrar esa misma vista limpia. No hay ningún icono de papel fuera del menú, junto al engranaje. Dentro, lo primero es la «Hora de actualización» (por defecto a las 8:00), con un seleccionable de zona horaria como el de Google Calendar justo debajo —lista completa de zonas con su GMT actual y buscador, también en el móvil— en vez de una hora fija de una ciudad. Después, el interruptor de actualización automática diaria, activada de inicio, y dentro de esta misma sección una fila «Limpieza diaria de caché» con su interruptor, ligada a esa configuración: la limpieza se hace a la misma hora y en la misma zona que la actualización automática; si cambio la hora o la zona, cambia conmigo; si desactivo la actualización automática o la limpieza, no se hace, y la página lo dice claramente, con la próxima actualización y la próxima limpieza según la zona elegida. El resultado de la limpieza aparece en «Ejecuciones programadas». Dentro del mismo menú, como una opción más, va el botón «Volver al orden inicial» (no hay ningún botón así fuera del menú): al pulsarlo se restaura al momento el orden inicial de los paneles, se guarda en el navegador y sale un anuncio visible de que se ha restaurado. Dentro del mismo menú va también una sección «Tema» para elegir entre cinco temas —«Tema claro», «Tema original (el rosita)» (el de inicio), «Tema oscuro», «Tema alto contraste» y «Tema verde»— con un seleccionable desplegable accesible y una muestra de color del tema elegido (el oscuro, neutro, profundo y suave, distinto del rosita), aplicados a toda la página en móvil y en PC; el tema elegido se guarda en el navegador. Los demás cambios solo se aplican al pulsar «Aceptar»; si cierro el menú sin aceptar habiendo cambiado algo, sale el anuncio «No se aplicará ningún cambio» y no se guarda nada.",
+          "El «Menú de configuración» no es un panel de la rejilla ni un botón inferior: se abre desde un engranaje rosa bien alineado junto a las flechas de mover y el ojo de ocultar en la cabecera de «Uso de Muse», en móvil y en PC, y el menú sale en medio de la pantalla. Dentro del menú de configuración, como una opción más, va un botón «Generar informe completo», con icono en forma de papel/documento y texto, que genera un PDF con todos los datos para imprimirlo o guardarlo: una vista limpia con todos los paneles y valores (también los ocultos o plegados en pantalla), sin controles, con cabecera con título y fecha, tarjetas resumen con barras de color y porcentajes grandes, ritmo y proyección destacados, secciones claras, filas alternas, píldoras de estado y pie con paginación, bonito en color y legible también impreso en blanco y negro, y un anuncio al generarlo; se genera al momento con los datos actuales, sin interferir con «Aceptar»/«Cancelar» (no aplica ni descarta los cambios pendientes del menú), y la impresión desde el navegador debe mostrar esa misma vista limpia. No hay ningún icono de papel fuera del menú, junto al engranaje. Dentro, lo primero es la «Hora de actualización» (por defecto a las 8:00), con un seleccionable de zona horaria como el de Google Calendar justo debajo —lista completa de zonas con su GMT actual y buscador, también en el móvil— en vez de una hora fija de una ciudad. Después, el interruptor de actualización automática diaria, activada de inicio, y dentro de esta misma sección una fila «Limpieza diaria de caché» con su interruptor, ligada a esa configuración: la limpieza se hace a la misma hora y en la misma zona que la actualización automática; si cambio la hora o la zona, cambia conmigo; si desactivo la actualización automática o la limpieza, no se hace, y la página lo dice claramente, con la próxima actualización y la próxima limpieza según la zona elegida. El resultado de la limpieza aparece en «Ejecuciones programadas». Dentro del mismo menú, como una opción más, va el botón «Volver al orden inicial» (no hay ningún botón así fuera del menú): al pulsarlo se restaura al momento el orden inicial de los paneles, se guarda en el navegador y sale un anuncio visible de que se ha restaurado. Dentro del mismo menú va también una sección «Tema» para elegir entre cinco temas —«Tema claro», «Tema original (el rosita)» (el de inicio), «Tema oscuro», «Tema alto contraste» y «Tema verde»— con un seleccionable desplegable accesible y una muestra de color del tema elegido (el oscuro, neutro, profundo y suave, distinto del rosita), aplicados a toda la página en móvil y en PC; el tema elegido se guarda en el navegador. Los demás cambios solo se aplican al pulsar «Aceptar»; si cierro el menú sin aceptar habiendo cambiado algo, sale el anuncio «No se aplicará ningún cambio» y no se guarda nada.",
           "",
           "Además:",
           "- Todas las secciones se abren y se cierran tocando su cabecera, con una animación suave, salvo «Uso de Muse», que queda siempre abierto. Al cerrar una sección se ve su título con un resumen cortito, y se guarda cómo las dejo.",

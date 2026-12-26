@@ -424,8 +424,10 @@
       }
 
       /* Listas con scroll interno: 2 elementos visibles en móvil y 3 en
-         escritorio; con ese número o menos, altura natural sin scroll.
-         Barra discreta en rosa, turquesa en las programadas. */
+         escritorio (el historial de incompatibles, 3 en móvil y en PC);
+         con ese número o menos, altura natural sin scroll.
+         Barra discreta en rosa, turquesa en las programadas y ámbar en
+         el historial de incompatibles. */
       .row-scroll-wrap { position: relative; margin-top: 0.25rem; }
       .row-scroll { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
       .row-scroll.scrollable {
@@ -436,6 +438,9 @@
       .row-scroll.scrollable.teal {
         scrollbar-color: color-mix(in srgb, var(--teal) 80%, transparent) transparent;
       }
+      .row-scroll.scrollable.amber {
+        scrollbar-color: color-mix(in srgb, var(--amber) 80%, transparent) transparent;
+      }
       .row-scroll.scrollable::-webkit-scrollbar { width: 6px; }
       .row-scroll.scrollable::-webkit-scrollbar-track { background: transparent; }
       .row-scroll.scrollable::-webkit-scrollbar-thumb {
@@ -444,6 +449,9 @@
       }
       .row-scroll.scrollable.teal::-webkit-scrollbar-thumb {
         background: color-mix(in srgb, var(--teal) 80%, transparent);
+      }
+      .row-scroll.scrollable.amber::-webkit-scrollbar-thumb {
+        background: color-mix(in srgb, var(--amber) 80%, transparent);
       }
       .scroll-fade {
         pointer-events: none; position: absolute; right: 0.75rem; bottom: 0; left: 0;
@@ -671,7 +679,9 @@
         padding: 0.05rem 0.5rem; font-size: 0.75rem; line-height: 1.4;
       }
       /* Menú del historial de incompatibles: centrado como el de
-         configuración, encima de él; su X vuelve a ese menú. */
+         configuración, encima de él; su X vuelve a ese menú. Con más
+         de 3 incompatibles, la lista tiene su propio scroll interno
+         mostrando 3, en móvil y en PC; con 3 o menos, altura natural. */
       .modal-backdrop.history-backdrop { z-index: 55; }
       .history-modal-desc { margin-top: 0.6rem; }
       ul.history-list { list-style: none; margin: 0.25rem 0 0; padding: 0; }
@@ -1446,7 +1456,13 @@
         <p class="note history-modal-desc" id="history-modal-desc">Historial de conversiones
           incompatibles que ya cumplieron 24 horas en «Candidatos a convertirse en
           scripts», de lo más reciente a lo más antiguo:</p>
-        <ul class="history-list" id="incompatible-history-list"></ul>
+        <div class="row-scroll-wrap">
+          <div class="row-scroll amber" data-scroll data-visible="3" data-count="0"
+            id="incompatible-history-scroll" data-label="Scripts incompatibles">
+            <ul class="history-list" id="incompatible-history-list"></ul>
+          </div>
+          <div class="scroll-fade" aria-hidden="true" hidden></div>
+        </div>
         <p class="history-empty" id="incompatible-history-empty" hidden>
           Todavía no hay scripts incompatibles en el historial. Cuando una
           conversión incompatible cumpla 24 horas en el panel de candidatos,
@@ -1717,8 +1733,9 @@
             effect: "Un script compararía los precios de la lista habitual y avisaría de las bajadas." }
         ];
         /* Conversiones incompatibles de ejemplo: dos recientes (se ven en
-           el panel de candidatos, dentro de sus 24 horas) y una antigua
-           (ya pasó al historial «Scripts incompatibles» de configuración). */
+           el panel de candidatos, dentro de sus 24 horas) y cinco antiguas
+           (ya pasaron al historial «Scripts incompatibles» de configuración,
+           así se ve su scroll interno mostrando 3). */
         var incompatible = [
           { id: "calendario", title: "Avisos de eventos del calendario", status: "incompatible",
             detectedAt: now0 - 3 * HOUR,
@@ -1728,7 +1745,19 @@
             effect: "No se puede convertir: requiere leer, seleccionar y redactar con criterio, que es justo el trabajo del agente." },
           { id: "correo", title: "Revisión de la bandeja de correo", status: "incompatible",
             detectedAt: now0 - 3 * DAY - 2 * HOUR,
-            effect: "No se puede convertir: clasificar cada correo exige entender su contenido y decidir qué es importante, no solo aplicar una regla fija." }
+            effect: "No se puede convertir: clasificar cada correo exige entender su contenido y decidir qué es importante, no solo aplicar una regla fija." },
+          { id: "respuestas", title: "Redacción de respuestas a mensajes", status: "incompatible",
+            detectedAt: now0 - 4 * DAY - 5 * HOUR,
+            effect: "No se puede convertir: cada respuesta depende del tono y del contexto de la conversación; un script solo podría enviar textos fijos." },
+          { id: "menus", title: "Planificación de menús semanales", status: "incompatible",
+            detectedAt: now0 - 5 * DAY - 1 * HOUR,
+            effect: "No se puede convertir: hay que tener en cuenta gustos, ingredientes que quedan en casa y variedad, y eso exige criterio en cada semana." },
+          { id: "fotos", title: "Organización de fotos por recuerdos", status: "incompatible",
+            detectedAt: now0 - 6 * DAY - 7 * HOUR,
+            effect: "No se puede convertir: agrupar las fotos por momentos y personas requiere mirar su contenido, no solo su fecha o su nombre de archivo." },
+          { id: "documentos", title: "Revisión de documentos y contratos", status: "incompatible",
+            detectedAt: now0 - 8 * DAY - 3 * HOUR,
+            effect: "No se puede convertir: detectar cláusulas importantes o cambios entre versiones exige leer y entender cada documento." }
         ];
 
         /* ---------- Estado del visitante (disposición y ajustes de la demo) ---------- */
@@ -1949,13 +1978,18 @@
           });
         });
 
-        /* ---------- Listas con scroll interno (2 en móvil, 3 en escritorio) ---------- */
+        /* ---------- Listas con scroll interno (2 en móvil, 3 en escritorio;
+           el historial de incompatibles, 3 en móvil y en PC) ---------- */
         function visibleRows() {
           return window.matchMedia("(min-width: 1024px)").matches ? 3 : 2;
         }
         function measureScrolls() {
-          var rows = visibleRows();
           Array.prototype.forEach.call(document.querySelectorAll("[data-scroll]"), function (box) {
+            /* Sin medir cajas ocultas (el historial, hasta que se abre):
+               se miden al mostrarse, con su altura real. */
+            if (!box.getClientRects().length) return;
+            var fixed = Number(box.getAttribute("data-visible") || "0");
+            var rows = fixed > 0 ? fixed : visibleRows();
             var count = Number(box.getAttribute("data-count") || "0");
             var fade = box.parentElement.querySelector(".scroll-fade");
             if (count <= rows) {
@@ -1969,6 +2003,9 @@
               if (hadFocus) {
                 var head = box.closest("section.panel") &&
                   box.closest("section.panel").querySelector("[data-toggle]");
+                if (!head && box.closest(".modal")) {
+                  head = box.closest(".modal").querySelector(".modal-head h2");
+                }
                 if (head) head.focus();
               }
               return;
@@ -2147,7 +2184,13 @@
         function renderIncompatibleHistory() {
           var history = incompatibleHistory();
           var html = history.map(historyRow).join("");
+          /* Conservar el desplazamiento interno si el historial está
+             abierto y se vuelve a pintar (cada minuto, al actualizar). */
+          var historyScroll = el("incompatible-history-scroll").scrollTop;
           el("incompatible-history-list").innerHTML = html;
+          el("incompatible-history-scroll").scrollTop = historyScroll;
+          el("incompatible-history-scroll")
+            .setAttribute("data-count", String(history.length));
           el("incompatible-history-empty").hidden = history.length > 0;
           el("incompatible-history-count").textContent = String(history.length);
           el("print-incompatible-history-list").innerHTML = html;
@@ -3007,13 +3050,19 @@
           /* El menú de configuración queda inerte detrás hasta cerrar
              el historial con su X (o Escape / tocar fuera). */
           el("config-modal").inert = true;
+          /* Ya visible: con más de 3, la lista se mide y muestra 3 con
+             su propio scroll interno (móvil y PC); con 3 o menos queda
+             a su altura natural. */
+          measureScrolls();
           el("history-title").focus();
           var count = incompatibleHistory().length;
           announce("Menú «Scripts incompatibles» abierto: " + count +
             (count === 1 ? " conversión incompatible" : " conversiones incompatibles") +
             " en el historial, con su título, su efecto y la fecha y la hora " +
-            "en que se detectaron. La X cierra el historial y vuelve al menú " +
-            "de configuración.");
+            "en que se detectaron." +
+            (count > 3 ? " Se muestran 3 y el resto se alcanza con el " +
+              "desplazamiento interno de la lista." : "") +
+            " La X cierra el historial y vuelve al menú de configuración.");
         }
         function closeIncompatibleHistory() {
           if (el("history-modal").hidden) return;
@@ -3509,7 +3558,7 @@
           "",
           "7. «Clasificación de consumo de tokens»: ranking de mis tareas periódicas ordenado por consumo estimado, calculado a partir de la frecuencia de cada tarea y aclarando que es una estimación, no una medición real. Cada puesto con su frecuencia, la base del cálculo y una sugerencia para reducir el consumo. Que se recalcula en cada actualización del uso. Se ven 3 puestos en escritorio y 2 en el móvil, y el resto se alcanza con desplazamiento interno; si hay ese número o menos, altura natural, sin desplazamiento interno.",
           "",
-          "El «Menú de configuración» no es un panel de la rejilla ni un botón inferior: se abre desde un engranaje rosa bien alineado junto a las flechas de mover y el ojo de ocultar en la cabecera de «Uso de Muse», en móvil y en PC, y el menú sale en medio de la pantalla. Dentro del menú de configuración, como una opción más, va un botón «Generar informe completo», con icono en forma de papel/documento y texto, que genera un PDF con todos los datos para imprimirlo o guardarlo: una vista limpia con todos los paneles y valores (también los ocultos o plegados en pantalla), sin controles, con cabecera con título y fecha, tarjetas resumen con barras de color y porcentajes grandes, ritmo y proyección destacados, secciones claras, filas alternas, píldoras de estado y pie con paginación, bonito en color y legible también impreso en blanco y negro, y un anuncio al generarlo; se genera al momento con los datos actuales, sin interferir con «Aceptar»/«Cancelar» (no aplica ni descarta los cambios pendientes del menú), y la impresión desde el navegador debe mostrar esa misma vista limpia. No hay ningún icono de papel fuera del menú, junto al engranaje. El informe incluye también los incompatibles recientes de las últimas 24 horas y el historial completo de scripts incompatibles, cada uno con su título, su efecto y su fecha y hora. Dentro del mismo menú, como una opción más, va un botón «Scripts incompatibles» con un contador: al presionarlo aparece otro menú como el de configuración, en medio de la pantalla y encima de este, donde en forma de lista estarán los incompatibles que ya cumplieron 24 horas en «Candidatos a convertirse en scripts», cada uno con su título, su efecto y la fecha y la hora en que se detectó incompatible, de lo más reciente a lo más antiguo, y con un mensaje claro si el historial está vacío. Ese menú del historial tendrá una X para cuando deje de querer ver el historial de incompatibilidad: al pulsarla se cierra solo ese menú y se vuelve al menú de configuración, sin perder los cambios pendientes; consultarlo es solo lectura y no aplica ni descarta los cambios pendientes de «Aceptar»/«Cancelar». Dentro, lo primero es la «Hora de actualización» (por defecto a las 8:00), con un seleccionable de zona horaria como el de Google Calendar justo debajo —lista completa de zonas con su GMT actual y buscador, también en el móvil— en vez de una hora fija de una ciudad. Después, el interruptor de actualización automática diaria, activada de inicio, y dentro de esta misma sección una fila «Limpieza diaria de caché» con su interruptor, ligada a esa configuración: la limpieza se hace a la misma hora y en la misma zona que la actualización automática; si cambio la hora o la zona, cambia conmigo; si desactivo la actualización automática o la limpieza, no se hace, y la página lo dice claramente, con la próxima actualización y la próxima limpieza según la zona elegida. El resultado de la limpieza aparece en «Ejecuciones programadas». Dentro del mismo menú, como una opción más, va el botón «Volver al orden inicial» (no hay ningún botón así fuera del menú): al pulsarlo se restaura al momento el orden inicial de los paneles, se guarda en el navegador y sale un anuncio visible de que se ha restaurado. Dentro del mismo menú va también una sección «Tema» para elegir entre cinco temas —«Tema claro», «Tema original (el rosita)» (el de inicio), «Tema oscuro», «Tema alto contraste» y «Tema verde»— con un seleccionable desplegable accesible y una muestra de color del tema elegido (el oscuro, neutro, profundo y suave, distinto del rosita), aplicados a toda la página en móvil y en PC; el tema elegido se guarda en el navegador. Los demás cambios solo se aplican al pulsar «Aceptar»; si cierro el menú sin aceptar habiendo cambiado algo, sale el anuncio «No se aplicará ningún cambio» y no se guarda nada.",
+          "El «Menú de configuración» no es un panel de la rejilla ni un botón inferior: se abre desde un engranaje rosa bien alineado junto a las flechas de mover y el ojo de ocultar en la cabecera de «Uso de Muse», en móvil y en PC, y el menú sale en medio de la pantalla. Dentro del menú de configuración, como una opción más, va un botón «Generar informe completo», con icono en forma de papel/documento y texto, que genera un PDF con todos los datos para imprimirlo o guardarlo: una vista limpia con todos los paneles y valores (también los ocultos o plegados en pantalla), sin controles, con cabecera con título y fecha, tarjetas resumen con barras de color y porcentajes grandes, ritmo y proyección destacados, secciones claras, filas alternas, píldoras de estado y pie con paginación, bonito en color y legible también impreso en blanco y negro, y un anuncio al generarlo; se genera al momento con los datos actuales, sin interferir con «Aceptar»/«Cancelar» (no aplica ni descarta los cambios pendientes del menú), y la impresión desde el navegador debe mostrar esa misma vista limpia. No hay ningún icono de papel fuera del menú, junto al engranaje. El informe incluye también los incompatibles recientes de las últimas 24 horas y el historial completo de scripts incompatibles, cada uno con su título, su efecto y su fecha y hora. Dentro del mismo menú, como una opción más, va un botón «Scripts incompatibles» con un contador: al presionarlo aparece otro menú como el de configuración, en medio de la pantalla y encima de este, donde en forma de lista estarán los incompatibles que ya cumplieron 24 horas en «Candidatos a convertirse en scripts», cada uno con su título, su efecto y la fecha y la hora en que se detectó incompatible, de lo más reciente a lo más antiguo, y con un mensaje claro si el historial está vacío. Cuando sean más de 3, tanto en el móvil como en PC la lista tendrá su propio scroll interno mostrando 3 incompatibles y el resto se alcanzará desplazándose dentro de la lista, sin que el menú crezca; con 3 o menos, la lista tendrá su altura natural, sin scroll interno. Ese menú del historial tendrá una X para cuando deje de querer ver el historial de incompatibilidad: al pulsarla se cierra solo ese menú y se vuelve al menú de configuración, sin perder los cambios pendientes; consultarlo es solo lectura y no aplica ni descarta los cambios pendientes de «Aceptar»/«Cancelar». Dentro, lo primero es la «Hora de actualización» (por defecto a las 8:00), con un seleccionable de zona horaria como el de Google Calendar justo debajo —lista completa de zonas con su GMT actual y buscador, también en el móvil— en vez de una hora fija de una ciudad. Después, el interruptor de actualización automática diaria, activada de inicio, y dentro de esta misma sección una fila «Limpieza diaria de caché» con su interruptor, ligada a esa configuración: la limpieza se hace a la misma hora y en la misma zona que la actualización automática; si cambio la hora o la zona, cambia conmigo; si desactivo la actualización automática o la limpieza, no se hace, y la página lo dice claramente, con la próxima actualización y la próxima limpieza según la zona elegida. El resultado de la limpieza aparece en «Ejecuciones programadas». Dentro del mismo menú, como una opción más, va el botón «Volver al orden inicial» (no hay ningún botón así fuera del menú): al pulsarlo se restaura al momento el orden inicial de los paneles, se guarda en el navegador y sale un anuncio visible de que se ha restaurado. Dentro del mismo menú va también una sección «Tema» para elegir entre cinco temas —«Tema claro», «Tema original (el rosita)» (el de inicio), «Tema oscuro», «Tema alto contraste» y «Tema verde»— con un seleccionable desplegable accesible y una muestra de color del tema elegido (el oscuro, neutro, profundo y suave, distinto del rosita), aplicados a toda la página en móvil y en PC; el tema elegido se guarda en el navegador. Los demás cambios solo se aplican al pulsar «Aceptar»; si cierro el menú sin aceptar habiendo cambiado algo, sale el anuncio «No se aplicará ningún cambio» y no se guarda nada.",
           "",
           "Además:",
           "- Todas las secciones se abren y se cierran tocando su cabecera, con una animación suave, salvo «Uso de Muse», que queda siempre abierto. Al cerrar una sección se ve su título con un resumen cortito, y se guarda cómo las dejo.",

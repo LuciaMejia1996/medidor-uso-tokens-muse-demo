@@ -220,6 +220,12 @@
       /* Engranaje rosa de configuración, alineado con flechas y ojo. */
       .icon-btn.gear { color: var(--accent); }
       .icon-btn.gear:hover { background: var(--accent-soft); color: var(--accent); }
+      /* Papel para generar el PDF, a la par del engranaje y de su mismo
+         tamaño y alineación (misma caja .icon-btn y mismo trazo). */
+      .icon-btn.paper { color: var(--accent); }
+      .icon-btn.paper:hover { background: var(--accent-soft); color: var(--accent); }
+      /* Cabecera solo para la versión impresa/PDF. */
+      .print-head { display: none; }
       .icon-btn:disabled { opacity: 0.45; }
 
       /* Cabecera plegable: tocar para abrir/cerrar (todos salvo «Uso de Muse») */
@@ -789,6 +795,58 @@
       @media (prefers-reduced-motion: reduce) {
         .switch, .switch .knob, .panel-body, .toggle-head .chev, .tz-button .chev { transition: none; }
       }
+      /* ---------- Impresión / guardar como PDF ----------
+         Vista limpia con todos los paneles y valores, sin controles y
+         legible en blanco y negro, sea cual sea el tema elegido. */
+      @media print {
+        @page { margin: 14mm; }
+        html, html[data-theme="claro"], html[data-theme="original"],
+        html[data-theme="oscuro"], html[data-theme="alto-contraste"],
+        html[data-theme="verde"] {
+          color-scheme: light;
+          --bg: #ffffff; --surface: #ffffff; --surface-alt: #f2f2f2;
+          --text: #000000; --dim: #333333; --border: #999999;
+          --control-border: #666666; --track: #dddddd; --amber-border: #666666;
+          --error: #000000; --accent: #000000; --accent-soft: #eeeeee;
+          --on-accent: #000000; --teal: #000000; --teal-soft: #eeeeee;
+          --amber: #000000; --amber-soft: #eeeeee; --demo-text: #000000;
+          --teal-btn-bg: #ffffff; --teal-btn-text: #000000;
+        }
+        body { background: #ffffff; color: #000000; padding-bottom: 0; }
+        main { max-width: none; padding: 0; }
+        .print-head { display: block; margin-bottom: 0.75rem; }
+        .print-head .print-title { margin: 0; font-size: 1.3rem; font-weight: 700; }
+        .print-head .print-meta { margin: 0.25rem 0 0; font-size: 0.85rem; color: #333333; }
+        /* Sin controles ni elementos solo de pantalla. */
+        .skip-link, .controls, .refresh-wrap, .layout-box, .use-muse,
+        .modal-backdrop, .toast, .scroll-fade, .toggle-head .chev,
+        .toggle-head .summary, .btn-outline, .btn-teal, .btn-delete,
+        .btn-wide, #sr-status { display: none !important; }
+        .demo-band { background: #ffffff; color: #000000; border-color: #666666; }
+        .demo-band span { color: #000000; }
+        .panels { display: block; }
+        section.panel, section.panel[hidden] {
+          display: block; background: #ffffff; border: 1px solid #999999;
+          border-radius: 0; box-shadow: none; padding: 0.9rem 1rem;
+          margin-bottom: 0.75rem;
+        }
+        /* Todos los paneles desplegados en papel, estén como estén en pantalla. */
+        section.panel.collapsed .panel-body, .panel-body {
+          grid-template-rows: 1fr; opacity: 1; visibility: visible;
+        }
+        .panel-body > .panel-body-inner { overflow: visible; }
+        .row-scroll, .row-scroll.scrollable {
+          overflow: visible; max-height: none !important; padding-right: 0;
+        }
+        .usage-layout { display: block; }
+        .rings { max-width: 32rem; margin-left: auto; margin-right: auto; }
+        .pace-block { transform: none; max-width: none; margin-top: 1rem; }
+        .muse-avatar { filter: grayscale(1); box-shadow: 0 0 0 1px #999999; }
+        .task-row, .rank-row, .oneoff-row, .cand-row, .script-row,
+        .ring-cell, .pace-block { break-inside: avoid; }
+        .panel-head { break-after: avoid; }
+        a { color: #000000; text-decoration: none; }
+      }
     </style>
   </head>
   <body>
@@ -798,6 +856,10 @@
       <div class="demo-band" role="note">
         <strong>Datos de ejemplo</strong>
         <span>Copia de demostración: ningún dato es real ni pertenece a ninguna cuenta.</span>
+      </div>
+      <div class="print-head" aria-hidden="true">
+        <p class="print-title">Medidor de uso de tokens (demo)</p>
+        <p class="print-meta tnum" id="print-meta"></p>
       </div>
 
       <div class="panels" id="panels">
@@ -1578,6 +1640,8 @@
         var CHEV_DOWN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>';
         var GEAR = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/><circle cx="12" cy="12" r="3"/></svg>';
         var EYE_OFF = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c5 0 8.5 4.5 9.5 7a12.6 12.6 0 0 1-2.9 3.9M6.6 6.9A12.4 12.4 0 0 0 2.5 12C3.5 14.5 7 19 12 19c1.5 0 2.9-.4 4.1-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+        /* Papel/documento para el PDF: mismo tamaño y trazo que el engranaje. */
+        var PAPER = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>';
 
         /* ---------- Anillos y uso ---------- */
         var CIRC = 2 * Math.PI * 52;
@@ -1947,6 +2011,306 @@
               " · 0 tokens del agente"
             : "Sin scripts implementados";
           measureScrolls();
+        }
+
+        /* ---------- PDF con todos los datos (icono de papel) ----------
+           Genera un PDF real, en blanco y negro y sin controles, con
+           todos los paneles y valores de ejemplo (también los ocultos o
+           plegados en pantalla), para guardarlo o imprimirlo. La vista
+           de impresión del navegador (@media print) muestra lo mismo. */
+        function fmtFull(ms) {
+          return new Intl.DateTimeFormat("es-ES", {
+            timeZone: currentTz(), weekday: "long", day: "numeric",
+            month: "long", year: "numeric", hour: "2-digit", minute: "2-digit"
+          }).format(new Date(ms));
+        }
+        function setPrintMeta() {
+          el("print-meta").textContent = "Datos de ejemplo · Generado el " +
+            fmtFull(Date.now()) + " (" + zonePhrase(currentTz()) +
+            ") · Última actualización: " + fmtDateTime(usage.updatedAt);
+        }
+        window.addEventListener("beforeprint", setPrintMeta);
+        function pdfLines() {
+          var lines = [];
+          function add(text, size, bold, gap, indent) {
+            lines.push({ text: String(text), size: size || 10.5,
+              bold: !!bold, gap: gap || 0, indent: indent || 0 });
+          }
+          function heading(text) {
+            add(text, 14, true, 16, 0);
+            lines.push({ rule: true });
+          }
+          function item(title, meta, desc, extra) {
+            add(title, 11, true, 8, 0);
+            if (meta) add(meta, 9.5, false, 1, 12);
+            if (desc) add(desc, 10, false, 1, 12);
+            if (extra) add(extra, 10, false, 1, 12);
+          }
+          add("Medidor de uso de tokens (demo)", 18, true, 0, 0);
+          lines.push({ rule: true });
+          add("Datos de ejemplo: ningún dato es real ni pertenece a ninguna cuenta.",
+            10.5, true, 6, 0);
+          add("Generado el " + fmtFull(Date.now()) + " (" +
+            zonePhrase(currentTz()) + ").", 10, false, 2, 0);
+          add("Última actualización: " + fmtDateTime(usage.updatedAt) + " (" +
+            zonePhrase(currentTz()) + "). " + hoursPhrase(currentTz()) + ".",
+            10, false, 2, 0);
+          state.order.forEach(function (panel) {
+            heading(TITLES[panel]);
+            if (panel === "anillos") {
+              var progress = Math.min(1, Math.max(0,
+                1 - (usage.resetAt - Date.now()) / (7 * DAY)));
+              add("Límite semanal: " + fmtPct(usage.weeklyUsedPct) +
+                " usado, queda " + fmtPct(Math.max(0, 100 - usage.weeklyUsedPct)) + ".",
+                11, true, 6, 0);
+              add("Tokens adicionales: " + fmtPct(usage.extraUsedPct) +
+                " usado, queda " + fmtPct(Math.max(0, 100 - usage.extraUsedPct)) +
+                ". Quedan " + fmtNum(usage.balanceMillions) +
+                " millones de tokens.", 11, true, 4, 0);
+              add("Se reinicia el " + fmtDateTime(usage.resetAt) + " · " +
+                untilLabel(usage.resetAt) + ".", 10.5, false, 4, 0);
+              add("Semana actual: " + fmtPct(progress * 100) + " transcurrido.",
+                10.5, false, 2, 0);
+              add("Ritmo de consumo y proyección", 12, true, 10, 0);
+              add("Ritmo de consumo: " + el("pace-rate").textContent + ". " +
+                el("pace-rate-detail").textContent + ".", 10.5, false, 4, 12);
+              add("Proyección: " + el("pace-projection").textContent + ". " +
+                el("pace-projection-detail").textContent, 10.5, false, 2, 12);
+              add("Estimación lineal según el uso y el tiempo transcurrido de " +
+                "la semana: si tu ritmo cambia, la proyección también.",
+                9.5, false, 2, 12);
+            } else if (panel === "ejecuciones" || panel === "programadas") {
+              add(panel === "ejecuciones"
+                ? "Trabajos pedidos a mano, como un registro. Los tokens por " +
+                  "tarea son una estimación orientativa: no hay un conteo exacto."
+                : "Tareas automáticas y detectores, separados de los trabajos " +
+                  "a petición. Las comprobaciones hechas solo por script no " +
+                  "gastan tokens del agente.", 9.5, false, 4, 0);
+              (panel === "ejecuciones" ? manualRuns : scheduledRuns)
+                .forEach(function (t) {
+                  item(t.title, fmtDateTime(t.at) + " · " + t.label, t.desc);
+                });
+            } else if (panel === "candidatos") {
+              visibleCandidates().forEach(function (c) {
+                item(c.title + " (" + STATUS[c.status][0] + ")", null,
+                  "Efecto: " + c.effect +
+                  (c.dynamic === "cleanup" ? " " + cleanupStatusText() : ""),
+                  state.requested[c.id]
+                    ? "Solicitud enviada. Se implementará en la siguiente comprobación."
+                    : null);
+              });
+              add("Conversión incompatible", 12, true, 12, 0);
+              add("Tareas evaluadas que hoy no se pueden convertir en script. " +
+                "Se reevaluarán si cambian las circunstancias.", 9.5, false, 4, 0);
+              incompatible.forEach(function (c) {
+                item(c.title + " (" + STATUS[c.status][0] + ")", null,
+                  "Efecto: " + c.effect);
+              });
+            } else if (panel === "scripts") {
+              var impl = implementedScripts();
+              add("Tareas que ya funcionan como script: no gastan tokens del agente.",
+                9.5, false, 4, 0);
+              if (!impl.length) add("Todavía no hay scripts implementados.", 10.5, false, 6, 0);
+              impl.forEach(function (c) {
+                item(c.title, null, c.effect +
+                  (c.dynamic === "cleanup" ? " " + cleanupStatusText() : ""));
+              });
+            } else if (panel === "unicas") {
+              oneoffTasks.forEach(function (t) {
+                item(t.title,
+                  fmtDateTime(t.at) + " (" + zonePhrase(currentTz()) + ")",
+                  state.cancelled[t.id]
+                    ? "Solicitud de cancelación enviada; se cancela de verdad " +
+                      "en la siguiente comprobación, al actualizar el uso."
+                    : "Pendiente.");
+              });
+            } else if (panel === "clasificacion") {
+              add("Estimación basada en la frecuencia de cada tarea, no una " +
+                "medición real del consumo. Se recalcula en cada actualización.",
+                9.5, false, 4, 0);
+              ranking.forEach(function (r, i) {
+                item((i + 1) + ". " + r.title,
+                  r.freq + " · ≈ " + fmtPct(r.share) + " del consumo estimado",
+                  "Base del cálculo: " + r.basis,
+                  "Para reducirlo: " + r.suggestion);
+              });
+            }
+          });
+          heading("Menú de configuración");
+          add("Hora de actualización: " + state.autoTime + " (" +
+            zonePhrase(state.timezone) + ").", 10.5, false, 6, 0);
+          add("Zona horaria: " + timezoneLabel(state.timezone, Date.now()) + ".",
+            10.5, false, 2, 0);
+          add("Actualización automática diaria: " +
+            (state.autoEnabled ? "activada" : "desactivada") + ". " +
+            el("next-auto").textContent, 10.5, false, 2, 0);
+          add("Limpieza diaria de caché: " +
+            (state.cleanupEnabled ? "activada" : "desactivada") + ". " +
+            el("next-cleanup").textContent, 10.5, false, 2, 0);
+          add("Tema: " + THEME_NAMES[state.theme] + ".", 10.5, false, 2, 0);
+          add("Demostración con datos inventados.", 9.5, false, 14, 0);
+          return lines;
+        }
+        /* Texto a bytes WinAnsi (la codificación de Helvetica en PDF):
+           acentos y ñ tal cual; lo que no existe ahí, a su equivalente. */
+        function pdfTextBytes(str) {
+          var map = { "€": 128, "…": 133, "‘": 145, "’": 146, "“": 147,
+            "”": 148, "•": 149, "–": 150, "—": 151 };
+          var clean = String(str).replace(/≈/g, "~").replace(/→/g, "->")
+            .replace(/[✓✔]/g, "sí");
+          var bytes = [];
+          for (var i = 0; i < clean.length; i++) {
+            var code = clean.charCodeAt(i);
+            var byte = code < 256 ? code : (map[clean[i]] || 63);
+            if (byte === 40 || byte === 41 || byte === 92) bytes.push(92);
+            bytes.push(byte);
+          }
+          return bytes;
+        }
+        function buildPdfBlob(lines) {
+          var W = 595.28, H = 841.89, M = 48, TOP = H - 52, BOTTOM = 58;
+          var ctx = document.createElement("canvas").getContext("2d");
+          function textWidth(text, size, bold) {
+            if (ctx) {
+              ctx.font = (bold ? "700 " : "400 ") + size +
+                "px Helvetica, Arial, sans-serif";
+              return ctx.measureText(text).width;
+            }
+            return text.length * size * 0.5;
+          }
+          function wrap(text, size, bold, indent) {
+            var maxW = W - 2 * M - indent, out = [], current = "";
+            String(text).split(/\s+/).forEach(function (word) {
+              while (word.length > 1 && textWidth(word, size, bold) > maxW) {
+                var cut = word.length - 1;
+                while (cut > 1 && textWidth(word.slice(0, cut), size, bold) > maxW) cut--;
+                if (current) { out.push(current); current = ""; }
+                out.push(word.slice(0, cut));
+                word = word.slice(cut);
+              }
+              var trial = current ? current + " " + word : word;
+              if (current && textWidth(trial, size, bold) > maxW) {
+                out.push(current); current = word;
+              } else current = trial;
+            });
+            if (current) out.push(current);
+            return out.length ? out : [""];
+          }
+          /* Paginar primero, para poder numerar «Página X de Y». */
+          var pages = [[]], cursor = TOP;
+          function newPage() { pages.push([]); cursor = TOP; }
+          lines.forEach(function (line) {
+            if (line.rule) {
+              if (cursor - 10 < BOTTOM) newPage();
+              cursor -= 4;
+              pages[pages.length - 1].push({ rule: true, y: cursor });
+              cursor -= 8;
+              return;
+            }
+            var height = line.size * 1.35;
+            /* Un encabezado no queda solo al final de la página. */
+            if (line.size >= 12 && cursor - line.gap - height - 30 < BOTTOM &&
+                pages[pages.length - 1].length) newPage();
+            else cursor -= line.gap;
+            wrap(line.text, line.size, line.bold, line.indent)
+              .forEach(function (part) {
+                if (cursor - height < BOTTOM &&
+                    pages[pages.length - 1].length) newPage();
+                cursor -= height;
+                pages[pages.length - 1].push({ text: part, size: line.size,
+                  bold: line.bold, x: M + line.indent,
+                  y: cursor + height - line.size });
+              });
+          });
+          function ascii(str) {
+            var bytes = [];
+            for (var i = 0; i < str.length; i++) bytes.push(str.charCodeAt(i) & 127);
+            return bytes;
+          }
+          function contentBytes(page, index) {
+            var bytes = ascii("0 g\n");
+            page.forEach(function (op) {
+              if (op.rule) {
+                bytes = bytes.concat(ascii("0.45 G 0.7 w " + M + " " +
+                  op.y.toFixed(1) + " m " + (W - M) + " " + op.y.toFixed(1) +
+                  " l S 0 G\n"));
+                return;
+              }
+              bytes = bytes.concat(ascii("BT /" + (op.bold ? "F2" : "F1") +
+                " " + op.size + " Tf 1 0 0 1 " + op.x.toFixed(1) + " " +
+                op.y.toFixed(1) + " Tm ("));
+              bytes = bytes.concat(pdfTextBytes(op.text));
+              bytes = bytes.concat(ascii(") Tj ET\n"));
+            });
+            var foot = "Datos de ejemplo (demo)";
+            var pageLabel = "Página " + (index + 1) + " de " + pages.length;
+            bytes = bytes.concat(ascii("0.35 g BT /F1 8 Tf 1 0 0 1 " + M +
+              " 36 Tm ("));
+            bytes = bytes.concat(pdfTextBytes(foot));
+            bytes = bytes.concat(ascii(") Tj ET BT /F1 8 Tf 1 0 0 1 " +
+              (W - M - textWidth(pageLabel, 8, false)).toFixed(1) + " 36 Tm ("));
+            bytes = bytes.concat(pdfTextBytes(pageLabel));
+            bytes = bytes.concat(ascii(") Tj ET 0 g\n"));
+            return bytes;
+          }
+          var infoObj = 5 + pages.length * 2;
+          var objects = [];
+          objects[1] = ascii("<< /Type /Catalog /Pages 2 0 R >>");
+          objects[2] = ascii("<< /Type /Pages /Kids [" + pages.map(function (_, i) {
+            return (5 + i * 2) + " 0 R";
+          }).join(" ") + "] /Count " + pages.length + " >>");
+          objects[3] = ascii("<< /Type /Font /Subtype /Type1 /BaseFont " +
+            "/Helvetica /Encoding /WinAnsiEncoding >>");
+          objects[4] = ascii("<< /Type /Font /Subtype /Type1 /BaseFont " +
+            "/Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+          pages.forEach(function (page, i) {
+            var content = contentBytes(page, i);
+            objects[5 + i * 2] = ascii("<< /Type /Page /Parent 2 0 R " +
+              "/MediaBox [0 0 " + W + " " + H + "] /Resources << /Font " +
+              "<< /F1 3 0 R /F2 4 0 R >> >> /Contents " + (6 + i * 2) + " 0 R >>");
+            objects[6 + i * 2] = ascii("<< /Length " + content.length +
+              " >>\nstream\n").concat(content).concat(ascii("\nendstream"));
+          });
+          objects[infoObj] = ascii("<< /Title (").concat(
+            pdfTextBytes("Medidor de uso de tokens (demo) - datos de ejemplo"))
+            .concat(ascii(") /Creator (Medidor de uso de tokens) >>"));
+          var out = ascii("%PDF-1.4\n"), offsets = [];
+          for (var n = 1; n <= infoObj; n++) {
+            offsets[n] = out.length;
+            out = out.concat(ascii(n + " 0 obj\n")).concat(objects[n])
+              .concat(ascii("\nendobj\n"));
+          }
+          var xref = out.length;
+          out = out.concat(ascii("xref\n0 " + (infoObj + 1) +
+            "\n0000000000 65535 f \n"));
+          for (var k = 1; k <= infoObj; k++) {
+            out = out.concat(ascii(String(offsets[k]).padStart(10, "0") +
+              " 00000 n \n"));
+          }
+          out = out.concat(ascii("trailer\n<< /Size " + (infoObj + 1) +
+            " /Root 1 0 R /Info " + infoObj + " 0 R >>\nstartxref\n" +
+            xref + "\n%%EOF\n"));
+          return new Blob([new Uint8Array(out)], { type: "application/pdf" });
+        }
+        function generatePdf() {
+          try {
+            setPrintMeta();
+            var blob = buildPdfBlob(pdfLines());
+            var url = URL.createObjectURL(blob);
+            var link = document.createElement("a");
+            link.href = url;
+            link.download = "medidor-uso-tokens-demo-" +
+              new Date().toISOString().slice(0, 10) + ".pdf";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+            showToast("PDF generado con todos los datos. " +
+              "Revisa tus descargas.");
+          } catch (e) {
+            showToast("No se pudo generar el PDF. Prueba a imprimir la " +
+              "página desde tu navegador y guardarla como PDF.");
+          }
         }
 
         /* ---------- Configuración (engranaje rosa, menú centrado) ----------
@@ -2378,6 +2742,7 @@
           var active = document.activeElement;
           if (!active || !active.getAttribute) return null;
           if (active.hasAttribute("data-config")) return { kind: "config" };
+          if (active.hasAttribute("data-pdf")) return { kind: "pdf" };
           if (active.hasAttribute("data-restore")) {
             return { kind: "restore", panel: active.getAttribute("data-restore") };
           }
@@ -2398,6 +2763,8 @@
             document.querySelector('[data-controls="' + spec.panel + '"]');
           if (spec.kind === "config") {
             target = document.querySelector("[data-config]");
+          } else if (spec.kind === "pdf") {
+            target = document.querySelector("[data-pdf]");
           } else if (spec.kind === "hide") {
             target = document.querySelector(
               '[data-restore="' + spec.panel + '"]');
@@ -2427,7 +2794,10 @@
             var index = visible.indexOf(panel);
             box.innerHTML =
               (panel === "anillos"
-                ? '<button type="button" class="icon-btn gear" data-config="1" ' +
+                ? '<button type="button" class="icon-btn paper" data-pdf="1" ' +
+                  'aria-label="Generar un PDF con todos los datos" ' +
+                  'title="Generar PDF con todos los datos">' + PAPER + "</button>" +
+                  '<button type="button" class="icon-btn gear" data-config="1" ' +
                   'aria-label="Abrir el menú de configuración" ' +
                   'title="Menú de configuración">' + GEAR + "</button>"
                 : "") +
@@ -2445,6 +2815,7 @@
             Array.prototype.forEach.call(box.querySelectorAll("button"), function (btn) {
               btn.addEventListener("click", function () {
                 if (btn.hasAttribute("data-config")) { openConfig(); return; }
+                if (btn.hasAttribute("data-pdf")) { generatePdf(); return; }
                 var message;
                 if (btn.hasAttribute("data-hide")) {
                   if (state.hidden.indexOf(panel) < 0) state.hidden.push(panel);
@@ -2526,7 +2897,7 @@
           "",
           "7. «Clasificación de consumo de tokens»: ranking de mis tareas periódicas ordenado por consumo estimado, calculado a partir de la frecuencia de cada tarea y aclarando que es una estimación, no una medición real. Cada puesto con su frecuencia, la base del cálculo y una sugerencia para reducir el consumo. Que se recalcula en cada actualización del uso. Se ven 3 puestos en escritorio y 2 en el móvil, y el resto se alcanza con desplazamiento interno; si hay ese número o menos, altura natural, sin desplazamiento interno.",
           "",
-          "El «Menú de configuración» no es un panel de la rejilla ni un botón inferior: se abre desde un engranaje rosa bien alineado junto a las flechas de mover y el ojo de ocultar en la cabecera de «Uso de Muse», en móvil y en PC, y el menú sale en medio de la pantalla. Dentro, lo primero es la «Hora de actualización» (por defecto a las 8:00), con un seleccionable de zona horaria como el de Google Calendar justo debajo —lista completa de zonas con su GMT actual y buscador, también en el móvil— en vez de una hora fija de una ciudad. Después, el interruptor de actualización automática diaria, activada de inicio, y dentro de esta misma sección una fila «Limpieza diaria de caché» con su interruptor, ligada a esa configuración: la limpieza se hace a la misma hora y en la misma zona que la actualización automática; si cambio la hora o la zona, cambia conmigo; si desactivo la actualización automática o la limpieza, no se hace, y la página lo dice claramente, con la próxima actualización y la próxima limpieza según la zona elegida. El resultado de la limpieza aparece en «Ejecuciones programadas». Dentro del mismo menú, como una opción más, va el botón «Volver al orden inicial» (no hay ningún botón así fuera del menú): al pulsarlo se restaura al momento el orden inicial de los paneles, se guarda en el navegador y sale un anuncio visible de que se ha restaurado. Dentro del mismo menú va también una sección «Tema» para elegir entre cinco temas —«Tema claro», «Tema original (el rosita)» (el de inicio), «Tema oscuro», «Tema alto contraste» y «Tema verde»— con un seleccionable desplegable accesible y una muestra de color del tema elegido (el oscuro, neutro, profundo y suave, distinto del rosita), aplicados a toda la página en móvil y en PC; el tema elegido se guarda en el navegador. Los demás cambios solo se aplican al pulsar «Aceptar»; si cierro el menú sin aceptar habiendo cambiado algo, sale el anuncio «No se aplicará ningún cambio» y no se guarda nada.",
+          "El «Menú de configuración» no es un panel de la rejilla ni un botón inferior: se abre desde un engranaje rosa bien alineado junto a las flechas de mover y el ojo de ocultar en la cabecera de «Uso de Muse», en móvil y en PC, y el menú sale en medio de la pantalla. A la par del engranaje rosa, con su mismo tamaño y alineación, va un icono en forma de papel/documento que genera un PDF con todos los datos para imprimirlo o guardarlo: una vista limpia con todos los paneles y valores (también los ocultos o plegados en pantalla), sin controles, legible en blanco y negro, con nombre accesible («Generar un PDF con todos los datos») y un anuncio al generarlo; la impresión desde el navegador debe mostrar esa misma vista limpia. Dentro, lo primero es la «Hora de actualización» (por defecto a las 8:00), con un seleccionable de zona horaria como el de Google Calendar justo debajo —lista completa de zonas con su GMT actual y buscador, también en el móvil— en vez de una hora fija de una ciudad. Después, el interruptor de actualización automática diaria, activada de inicio, y dentro de esta misma sección una fila «Limpieza diaria de caché» con su interruptor, ligada a esa configuración: la limpieza se hace a la misma hora y en la misma zona que la actualización automática; si cambio la hora o la zona, cambia conmigo; si desactivo la actualización automática o la limpieza, no se hace, y la página lo dice claramente, con la próxima actualización y la próxima limpieza según la zona elegida. El resultado de la limpieza aparece en «Ejecuciones programadas». Dentro del mismo menú, como una opción más, va el botón «Volver al orden inicial» (no hay ningún botón así fuera del menú): al pulsarlo se restaura al momento el orden inicial de los paneles, se guarda en el navegador y sale un anuncio visible de que se ha restaurado. Dentro del mismo menú va también una sección «Tema» para elegir entre cinco temas —«Tema claro», «Tema original (el rosita)» (el de inicio), «Tema oscuro», «Tema alto contraste» y «Tema verde»— con un seleccionable desplegable accesible y una muestra de color del tema elegido (el oscuro, neutro, profundo y suave, distinto del rosita), aplicados a toda la página en móvil y en PC; el tema elegido se guarda en el navegador. Los demás cambios solo se aplican al pulsar «Aceptar»; si cierro el menú sin aceptar habiendo cambiado algo, sale el anuncio «No se aplicará ningún cambio» y no se guarda nada.",
           "",
           "Además:",
           "- Todas las secciones se abren y se cierran tocando su cabecera, con una animación suave, salvo «Uso de Muse», que queda siempre abierto. Al cerrar una sección se ve su título con un resumen cortito, y se guarda cómo las dejo.",

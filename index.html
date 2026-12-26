@@ -659,6 +659,19 @@
       }
       .btn-report:hover { background: var(--surface-alt); }
       .btn-report svg { flex-shrink: 0; }
+      /* iOS sin hoja de compartir con archivos: enlace para abrir el
+         PDF en una vista nueva y guardarlo desde ahí. */
+      .report-open { margin-top: 0.6rem; }
+      .report-open[hidden] { display: none; }
+      .btn-report-open {
+        display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+        width: 100%; padding: 0.55rem 1rem; box-sizing: border-box;
+        border: 1px solid var(--teal); border-radius: 999px;
+        background: var(--teal-soft); color: var(--teal);
+        font-size: 0.875rem; font-weight: 600; text-decoration: none;
+      }
+      .btn-report-open:hover { background: var(--surface-alt); }
+      .report-open .desc { margin-top: 0.45rem; text-align: center; }
       /* «Scripts incompatibles» dentro del menú de configuración: botón
          que abre otro menú centrado, como el de configuración, con el
          historial en forma de lista (título, efecto, fecha y hora) de
@@ -770,6 +783,9 @@
         .modal .report-block { padding-top: 0.7rem; }
         .modal .btn-report {
           min-height: 2.15rem; margin-top: 0.45rem; padding: 0.45rem 0.8rem; font-size: 0.82rem;
+        }
+        .modal .btn-report-open {
+          min-height: 2.15rem; padding: 0.45rem 0.8rem; font-size: 0.82rem;
         }
         .modal .history-block { padding-top: 0.7rem; }
         .modal .btn-history {
@@ -1419,6 +1435,12 @@
                 <path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
               Generar informe completo
             </button>
+            <div class="report-open" id="report-open" hidden>
+              <a class="btn-report-open" id="report-open-link" href="#"
+                target="_blank" rel="noopener">Abrir informe PDF</a>
+              <p class="desc">Se abre en una vista nueva; desde ahí puedes
+                guardarlo o compartirlo.</p>
+            </div>
           </div>
           <div class="history-block">
             <p class="title">Historial de conversiones incompatibles</p>
@@ -2915,15 +2937,55 @@
           return new Blob([new Uint8Array(out)], { type: "application/pdf" });
         }
 
+        /* iOS (Safari y vistas web dentro de apps) ignora el atributo
+           download: ahí el PDF se entrega con la hoja de compartir del
+           sistema y, si no acepta archivos, con un enlace que lo abre
+           en una vista nueva para guardarlo desde ahí. En el resto se
+           mantiene la descarga directa. */
+        var reportOpenUrl = null;
+        function isIosDevice() {
+          return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+            (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        }
+        function showReportOpenLink(blob) {
+          if (reportOpenUrl) URL.revokeObjectURL(reportOpenUrl);
+          reportOpenUrl = URL.createObjectURL(blob);
+          el("report-open-link").href = reportOpenUrl;
+          el("report-open").hidden = false;
+        }
         function generatePdf() {
           try {
             setPrintMeta();
             var blob = buildReportPdf();
+            var filename = "medidor-uso-tokens-demo-" +
+              new Date().toISOString().slice(0, 10) + ".pdf";
+            if (isIosDevice()) {
+              var file = null;
+              try {
+                file = new File([blob], filename, { type: "application/pdf" });
+              } catch (e) { file = null; }
+              if (file && navigator.share && navigator.canShare &&
+                  navigator.canShare({ files: [file] })) {
+                navigator.share({ files: [file], title: "Informe completo de uso" })
+                  .then(function () {
+                    showToast("Informe completo en PDF listo para guardar o compartir.");
+                  })
+                  .catch(function () {
+                    /* Cancelado o rechazado: queda el enlace para abrirlo. */
+                    showReportOpenLink(blob);
+                    showToast("Pulsa «Abrir informe PDF» para verlo y guardarlo.");
+                  });
+              } else {
+                showReportOpenLink(blob);
+                showToast("Informe completo generado. Pulsa «Abrir informe PDF» " +
+                  "para verlo y guardarlo.");
+              }
+              return;
+            }
             var url = URL.createObjectURL(blob);
             var link = document.createElement("a");
             link.href = url;
-            link.download = "medidor-uso-tokens-demo-" +
-              new Date().toISOString().slice(0, 10) + ".pdf";
+            link.download = filename;
             document.body.appendChild(link);
             link.click();
             link.remove();
@@ -3568,7 +3630,7 @@
           "",
           "7. «Clasificación de consumo de tokens»: ranking de mis tareas periódicas ordenado por consumo estimado, calculado a partir de la frecuencia de cada tarea y aclarando que es una estimación, no una medición real. Cada puesto con su frecuencia, la base del cálculo y una sugerencia para reducir el consumo. Que se recalcula en cada actualización del uso. Se ven 3 puestos en escritorio y 2 en el móvil, y el resto se alcanza con desplazamiento interno; si hay ese número o menos, altura natural, sin desplazamiento interno.",
           "",
-          "El «Menú de configuración» no es un panel de la rejilla ni un botón inferior: se abre desde un engranaje rosa bien alineado junto a las flechas de mover y el ojo de ocultar en la cabecera de «Uso de Muse», en móvil y en PC, y el menú sale en medio de la pantalla. Dentro del menú de configuración, como una opción más, va un botón «Generar informe completo», con icono en forma de papel/documento y texto, que genera un PDF con todos los datos para imprimirlo o guardarlo: una vista limpia con todos los paneles y valores (también los ocultos o plegados en pantalla), sin controles, con cabecera con título y fecha, tarjetas resumen con barras de color y porcentajes grandes, ritmo y proyección destacados, secciones claras, filas alternas, píldoras de estado y pie con paginación, bonito en color y legible también impreso en blanco y negro, y un anuncio al generarlo; se genera al momento con los datos actuales, sin interferir con «Aceptar»/«Cancelar» (no aplica ni descarta los cambios pendientes del menú), y la impresión desde el navegador debe mostrar esa misma vista limpia. No hay ningún icono de papel fuera del menú, junto al engranaje. El informe incluye también los incompatibles recientes de las últimas 24 horas y el historial completo de scripts incompatibles, cada uno con su título, su efecto y su fecha y hora. Dentro del mismo menú, como una opción más, va un botón «Scripts incompatibles» con un contador: al presionarlo aparece otro menú como el de configuración, en medio de la pantalla y encima de este, donde en forma de lista estarán los incompatibles que ya cumplieron 24 horas en «Candidatos a convertirse en scripts», cada uno con su título, su efecto y la fecha y la hora en que se detectó incompatible, de lo más reciente a lo más antiguo, y con un mensaje claro si el historial está vacío. Cuando sean más de 3, tanto en el móvil como en PC la lista tendrá su propio scroll interno mostrando 3 incompatibles y el resto se alcanzará desplazándose dentro de la lista, sin que el menú crezca; con 3 o menos, la lista tendrá su altura natural, sin scroll interno. Ese menú del historial tendrá una X para cuando deje de querer ver el historial de incompatibilidad: al pulsarla se cierra solo ese menú y se vuelve al menú de configuración, sin perder los cambios pendientes; consultarlo es solo lectura y no aplica ni descarta los cambios pendientes de «Aceptar»/«Cancelar». Dentro, lo primero es la «Hora de actualización» (por defecto a las 8:00), con un seleccionable de zona horaria como el de Google Calendar justo debajo —lista completa de zonas con su GMT actual y buscador, también en el móvil— en vez de una hora fija de una ciudad. Después, el interruptor de actualización automática diaria, activada de inicio, y dentro de esta misma sección una fila «Limpieza diaria de caché» con su interruptor, ligada a esa configuración: la limpieza se hace a la misma hora y en la misma zona que la actualización automática; si cambio la hora o la zona, cambia conmigo; si desactivo la actualización automática o la limpieza, no se hace, y la página lo dice claramente, con la próxima actualización y la próxima limpieza según la zona elegida. El resultado de la limpieza aparece en «Ejecuciones programadas». Dentro del mismo menú, como una opción más, va el botón «Volver al orden inicial», con un icono al lado del texto en el mismo estilo y alineación que el resto de botones del menú (no hay ningún botón así fuera del menú): al pulsarlo se restaura al momento el orden inicial de los paneles, se guarda en el navegador y sale un anuncio visible de que se ha restaurado. Dentro del mismo menú va también una sección «Tema» para elegir entre cinco temas —«Tema claro», «Tema original (el rosita)» (el de inicio), «Tema oscuro», «Tema alto contraste» y «Tema verde»— con un seleccionable desplegable accesible y una muestra de color del tema elegido (el oscuro, neutro, profundo y suave, distinto del rosita), aplicados a toda la página en móvil y en PC; el tema elegido se guarda en el navegador. Los demás cambios solo se aplican al pulsar «Aceptar»; si cierro el menú sin aceptar habiendo cambiado algo, sale el anuncio «No se aplicará ningún cambio» y no se guarda nada.",
+          "El «Menú de configuración» no es un panel de la rejilla ni un botón inferior: se abre desde un engranaje rosa bien alineado junto a las flechas de mover y el ojo de ocultar en la cabecera de «Uso de Muse», en móvil y en PC, y el menú sale en medio de la pantalla. Dentro del menú de configuración, como una opción más, va un botón «Generar informe completo», con icono en forma de papel/documento y texto, que genera un PDF con todos los datos para imprimirlo o guardarlo (en iOS, donde la descarga directa no funciona, se entrega con la hoja de compartir del sistema y, si esta no acepta archivos, aparece un enlace «Abrir informe PDF» que lo abre en una vista nueva para guardarlo desde ahí; en el resto se descarga directamente): una vista limpia con todos los paneles y valores (también los ocultos o plegados en pantalla), sin controles, con cabecera con título y fecha, tarjetas resumen con barras de color y porcentajes grandes, ritmo y proyección destacados, secciones claras, filas alternas, píldoras de estado y pie con paginación, bonito en color y legible también impreso en blanco y negro, y un anuncio al generarlo; se genera al momento con los datos actuales, sin interferir con «Aceptar»/«Cancelar» (no aplica ni descarta los cambios pendientes del menú), y la impresión desde el navegador debe mostrar esa misma vista limpia. No hay ningún icono de papel fuera del menú, junto al engranaje. El informe incluye también los incompatibles recientes de las últimas 24 horas y el historial completo de scripts incompatibles, cada uno con su título, su efecto y su fecha y hora. Dentro del mismo menú, como una opción más, va un botón «Scripts incompatibles» con un contador: al presionarlo aparece otro menú como el de configuración, en medio de la pantalla y encima de este, donde en forma de lista estarán los incompatibles que ya cumplieron 24 horas en «Candidatos a convertirse en scripts», cada uno con su título, su efecto y la fecha y la hora en que se detectó incompatible, de lo más reciente a lo más antiguo, y con un mensaje claro si el historial está vacío. Cuando sean más de 3, tanto en el móvil como en PC la lista tendrá su propio scroll interno mostrando 3 incompatibles y el resto se alcanzará desplazándose dentro de la lista, sin que el menú crezca; con 3 o menos, la lista tendrá su altura natural, sin scroll interno. Ese menú del historial tendrá una X para cuando deje de querer ver el historial de incompatibilidad: al pulsarla se cierra solo ese menú y se vuelve al menú de configuración, sin perder los cambios pendientes; consultarlo es solo lectura y no aplica ni descarta los cambios pendientes de «Aceptar»/«Cancelar». Dentro, lo primero es la «Hora de actualización» (por defecto a las 8:00), con un seleccionable de zona horaria como el de Google Calendar justo debajo —lista completa de zonas con su GMT actual y buscador, también en el móvil— en vez de una hora fija de una ciudad. Después, el interruptor de actualización automática diaria, activada de inicio, y dentro de esta misma sección una fila «Limpieza diaria de caché» con su interruptor, ligada a esa configuración: la limpieza se hace a la misma hora y en la misma zona que la actualización automática; si cambio la hora o la zona, cambia conmigo; si desactivo la actualización automática o la limpieza, no se hace, y la página lo dice claramente, con la próxima actualización y la próxima limpieza según la zona elegida. El resultado de la limpieza aparece en «Ejecuciones programadas». Dentro del mismo menú, como una opción más, va el botón «Volver al orden inicial», con un icono al lado del texto en el mismo estilo y alineación que el resto de botones del menú (no hay ningún botón así fuera del menú): al pulsarlo se restaura al momento el orden inicial de los paneles, se guarda en el navegador y sale un anuncio visible de que se ha restaurado. Dentro del mismo menú va también una sección «Tema» para elegir entre cinco temas —«Tema claro», «Tema original (el rosita)» (el de inicio), «Tema oscuro», «Tema alto contraste» y «Tema verde»— con un seleccionable desplegable accesible y una muestra de color del tema elegido (el oscuro, neutro, profundo y suave, distinto del rosita), aplicados a toda la página en móvil y en PC; el tema elegido se guarda en el navegador. Los demás cambios solo se aplican al pulsar «Aceptar»; si cierro el menú sin aceptar habiendo cambiado algo, sale el anuncio «No se aplicará ningún cambio» y no se guarda nada.",
           "",
           "Además:",
           "- Todas las secciones se abren y se cierran tocando su cabecera, con una animación suave, salvo «Uso de Muse», que queda siempre abierto. Al cerrar una sección se ve su título con un resumen cortito, y se guarda cómo las dejo.",

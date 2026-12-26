@@ -648,10 +648,12 @@
       .btn-report:hover { background: var(--surface-alt); }
       .btn-report svg { flex-shrink: 0; }
       /* «Scripts incompatibles» dentro del menú de configuración: botón
-         que despliega el historial (título, efecto, fecha y hora) de
+         que abre otro menú centrado, como el de configuración, con el
+         historial en forma de lista (título, efecto, fecha y hora) de
          las conversiones incompatibles que ya cumplieron 24 horas en
-         el panel de candidatos. Solo consulta: no aplica ni descarta
-         los cambios pendientes de «Aceptar». */
+         el panel de candidatos, y una X para cerrarlo y volver al menú
+         de configuración. Solo consulta: no aplica ni descarta los
+         cambios pendientes de «Aceptar». */
       .history-block { border-top: 1px solid var(--border); padding-top: 1rem; }
       .history-block .title { margin: 0; font-size: 0.875rem; font-weight: 600; }
       .history-block .desc { margin: 0; font-size: 0.75rem; line-height: 1.5; color: var(--dim); }
@@ -668,11 +670,10 @@
         flex-shrink: 0; border: 1px solid currentColor; border-radius: 999px;
         padding: 0.05rem 0.5rem; font-size: 0.75rem; line-height: 1.4;
       }
-      .btn-history .chev { display: flex; transition: transform 0.3s ease; }
-      .btn-history[aria-expanded="true"] .chev { transform: rotate(180deg); }
-      .history-panel { margin-top: 0.6rem; }
-      .history-panel[hidden] { display: none; }
-      .history-panel .note { margin-top: 0; }
+      /* Menú del historial de incompatibles: centrado como el de
+         configuración, encima de él; su X vuelve a ese menú. */
+      .modal-backdrop.history-backdrop { z-index: 55; }
+      .history-modal-desc { margin-top: 0.6rem; }
       ul.history-list { list-style: none; margin: 0.25rem 0 0; padding: 0; }
       ul.history-list > li { border-top: 1px solid var(--border); }
       ul.history-list > li:first-child { border-top: 0; }
@@ -856,8 +857,9 @@
         .scroll-fade { display: none; }
       }
       @media (prefers-reduced-motion: reduce) {
-        .switch, .switch .knob, .panel-body, .toggle-head .chev, .tz-button .chev,
-        .btn-history .chev { transition: none; }
+        .switch, .switch .knob, .panel-body, .toggle-head .chev, .tz-button .chev {
+          transition: none;
+        }
       }
       /* ---------- Impresión / guardar como PDF ----------
          Vista bonita con todos los paneles y valores, sin controles:
@@ -1401,11 +1403,13 @@
           <div class="history-block">
             <p class="title">Historial de conversiones incompatibles</p>
             <p class="desc" id="history-desc">Las conversiones incompatibles se ven 24 horas en
-              «Candidatos a convertirse en scripts» y después quedan aquí, con su título,
-              su efecto y la fecha y la hora en que se detectaron. Consultarlo no aplica
-              ni descarta los cambios pendientes del menú.</p>
+              «Candidatos a convertirse en scripts» y después pasan a este historial.
+              Al pulsar el botón se abre otro menú con los incompatibles en forma de
+              lista, con su título, su efecto y la fecha y la hora en que se
+              detectaron. Consultarlo no aplica ni descarta los cambios pendientes
+              del menú.</p>
             <button type="button" class="btn-history" id="incompatible-history-btn"
-              aria-expanded="false" aria-controls="incompatible-history"
+              aria-haspopup="dialog" aria-controls="history-modal"
               aria-describedby="history-desc">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1413,21 +1417,7 @@
                 <path d="M12 7v5l3 2"/></svg>
               Scripts incompatibles
               <span class="history-count tnum" id="incompatible-history-count">0</span>
-              <span class="chev" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="m6 9 6 6 6-6"/></svg>
-              </span>
             </button>
-            <div class="history-panel" id="incompatible-history" hidden>
-              <p class="note">Historial, de lo más reciente a lo más antiguo:</p>
-              <ul class="history-list" id="incompatible-history-list"></ul>
-              <p class="history-empty" id="incompatible-history-empty" hidden>
-                Todavía no hay scripts incompatibles en el historial. Cuando una
-                conversión incompatible cumpla 24 horas en el panel de candidatos,
-                aparecerá aquí.
-              </p>
-            </div>
           </div>
           <p class="config-hint" id="config-hint">Los demás cambios solo se aplican al pulsar «Aceptar».</p>
         </div>
@@ -1435,6 +1425,33 @@
           <button type="button" class="btn-cancel" id="config-cancel">Cancelar</button>
           <button type="button" class="btn-accent" id="config-accept">Aceptar</button>
         </div>
+      </div>
+    </div>
+    <!-- Menú del historial de scripts incompatibles: centrado como el de
+         configuración y encima de él; la X lo cierra y vuelve a ese menú
+         sin perder los cambios pendientes. -->
+    <div class="modal-backdrop history-backdrop" id="history-modal" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="history-title"
+        aria-describedby="history-modal-desc">
+        <div class="modal-head">
+          <h2 id="history-title" tabindex="-1">Scripts incompatibles</h2>
+          <button type="button" class="icon-btn" id="history-close"
+            aria-label="Cerrar el historial de scripts incompatibles y volver al menú de configuración"
+            title="Cerrar el historial">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <p class="note history-modal-desc" id="history-modal-desc">Historial de conversiones
+          incompatibles que ya cumplieron 24 horas en «Candidatos a convertirse en
+          scripts», de lo más reciente a lo más antiguo:</p>
+        <ul class="history-list" id="incompatible-history-list"></ul>
+        <p class="history-empty" id="incompatible-history-empty" hidden>
+          Todavía no hay scripts incompatibles en el historial. Cuando una
+          conversión incompatible cumpla 24 horas en el panel de candidatos,
+          aparecerá aquí.
+        </p>
       </div>
     </div>
     <div class="toast" id="config-toast" aria-hidden="true" hidden></div>
@@ -2978,32 +2995,49 @@
           window.clearTimeout(toastTimer);
           toastTimer = window.setTimeout(function () { toast.hidden = true; }, 6000);
         }
-        /* Historial «Scripts incompatibles»: desplegable de solo consulta
-           dentro del menú; no toca el borrador de «Aceptar». */
-        function setIncompatibleHistoryOpen(open) {
-          el("incompatible-history-btn").setAttribute("aria-expanded", String(open));
-          el("incompatible-history").hidden = !open;
+        /* Historial «Scripts incompatibles»: otro menú centrado, como el
+           de configuración y encima de él, con los incompatibles en
+           forma de lista. Solo consulta: no toca el borrador de
+           «Aceptar», y su X vuelve al menú de configuración. */
+        var historyReturnFocus = null;
+        function openIncompatibleHistory() {
+          renderCandidates();
+          historyReturnFocus = el("incompatible-history-btn");
+          el("history-modal").hidden = false;
+          /* El menú de configuración queda inerte detrás hasta cerrar
+             el historial con su X (o Escape / tocar fuera). */
+          el("config-modal").inert = true;
+          el("history-title").focus();
+          var count = incompatibleHistory().length;
+          announce("Menú «Scripts incompatibles» abierto: " + count +
+            (count === 1 ? " conversión incompatible" : " conversiones incompatibles") +
+            " en el historial, con su título, su efecto y la fecha y la hora " +
+            "en que se detectaron. La X cierra el historial y vuelve al menú " +
+            "de configuración.");
         }
-        el("incompatible-history-btn").addEventListener("click", function () {
-          var open = this.getAttribute("aria-expanded") !== "true";
-          if (open) renderCandidates();
-          setIncompatibleHistoryOpen(open);
-          if (open) {
-            var count = incompatibleHistory().length;
-            announce("Historial «Scripts incompatibles» desplegado: " + count +
-              (count === 1 ? " conversión incompatible" : " conversiones incompatibles") +
-              ", con su título, su efecto y la fecha y la hora en que se detectaron.");
-            el("incompatible-history").scrollIntoView({ block: "nearest" });
-          } else {
-            announce("Historial «Scripts incompatibles» recogido.");
-          }
+        function closeIncompatibleHistory() {
+          if (el("history-modal").hidden) return;
+          el("history-modal").hidden = true;
+          el("config-modal").inert = false;
+          announce("Historial «Scripts incompatibles» cerrado. Has vuelto al " +
+            "menú de configuración, con tus cambios pendientes como estaban.");
+          var back = historyReturnFocus;
+          if (!back || !back.isConnected) back = el("incompatible-history-btn");
+          if (back && back.focus) back.focus();
+          historyReturnFocus = null;
+        }
+        el("incompatible-history-btn").addEventListener("click", openIncompatibleHistory);
+        el("history-close").addEventListener("click", closeIncompatibleHistory);
+        el("history-modal").addEventListener("click", function (event) {
+          if (event.target === this) closeIncompatibleHistory();
         });
         function openConfig() {
           ensureDraft();
           configReturnFocus = document.activeElement;
           validateTime(false);
           renderCandidates();
-          setIncompatibleHistoryOpen(false);
+          el("history-modal").hidden = true;
+          el("config-modal").inert = false;
           renderConfig(true);
           el("config-modal").hidden = false;
           document.body.style.overflow = "hidden";
@@ -3015,7 +3049,8 @@
         function closeConfig(accepted, appliedMessage) {
           var dirty = !accepted && draftDirty();
           closeTz();
-          setIncompatibleHistoryOpen(false);
+          el("history-modal").hidden = true;
+          el("config-modal").inert = false;
           configDraft = null;
           validateTime(false);
           el("config-modal").hidden = true;
@@ -3070,8 +3105,13 @@
         });
         document.addEventListener("keydown", function (event) {
           if (el("config-modal").hidden) return;
+          /* Con el historial abierto, Escape y Tab actúan sobre ese menú:
+             Escape lo cierra y vuelve a configuración, sin cerrar este. */
+          var historyOpen = !el("history-modal").hidden;
           if (event.key === "Escape") {
-            if (!el("tz-dropdown").hidden) {
+            if (historyOpen) {
+              closeIncompatibleHistory();
+            } else if (!el("tz-dropdown").hidden) {
               closeTz();
               el("tz-button").focus();
             } else {
@@ -3080,7 +3120,7 @@
             return;
           }
           if (event.key !== "Tab") return;
-          if (!el("tz-dropdown").hidden &&
+          if (!historyOpen && !el("tz-dropdown").hidden &&
               document.activeElement === el("tz-search")) {
             closeTz();
             if (event.shiftKey) {
@@ -3090,7 +3130,8 @@
             }
           }
           var focusables = Array.prototype.filter.call(
-            el("config-modal").querySelectorAll("button, input, select, [tabindex]"),
+            el(historyOpen ? "history-modal" : "config-modal")
+              .querySelectorAll("button, input, select, [tabindex]"),
             function (node) {
               return !node.disabled && node.tabIndex >= 0 &&
                 node.getClientRects().length > 0;
@@ -3468,7 +3509,7 @@
           "",
           "7. «Clasificación de consumo de tokens»: ranking de mis tareas periódicas ordenado por consumo estimado, calculado a partir de la frecuencia de cada tarea y aclarando que es una estimación, no una medición real. Cada puesto con su frecuencia, la base del cálculo y una sugerencia para reducir el consumo. Que se recalcula en cada actualización del uso. Se ven 3 puestos en escritorio y 2 en el móvil, y el resto se alcanza con desplazamiento interno; si hay ese número o menos, altura natural, sin desplazamiento interno.",
           "",
-          "El «Menú de configuración» no es un panel de la rejilla ni un botón inferior: se abre desde un engranaje rosa bien alineado junto a las flechas de mover y el ojo de ocultar en la cabecera de «Uso de Muse», en móvil y en PC, y el menú sale en medio de la pantalla. Dentro del menú de configuración, como una opción más, va un botón «Generar informe completo», con icono en forma de papel/documento y texto, que genera un PDF con todos los datos para imprimirlo o guardarlo: una vista limpia con todos los paneles y valores (también los ocultos o plegados en pantalla), sin controles, con cabecera con título y fecha, tarjetas resumen con barras de color y porcentajes grandes, ritmo y proyección destacados, secciones claras, filas alternas, píldoras de estado y pie con paginación, bonito en color y legible también impreso en blanco y negro, y un anuncio al generarlo; se genera al momento con los datos actuales, sin interferir con «Aceptar»/«Cancelar» (no aplica ni descarta los cambios pendientes del menú), y la impresión desde el navegador debe mostrar esa misma vista limpia. No hay ningún icono de papel fuera del menú, junto al engranaje. El informe incluye también los incompatibles recientes de las últimas 24 horas y el historial completo de scripts incompatibles, cada uno con su título, su efecto y su fecha y hora. Dentro del mismo menú, como una opción más, va un botón «Scripts incompatibles» que despliega el historial de las conversiones incompatibles que ya cumplieron 24 horas en «Candidatos a convertirse en scripts»: cada entrada con su título, su efecto y la fecha y la hora en que se detectó incompatible, de lo más reciente a lo más antiguo, con un contador en el botón y un mensaje claro si el historial está vacío; consultarlo es solo lectura y no aplica ni descarta los cambios pendientes de «Aceptar»/«Cancelar». Dentro, lo primero es la «Hora de actualización» (por defecto a las 8:00), con un seleccionable de zona horaria como el de Google Calendar justo debajo —lista completa de zonas con su GMT actual y buscador, también en el móvil— en vez de una hora fija de una ciudad. Después, el interruptor de actualización automática diaria, activada de inicio, y dentro de esta misma sección una fila «Limpieza diaria de caché» con su interruptor, ligada a esa configuración: la limpieza se hace a la misma hora y en la misma zona que la actualización automática; si cambio la hora o la zona, cambia conmigo; si desactivo la actualización automática o la limpieza, no se hace, y la página lo dice claramente, con la próxima actualización y la próxima limpieza según la zona elegida. El resultado de la limpieza aparece en «Ejecuciones programadas». Dentro del mismo menú, como una opción más, va el botón «Volver al orden inicial» (no hay ningún botón así fuera del menú): al pulsarlo se restaura al momento el orden inicial de los paneles, se guarda en el navegador y sale un anuncio visible de que se ha restaurado. Dentro del mismo menú va también una sección «Tema» para elegir entre cinco temas —«Tema claro», «Tema original (el rosita)» (el de inicio), «Tema oscuro», «Tema alto contraste» y «Tema verde»— con un seleccionable desplegable accesible y una muestra de color del tema elegido (el oscuro, neutro, profundo y suave, distinto del rosita), aplicados a toda la página en móvil y en PC; el tema elegido se guarda en el navegador. Los demás cambios solo se aplican al pulsar «Aceptar»; si cierro el menú sin aceptar habiendo cambiado algo, sale el anuncio «No se aplicará ningún cambio» y no se guarda nada.",
+          "El «Menú de configuración» no es un panel de la rejilla ni un botón inferior: se abre desde un engranaje rosa bien alineado junto a las flechas de mover y el ojo de ocultar en la cabecera de «Uso de Muse», en móvil y en PC, y el menú sale en medio de la pantalla. Dentro del menú de configuración, como una opción más, va un botón «Generar informe completo», con icono en forma de papel/documento y texto, que genera un PDF con todos los datos para imprimirlo o guardarlo: una vista limpia con todos los paneles y valores (también los ocultos o plegados en pantalla), sin controles, con cabecera con título y fecha, tarjetas resumen con barras de color y porcentajes grandes, ritmo y proyección destacados, secciones claras, filas alternas, píldoras de estado y pie con paginación, bonito en color y legible también impreso en blanco y negro, y un anuncio al generarlo; se genera al momento con los datos actuales, sin interferir con «Aceptar»/«Cancelar» (no aplica ni descarta los cambios pendientes del menú), y la impresión desde el navegador debe mostrar esa misma vista limpia. No hay ningún icono de papel fuera del menú, junto al engranaje. El informe incluye también los incompatibles recientes de las últimas 24 horas y el historial completo de scripts incompatibles, cada uno con su título, su efecto y su fecha y hora. Dentro del mismo menú, como una opción más, va un botón «Scripts incompatibles» con un contador: al presionarlo aparece otro menú como el de configuración, en medio de la pantalla y encima de este, donde en forma de lista estarán los incompatibles que ya cumplieron 24 horas en «Candidatos a convertirse en scripts», cada uno con su título, su efecto y la fecha y la hora en que se detectó incompatible, de lo más reciente a lo más antiguo, y con un mensaje claro si el historial está vacío. Ese menú del historial tendrá una X para cuando deje de querer ver el historial de incompatibilidad: al pulsarla se cierra solo ese menú y se vuelve al menú de configuración, sin perder los cambios pendientes; consultarlo es solo lectura y no aplica ni descarta los cambios pendientes de «Aceptar»/«Cancelar». Dentro, lo primero es la «Hora de actualización» (por defecto a las 8:00), con un seleccionable de zona horaria como el de Google Calendar justo debajo —lista completa de zonas con su GMT actual y buscador, también en el móvil— en vez de una hora fija de una ciudad. Después, el interruptor de actualización automática diaria, activada de inicio, y dentro de esta misma sección una fila «Limpieza diaria de caché» con su interruptor, ligada a esa configuración: la limpieza se hace a la misma hora y en la misma zona que la actualización automática; si cambio la hora o la zona, cambia conmigo; si desactivo la actualización automática o la limpieza, no se hace, y la página lo dice claramente, con la próxima actualización y la próxima limpieza según la zona elegida. El resultado de la limpieza aparece en «Ejecuciones programadas». Dentro del mismo menú, como una opción más, va el botón «Volver al orden inicial» (no hay ningún botón así fuera del menú): al pulsarlo se restaura al momento el orden inicial de los paneles, se guarda en el navegador y sale un anuncio visible de que se ha restaurado. Dentro del mismo menú va también una sección «Tema» para elegir entre cinco temas —«Tema claro», «Tema original (el rosita)» (el de inicio), «Tema oscuro», «Tema alto contraste» y «Tema verde»— con un seleccionable desplegable accesible y una muestra de color del tema elegido (el oscuro, neutro, profundo y suave, distinto del rosita), aplicados a toda la página en móvil y en PC; el tema elegido se guarda en el navegador. Los demás cambios solo se aplican al pulsar «Aceptar»; si cierro el menú sin aceptar habiendo cambiado algo, sale el anuncio «No se aplicará ningún cambio» y no se guarda nada.",
           "",
           "Además:",
           "- Todas las secciones se abren y se cierran tocando su cabecera, con una animación suave, salvo «Uso de Muse», que queda siempre abierto. Al cerrar una sección se ve su título con un resumen cortito, y se guarda cómo las dejo.",

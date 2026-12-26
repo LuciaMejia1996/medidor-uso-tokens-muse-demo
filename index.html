@@ -4,6 +4,17 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
+    <script>
+      /* Tema guardado por el visitante: se aplica antes de pintar. */
+      try {
+        var savedTheme = (JSON.parse(window.localStorage.getItem("medidor-tokens-demo-v2") || "null") || {}).theme;
+        if (["claro", "original", "oscuro", "alto-contraste", "verde"].indexOf(savedTheme) >= 0) {
+          document.documentElement.setAttribute("data-theme", savedTheme);
+          document.querySelector('meta[name="color-scheme"]')
+            .setAttribute("content", savedTheme === "claro" ? "light" : "dark");
+        }
+      } catch (e) { /* sin almacenamiento: tema original */ }
+    </script>
     <meta
       name="description"
       content="Copia pública de demostración del Medidor de uso de tokens, con datos de ejemplo."
@@ -23,7 +34,7 @@
            (WCAG 1.4.11 / EN 301 549 9.1.4.11). El --border suave queda
            solo para separadores decorativos. */
         --control-border: #96788a;
-        --track: #86687a;
+        --track: #4a3540;
         --amber-border: #b8912f;
         --error: #ffb3c2;
         --accent: #e87dab;
@@ -33,9 +44,81 @@
         --teal-soft: #123330;
         --amber: #fbbf24;
         --amber-soft: #3a2c10;
+        --demo-text: #e8d9b0;
+        --teal-btn-bg: #0f766e;
+        --teal-btn-text: #fff;
+        --knob: #fff;
+        --knob-border: #2b1220;
+        --backdrop: rgba(10, 6, 9, 0.72);
         --radius: 16px;
         font-family: "Avenir Next", Avenir, system-ui, -apple-system, "Segoe UI", sans-serif;
       }
+      /* Temas elegibles en el menú de configuración. El original (rosita)
+         es el de :root; todos mantienen contraste WCAG AA: texto >=4,5:1
+         y bordes/controles >=3:1 sobre sus fondos. */
+      html[data-theme="claro"] {
+        color-scheme: light;
+        --bg: #fdf4f7; --surface: #ffffff; --surface-alt: #f6e7ee;
+        --text: #2b1220; --dim: #5c3f4f; --border: #e3cbd6;
+        --control-border: #8a5a72; --track: #e8cdd9; --amber-border: #8a6200;
+        --error: #b00030; --accent: #b51e5e; --accent-soft: #fde7f0;
+        --on-accent: #ffffff; --teal: #00695c; --teal-soft: #d7f0ea;
+        --amber: #755000; --amber-soft: #fff0c2; --demo-text: #5c4300;
+        --teal-btn-bg: #00695c; --teal-btn-text: #ffffff;
+        --knob: #ffffff; --knob-border: #5c3f4f;
+        --backdrop: rgba(43, 18, 32, 0.5);
+      }
+      html[data-theme="oscuro"] {
+        color-scheme: dark;
+        --bg: #111318; --surface: #1b1e26; --surface-alt: #262b36;
+        --text: #f2f4f8; --dim: #b8c0cf; --border: #333a47;
+        --control-border: #8b96a9; --track: #333c4d; --amber-border: #c79a2e;
+        --error: #ffb3c2; --accent: #93b8ff; --accent-soft: #22314d;
+        --on-accent: #0d1b33; --teal: #2dd4bf; --teal-soft: #123330;
+        --amber: #fbbf24; --amber-soft: #3a2c10; --demo-text: #e8d9b0;
+        --teal-btn-bg: #0f766e; --teal-btn-text: #ffffff;
+        --knob: #ffffff; --knob-border: #0d1b33;
+        --backdrop: rgba(5, 6, 10, 0.72);
+      }
+      html[data-theme="alto-contraste"] {
+        color-scheme: dark;
+        --bg: #000000; --surface: #000000; --surface-alt: #1a1a1a;
+        --text: #ffffff; --dim: #e8e8e8; --border: #ffffff;
+        --control-border: #ffffff; --track: #595959; --amber-border: #ffd700;
+        --error: #ff9eb5; --accent: #ffff00; --accent-soft: #000000;
+        --on-accent: #000000; --teal: #00ffff; --teal-soft: #000000;
+        --amber: #ffd700; --amber-soft: #000000; --demo-text: #ffffff;
+        --teal-btn-bg: #00ffff; --teal-btn-text: #000000;
+        --knob: #ffffff; --knob-border: #000000;
+        --backdrop: rgba(0, 0, 0, 0.85);
+      }
+      html[data-theme="verde"] {
+        color-scheme: dark;
+        --bg: #0f1f16; --surface: #182c20; --surface-alt: #213a2b;
+        --text: #edf7ef; --dim: #b5cfbc; --border: #2e4a38;
+        --control-border: #86a98f; --track: #2c4a36; --amber-border: #c79a2e;
+        --error: #ffb3c2; --accent: #7ee2a0; --accent-soft: #1d3d28;
+        --on-accent: #0b2413; --teal: #5eead4; --teal-soft: #14332e;
+        --amber: #fcd34d; --amber-soft: #3a2c10; --demo-text: #e8d9b0;
+        --teal-btn-bg: #0f6b3f; --teal-btn-text: #ffffff;
+        --knob: #ffffff; --knob-border: #0b2413;
+        --backdrop: rgba(4, 12, 7, 0.72);
+      }
+      /* Claro: borde suave para separar paneles blancos del fondo.
+         Alto contraste: paneles negros con borde blanco grueso. */
+      html[data-theme="claro"] section.panel,
+      html[data-theme="claro"] .use-muse { border: 1px solid var(--border); }
+      html[data-theme="alto-contraste"] section.panel,
+      html[data-theme="alto-contraste"] .use-muse {
+        border: 2px solid #ffffff; box-shadow: none;
+      }
+      html[data-theme="alto-contraste"] .modal { border-width: 2px; }
+      html[data-theme="alto-contraste"] .switch {
+        background: #000000; border: 2px solid #ffffff;
+      }
+      html[data-theme="alto-contraste"] .switch[aria-checked="true"] { background: var(--accent); }
+      html[data-theme="alto-contraste"] .switch[aria-checked="true"] .knob { background: #000000; }
+      html[data-theme="alto-contraste"] .week-bar { border: 1px solid #ffffff; }
       * { box-sizing: border-box; }
       body {
         margin: 0;
@@ -82,7 +165,7 @@
         padding: 0.65rem 0.9rem; margin-bottom: 0.75rem;
         font-size: 0.85rem; line-height: 1.4;
       }
-      .demo-band span { color: #e8d9b0; min-width: 0; }
+      .demo-band span { color: var(--demo-text); min-width: 0; }
 
       .panels { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 0.75rem; }
       /* Escritorio: dos columnas en el orden guardado, con «Uso de Muse»
@@ -346,7 +429,7 @@
       .cand-effect { margin: 0.25rem 0 0; font-size: 0.75rem; line-height: 1.6; color: var(--dim); }
       .cand-effect .k { font-weight: 500; color: var(--text); }
       .btn-teal {
-        margin-top: 0.5rem; border: 0; border-radius: 999px; background: #0f766e; color: #fff;
+        margin-top: 0.5rem; border: 0; border-radius: 999px; background: var(--teal-btn-bg); color: var(--teal-btn-text);
         padding: 0.4rem 0.9rem; font-size: 0.875rem; font-weight: 600;
       }
       .cand-sent { margin: 0.5rem 0 0; font-size: 0.75rem; font-weight: 500; color: var(--amber); }
@@ -375,7 +458,7 @@
       .switch[aria-checked="true"] { background: var(--accent); }
       .switch .knob {
         position: absolute; top: 0.25rem; left: 0.25rem; height: 1.5rem; width: 1.5rem;
-        border: 1px solid var(--on-accent); border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+        border: 1px solid var(--knob-border); border-radius: 999px; background: var(--knob); box-shadow: 0 1px 3px rgba(0,0,0,0.4);
         transition: left 0.15s ease;
       }
       .switch[aria-checked="true"] .knob { left: 1.75rem; }
@@ -441,7 +524,7 @@
       .modal-backdrop {
         position: fixed; inset: 0; z-index: 50; display: flex;
         align-items: center; justify-content: center;
-        background: rgba(10, 6, 9, 0.72); padding: 1rem;
+        background: var(--backdrop); padding: 1rem;
         padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
       }
       .modal-backdrop[hidden] { display: none; }
@@ -454,8 +537,14 @@
       }
       .modal-head { display: flex; align-items: center; gap: 0.5rem; }
       .modal-head h2 { flex: 1; min-width: 0; margin: 0; font-size: 1rem; line-height: 1.35; font-weight: 700; }
+      /* Acciones fijas abajo: con la sección «Tema» el menú se desplaza
+         por dentro y «Aceptar» debe estar siempre a la vista. */
       .modal-actions {
-        margin-top: 1.1rem; display: flex; justify-content: flex-end; gap: 0.5rem; flex-wrap: wrap;
+        position: sticky; bottom: -1.1rem; z-index: 1;
+        margin: 1.1rem 0 -1.1rem; padding: 0.75rem 0 1.1rem;
+        display: flex; justify-content: flex-end; gap: 0.5rem; flex-wrap: wrap;
+        background: var(--surface);
+        border-top: 1px solid var(--border);
       }
       .btn-cancel {
         border: 1px solid var(--control-border); border-radius: 999px; background: transparent;
@@ -467,6 +556,40 @@
       .layout-reset .title { margin: 0; font-size: 0.875rem; font-weight: 600; }
       .layout-reset .desc { margin: 0; font-size: 0.75rem; line-height: 1.5; color: var(--dim); }
       .layout-reset .btn-reset { width: 100%; margin-top: 0.6rem; padding: 0.55rem 1rem; color: var(--accent); }
+      /* Sección «Tema» del menú: radios con muestra de color. */
+      .theme-block { border-top: 1px solid var(--border); padding-top: 1rem; }
+      .theme-block fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+      .theme-block legend { padding: 0; font-size: 0.875rem; font-weight: 600; }
+      .theme-block .desc { margin: 0; font-size: 0.75rem; line-height: 1.5; color: var(--dim); }
+      .theme-grid {
+        margin-top: 0.6rem; display: grid; gap: 0.5rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .theme-option {
+        display: grid; grid-template-columns: auto minmax(0, 1fr);
+        gap: 0.35rem 0.5rem; align-content: start; cursor: pointer;
+        border: 1px solid var(--control-border); border-radius: 0.75rem;
+        background: var(--surface-alt); padding: 0.55rem 0.6rem; min-height: 2.75rem;
+      }
+      .theme-option input[type="radio"] {
+        margin: 0.1rem 0 0; width: 1.1rem; height: 1.1rem; flex-shrink: 0;
+        accent-color: var(--accent);
+      }
+      .theme-option:has(input:checked) {
+        border-color: var(--accent); background: var(--accent-soft);
+        box-shadow: inset 0 0 0 1px var(--accent);
+      }
+      .theme-option:has(input:focus-visible) {
+        outline: 3px solid var(--accent); outline-offset: 2px;
+      }
+      .theme-swatches { justify-self: end; display: flex; gap: 0.25rem; }
+      .theme-swatches .sw {
+        width: 0.85rem; height: 0.85rem; border-radius: 999px;
+        border: 1px solid var(--control-border);
+      }
+      .theme-text { grid-column: 1 / -1; display: flex; flex-direction: column; min-width: 0; }
+      .theme-name { font-size: 0.85rem; font-weight: 600; line-height: 1.3; overflow-wrap: break-word; }
+      .theme-desc { font-size: 0.72rem; line-height: 1.4; color: var(--dim); }
       .toast {
         position: fixed; left: 50%; z-index: 60; transform: translateX(-50%);
         pointer-events: none;
@@ -511,10 +634,21 @@
           min-height: 2.15rem; margin-top: 0.45rem; padding: 0.45rem 0.8rem; font-size: 0.82rem;
         }
         .modal .config-hint { margin-top: 0.45rem; font-size: 0.7rem; line-height: 1.45; }
-        .modal-actions { margin-top: 0.8rem; gap: 0.4rem; }
+        .modal-actions {
+          bottom: -0.85rem; margin: 0.8rem 0 -0.85rem;
+          padding: 0.6rem 0 0.85rem; gap: 0.4rem;
+        }
         .modal-actions .btn-cancel, .modal-actions .btn-accent {
           min-height: 2.15rem; padding: 0.42rem 0.9rem; font-size: 0.82rem;
         }
+        .modal .theme-block { padding-top: 0.7rem; }
+        .modal .theme-block legend { font-size: 0.82rem; }
+        .modal .theme-block .desc { font-size: 0.7rem; line-height: 1.4; }
+        .modal .theme-grid { margin-top: 0.45rem; gap: 0.4rem; }
+        .modal .theme-option { padding: 0.45rem 0.5rem; }
+        .modal .theme-swatches .sw { width: 0.7rem; height: 0.7rem; }
+        .modal .theme-name { font-size: 0.8rem; }
+        .modal .theme-desc { font-size: 0.68rem; }
       }
 
       .layout-box {
@@ -584,7 +718,7 @@
         .tz-option.tz-active { outline-color: Highlight; }
         .switch, .time-input, .tz-button, .tz-dropdown, .modal,
         .btn-cancel, .btn-wide, .btn-restore, .btn-reset,
-        .prompt-fallback textarea, .layout-box { border: 1px solid ButtonText; }
+        .prompt-fallback textarea, .layout-box, .theme-option { border: 1px solid ButtonText; }
         .switch .knob { background: ButtonText; border-color: ButtonText; }
         .switch[aria-checked="true"] { background: Highlight; }
         .switch[aria-checked="true"] .knob { background: HighlightText; }
@@ -592,6 +726,7 @@
           border: 1px solid CanvasText;
         }
         .tz-option[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+        .theme-option:has(input:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
         .ring svg, .week-bar { forced-color-adjust: none; }
         .scroll-fade { display: none; }
       }
@@ -955,6 +1090,75 @@
           </div>
           <p class="next-auto tnum" id="next-auto"></p>
           <p class="next-auto tnum" id="next-cleanup"></p>
+          <div class="theme-block">
+            <fieldset>
+              <legend>Tema</legend>
+              <p class="desc">Elige cómo se ve toda la página. Se aplica al pulsar «Aceptar»
+                y se guarda en este navegador.</p>
+              <div class="theme-grid">
+                <label class="theme-option">
+                  <input type="radio" name="theme" value="claro" aria-label="Tema claro. Fondo claro rosado" />
+                  <span class="theme-swatches" aria-hidden="true">
+                    <span class="sw" style="background: #fdf4f7"></span>
+                    <span class="sw" style="background: #ffffff"></span>
+                    <span class="sw" style="background: #b51e5e"></span>
+                  </span>
+                  <span class="theme-text">
+                    <span class="theme-name">Tema claro</span>
+                    <span class="theme-desc">Fondo claro rosado</span>
+                  </span>
+                </label>
+                <label class="theme-option">
+                  <input type="radio" name="theme" value="original" aria-label="Tema original (el rosita). El de siempre" />
+                  <span class="theme-swatches" aria-hidden="true">
+                    <span class="sw" style="background: #171114"></span>
+                    <span class="sw" style="background: #221a1f"></span>
+                    <span class="sw" style="background: #e87dab"></span>
+                  </span>
+                  <span class="theme-text">
+                    <span class="theme-name">Tema original (el rosita)</span>
+                    <span class="theme-desc">El de siempre</span>
+                  </span>
+                </label>
+                <label class="theme-option">
+                  <input type="radio" name="theme" value="oscuro" aria-label="Tema oscuro. Gris azulado oscuro" />
+                  <span class="theme-swatches" aria-hidden="true">
+                    <span class="sw" style="background: #111318"></span>
+                    <span class="sw" style="background: #1b1e26"></span>
+                    <span class="sw" style="background: #93b8ff"></span>
+                  </span>
+                  <span class="theme-text">
+                    <span class="theme-name">Tema oscuro</span>
+                    <span class="theme-desc">Gris azulado oscuro</span>
+                  </span>
+                </label>
+                <label class="theme-option">
+                  <input type="radio" name="theme" value="alto-contraste" aria-label="Tema alto contraste. Negro, blanco y amarillo" />
+                  <span class="theme-swatches" aria-hidden="true">
+                    <span class="sw" style="background: #000000"></span>
+                    <span class="sw" style="background: #ffffff"></span>
+                    <span class="sw" style="background: #ffff00"></span>
+                  </span>
+                  <span class="theme-text">
+                    <span class="theme-name">Tema alto contraste</span>
+                    <span class="theme-desc">Negro, blanco y amarillo</span>
+                  </span>
+                </label>
+                <label class="theme-option">
+                  <input type="radio" name="theme" value="verde" aria-label="Tema verde. Verde oscuro" />
+                  <span class="theme-swatches" aria-hidden="true">
+                    <span class="sw" style="background: #0f1f16"></span>
+                    <span class="sw" style="background: #182c20"></span>
+                    <span class="sw" style="background: #7ee2a0"></span>
+                  </span>
+                  <span class="theme-text">
+                    <span class="theme-name">Tema verde</span>
+                    <span class="theme-desc">Verde oscuro</span>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+          </div>
           <div class="layout-reset">
             <p class="title">Orden de los paneles</p>
             <p class="desc" id="layout-reset-desc">«Uso de Muse» primero y el resto en el orden inicial.
@@ -1255,11 +1459,17 @@
           candidatos: "Candidatos a convertirse en scripts",
           scripts: "Scripts implementados"
         };
+        var THEME_NAMES = {
+          claro: "Tema claro", original: "Tema original (el rosita)",
+          oscuro: "Tema oscuro", "alto-contraste": "Tema alto contraste",
+          verde: "Tema verde"
+        };
         var state = {
           order: PANELS.slice(), hidden: [], open: {},
           showAllRanking: false, autoEnabled: true, autoTime: "08:00",
           timezone: DEFAULT_TZ,
-          cleanupEnabled: true, cancelled: {}, requested: {}, removedScripts: {}
+          cleanupEnabled: true, theme: "original",
+          cancelled: {}, requested: {}, removedScripts: {}
         };
         PANELS.forEach(function (p) { state.open[p] = true; });
         var STORE_KEY = "medidor-tokens-demo-v2";
@@ -1287,6 +1497,9 @@
             }
             if (typeof saved.timezone === "string") {
               state.timezone = validTimezone(saved.timezone);
+            }
+            if (typeof saved.theme === "string" && THEME_NAMES[saved.theme]) {
+              state.theme = saved.theme;
             }
             if (saved.cancelled && typeof saved.cancelled === "object") state.cancelled = saved.cancelled;
             if (saved.requested && typeof saved.requested === "object") state.requested = saved.requested;
@@ -1646,6 +1859,12 @@
         var configReturnFocus = null;
         var toastTimer = null;
         function cfg() { return configDraft || state; }
+        function applyTheme(theme) {
+          var value = THEME_NAMES[theme] ? theme : "original";
+          document.documentElement.setAttribute("data-theme", value);
+          var meta = document.querySelector('meta[name="color-scheme"]');
+          if (meta) meta.setAttribute("content", value === "claro" ? "light" : "dark");
+        }
         function renderConfig(forceTime) {
           var c = cfg();
           var next = new Intl.DateTimeFormat("es-ES", {
@@ -1654,6 +1873,10 @@
           }).format(new Date(nextAutoUpdate(c.autoTime, c.timezone)));
           el("auto-switch").setAttribute("aria-checked", String(c.autoEnabled));
           el("cleanup-switch").setAttribute("aria-checked", String(c.cleanupEnabled));
+          Array.prototype.forEach.call(
+            document.querySelectorAll('input[name="theme"]'), function (radio) {
+              radio.checked = radio.value === c.theme;
+            });
           el("auto-desc").textContent = c.autoEnabled
             ? "El medidor se actualiza una vez al día a la hora elegida."
             : "Desactivada: el medidor solo se actualiza al pulsar «Actualizar ahora».";
@@ -1680,7 +1903,8 @@
           if (!configDraft) {
             configDraft = {
               autoEnabled: state.autoEnabled, autoTime: state.autoTime,
-              timezone: state.timezone, cleanupEnabled: state.cleanupEnabled
+              timezone: state.timezone, cleanupEnabled: state.cleanupEnabled,
+              theme: state.theme
             };
           }
           return configDraft;
@@ -1717,7 +1941,8 @@
             configDraft.autoEnabled !== state.autoEnabled ||
             configDraft.autoTime !== state.autoTime ||
             configDraft.timezone !== state.timezone ||
-            configDraft.cleanupEnabled !== state.cleanupEnabled;
+            configDraft.cleanupEnabled !== state.cleanupEnabled ||
+            configDraft.theme !== state.theme;
         }
         function showToast(text) {
           var toast = el("config-toast");
@@ -1748,6 +1973,10 @@
           document.body.style.overflow = "";
           el("contenido").inert = false;
           renderConfig(true);
+          if (!dirty) {
+            window.clearTimeout(toastTimer);
+            el("config-toast").hidden = true;
+          }
           if (dirty) showToast("No se aplicará ningún cambio");
           else if (appliedMessage) announce(appliedMessage);
           else if (!accepted) announce("Menú de configuración cerrado sin cambios.");
@@ -1769,11 +1998,14 @@
           state.autoTime = d.autoTime;
           state.timezone = d.timezone;
           state.cleanupEnabled = d.cleanupEnabled;
+          state.theme = THEME_NAMES[d.theme] ? d.theme : "original";
+          applyTheme(state.theme);
           persist();
           closeConfig(true, "Configuración aplicada: actualización automática " +
             (state.autoEnabled ? "activada" : "desactivada") + " a las " +
             state.autoTime + " (" + zonePhrase(state.timezone) + "); limpieza " +
-            "diaria de caché " + (state.cleanupEnabled ? "activada" : "desactivada") + ".");
+            "diaria de caché " + (state.cleanupEnabled ? "activada" : "desactivada") +
+            "; tema: " + THEME_NAMES[state.theme] + ".");
           renderUsage(); renderRuns(); renderRanking(); renderOneoff();
           renderCandidates(); renderConfig(); measureScrolls();
         });
@@ -1841,6 +2073,15 @@
         el("cleanup-title").addEventListener("click", function () {
           el("cleanup-switch").click();
         });
+        Array.prototype.forEach.call(
+          document.querySelectorAll('input[name="theme"]'), function (radio) {
+            radio.addEventListener("change", function () {
+              if (!radio.checked) return;
+              ensureDraft().theme = radio.value;
+              announce(THEME_NAMES[radio.value] +
+                " elegido. Se aplicará al pulsar «Aceptar».");
+            });
+          });
         el("auto-time").addEventListener("input", function () {
           if (TIME_RE.test(this.value)) validateTime(false);
         });
@@ -2181,13 +2422,13 @@
           "",
           "7. «Clasificación de consumo de tokens»: ranking de mis tareas periódicas ordenado por consumo estimado, calculado a partir de la frecuencia de cada tarea y aclarando que es una estimación, no una medición real. Cada puesto con su frecuencia, la base del cálculo y una sugerencia para reducir el consumo. Que se recalcula en cada actualización del uso. Se ven 3 puestos en escritorio y 2 en el móvil, y el resto se alcanza con desplazamiento interno; si hay ese número o menos, altura natural, sin desplazamiento interno.",
           "",
-          "El «Menú de configuración» no es un panel de la rejilla ni un botón inferior: se abre desde un engranaje rosa bien alineado junto a las flechas de mover y el ojo de ocultar en la cabecera de «Uso de Muse», en móvil y en PC, y el menú sale en medio de la pantalla. Dentro, lo primero es la «Hora de actualización» (por defecto a las 8:00), con un seleccionable de zona horaria como el de Google Calendar justo debajo —lista completa de zonas con su GMT actual y buscador, también en el móvil— en vez de una hora fija de una ciudad. Después, el interruptor de actualización automática diaria, activada de inicio, y dentro de esta misma sección una fila «Limpieza diaria de caché» con su interruptor, ligada a esa configuración: la limpieza se hace a la misma hora y en la misma zona que la actualización automática; si cambio la hora o la zona, cambia conmigo; si desactivo la actualización automática o la limpieza, no se hace, y la página lo dice claramente, con la próxima actualización y la próxima limpieza según la zona elegida. El resultado de la limpieza aparece en «Ejecuciones programadas». Dentro del mismo menú, como una opción más, va el botón «Volver al orden inicial» (no hay ningún botón así fuera del menú): al pulsarlo se restaura al momento el orden inicial de los paneles, se guarda en el navegador y sale un anuncio visible de que se ha restaurado. Los demás cambios solo se aplican al pulsar «Aceptar»; si cierro el menú sin aceptar habiendo cambiado algo, sale el anuncio «No se aplicará ningún cambio» y no se guarda nada.",
+          "El «Menú de configuración» no es un panel de la rejilla ni un botón inferior: se abre desde un engranaje rosa bien alineado junto a las flechas de mover y el ojo de ocultar en la cabecera de «Uso de Muse», en móvil y en PC, y el menú sale en medio de la pantalla. Dentro, lo primero es la «Hora de actualización» (por defecto a las 8:00), con un seleccionable de zona horaria como el de Google Calendar justo debajo —lista completa de zonas con su GMT actual y buscador, también en el móvil— en vez de una hora fija de una ciudad. Después, el interruptor de actualización automática diaria, activada de inicio, y dentro de esta misma sección una fila «Limpieza diaria de caché» con su interruptor, ligada a esa configuración: la limpieza se hace a la misma hora y en la misma zona que la actualización automática; si cambio la hora o la zona, cambia conmigo; si desactivo la actualización automática o la limpieza, no se hace, y la página lo dice claramente, con la próxima actualización y la próxima limpieza según la zona elegida. El resultado de la limpieza aparece en «Ejecuciones programadas». Dentro del mismo menú, como una opción más, va el botón «Volver al orden inicial» (no hay ningún botón así fuera del menú): al pulsarlo se restaura al momento el orden inicial de los paneles, se guarda en el navegador y sale un anuncio visible de que se ha restaurado. Dentro del mismo menú va también una sección «Tema» para elegir entre cinco temas —«Tema claro», «Tema original (el rosita)» (el de inicio), «Tema oscuro», «Tema alto contraste» y «Tema verde»— con botones de opción accesibles y una muestra de color de cada uno, aplicados a toda la página en móvil y en PC; el tema elegido se guarda en el navegador. Los demás cambios solo se aplican al pulsar «Aceptar»; si cierro el menú sin aceptar habiendo cambiado algo, sale el anuncio «No se aplicará ningún cambio» y no se guarda nada.",
           "",
           "Además:",
           "- Todas las secciones se abren y se cierran tocando su cabecera, con una animación suave, salvo «Uso de Muse», que queda siempre abierto. Al cerrar una sección se ve su título con un resumen cortito, y se guarda cómo las dejo.",
           "- Los paneles se pueden reordenar con flechas y ocultar, con forma de restaurarlos. Si los muevo a mi antojo, su posición, su visibilidad y su plegado se guardan en el navegador tal como los deje; al pulsar «Volver al orden inicial» dentro del menú de configuración se restaura siempre el orden inicial de arriba: «Uso de Muse» primero, después «Últimas ejecuciones», «Ejecuciones programadas», «Candidatos a convertirse en scripts», «Scripts implementados», «Tareas programadas para una fecha y hora concretas» y «Clasificación de consumo de tokens».",
-          "- Accesibilidad: que cumpla WCAG 2.2 nivel AA y la EN 301 549 en lo que depende de la página: título principal y encabezados de panel, nombres accesibles que coincidan con las etiquetas visibles, foco visible y nunca perdido al mover u ocultar paneles, cancelar, solicitar, eliminar o elegir zona horaria, lista de zonas horarias navegable con flechas, anuncios para lectores de pantalla de cada cambio, contraste de texto de al menos 4,5:1 y de bordes y controles de al menos 3:1, mensaje de error claro si la hora está vacía o no es válida, reflujo sin desplazamiento lateral a 320 px y con zoom, colores forzados y movimiento reducido respetados.",
-          "- Diseño oscuro, limpio y responsive, sin desplazamiento lateral: en el móvil una sola columna como la de la demo, y en pantallas anchas el contenido centrado con un ancho cómodo, el panel «Uso de Muse» a todo el ancho con los anillos más grandes y el resto de paneles en dos columnas leyendo por filas en el orden guardado, sin mezclar secciones.",
+          "- Accesibilidad: que cumpla WCAG 2.2 nivel AA y la EN 301 549 en lo que depende de la página: título principal y encabezados de panel, nombres accesibles que coincidan con las etiquetas visibles, foco visible y nunca perdido al mover u ocultar paneles, cancelar, solicitar, eliminar o elegir zona horaria, lista de zonas horarias navegable con flechas, anuncios para lectores de pantalla de cada cambio, contraste de texto de al menos 4,5:1 y de bordes y controles de al menos 3:1 en los cinco temas, mensaje de error claro si la hora está vacía o no es válida, reflujo sin desplazamiento lateral a 320 px y con zoom, colores forzados y movimiento reducido respetados.",
+          "- Diseño limpio y responsive, con los cinco temas de la sección «Tema» del menú de configuración aplicados a toda la página y contraste WCAG AA en todos ellos, sin desplazamiento lateral: en el móvil una sola columna como la de la demo, y en pantallas anchas el contenido centrado con un ancho cómodo, el panel «Uso de Muse» a todo el ancho con los anillos más grandes y el resto de paneles en dos columnas leyendo por filas en el orden guardado, sin mezclar secciones.",
           "",
           "Cuando esté creado, enséñamelo y dime qué datos son reales y cuáles, si los hay, no has podido obtener."
         ].join("\n");
@@ -2237,6 +2478,7 @@
         });
         promptText.addEventListener("click", function () { promptText.select(); });
 
+        applyTheme(state.theme);
         renderUsage();
         renderRuns();
         renderRanking();

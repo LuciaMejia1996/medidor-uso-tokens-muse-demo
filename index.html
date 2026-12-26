@@ -1149,7 +1149,7 @@
           </div>
           <div class="panel-body" id="body-ejecuciones"><div class="panel-body-inner">
             <p class="note">
-              Todos los trabajos que pides a mano —cambios en el medidor, capturas, arreglos, subidas y lo demás—, como un registro. <span class="hours-phrase">Horas de Madrid</span>. Los tokens por tarea
+              Todos los trabajos que pides a mano, tanto en el chat principal como en los chats paralelos —cambios en el medidor, capturas, arreglos, subidas y lo demás—, como un registro. <span class="hours-phrase">Horas de Madrid</span>. Los tokens por tarea
               son una estimación orientativa: no hay un conteo exacto de cada tarea.
             </p>
             <div class="row-scroll-wrap">
@@ -1668,7 +1668,31 @@
         var currentLanguage = "es";
         var LOCALE = "es-ES";
         var promptLanguageHook = null;
-        var I18N_ROWS = [
+        /* Formateadores Intl cacheados: crearlos es caro y se usan en
+           cada pintado (listas, anillos, configuración, PDF); se reutiliza
+           uno por idioma, zona y opciones. */
+        var fmtCache = {};
+        function cachedFmt(kind, locale, options) {
+          var key = kind + "|" + locale + "|" + JSON.stringify(options || {});
+          if (!fmtCache[key]) {
+            fmtCache[key] = kind === "date"
+              ? new Intl.DateTimeFormat(locale, options)
+              : new Intl.NumberFormat(locale, options);
+          }
+          return fmtCache[key];
+        }
+        function dtf(locale, options) { return cachedFmt("date", locale, options); }
+        function nf(locale, options) { return cachedFmt("num", locale, options); }
+        /* Diccionario diferido: las tablas de traducción y los patrones
+           compilados solo se construyen si se usa un idioma distinto del
+           español; en español no se paga ese coste al arrancar. */
+        var I18N_ROWS = null;
+        var I18N_PATTERNS = null;
+        var I18N_EXACT = null;
+        var I18N_COMPILED = null;
+        function ensureI18n() {
+          if (I18N_EXACT) return;
+          I18N_ROWS = [
           ["Saltar al contenido principal", "Skip to main content", "跳到主要内容", "मुख्य सामग्री पर जाएँ", "Aller au contenu principal", "تخطَّ إلى المحتوى الرئيسي", "মূল বিষয়বস্তুতে যান", "Pular para o conteúdo principal", "Перейти к основному содержанию", "مرکزی مواد پر جائیں"],
           ["Medidor de uso de tokens (demo)", "Token usage meter (demo)", "令牌用量计量器（演示）", "टोकन उपयोग मीटर (डेमो)", "Compteur d’utilisation de jetons (démo)", "عداد استخدام الرموز (تجريبي)", "টোকেন ব্যবহারের মিটার (ডেমো)", "Medidor de uso de tokens (demo)", "Счётчик использования токенов (демо)", "ٹوکن استعمال میٹر (ڈیمو)"],
           ["Medidor de uso de tokens", "Token usage meter", "令牌用量计量器", "टोकन उपयोग मीटर", "Compteur d’utilisation de jetons", "عداد استخدام الرموز", "টোকেন ব্যবহারের মিটার", "Medidor de uso de tokens", "Счётчик использования токенов", "ٹوکن استعمال میٹر"],
@@ -1692,7 +1716,7 @@
           ["Estimación lineal según el uso y el tiempo transcurrido de la semana: si tu ritmo cambia, la proyección también.", "Linear estimate based on usage and the time elapsed this week: if your pace changes, so does the projection.", "根据本周用量和已过去的时间所做的线性估算：如果你的速度变化，预测也会变化。", "सप्ताह के उपयोग और बीते समय के आधार पर रैखिक अनुमान: यदि आपकी गति बदलेगी, तो अनुमान भी बदलेगा।", "Estimation linéaire selon l’utilisation et le temps écoulé de la semaine : si votre rythme change, la projection aussi.", "تقدير خطي بناءً على الاستخدام والوقت المنقضي من الأسبوع: إذا تغيّرت وتيرتك، تغيّر التوقع أيضًا.", "সপ্তাহের ব্যবহার ও অতিবাহিত সময়ের ভিত্তিতে রৈখিক অনুমান: আপনার গতি বদলালে প্রক্ষেপণও বদলাবে।", "Estimativa linear conforme o uso e o tempo decorrido da semana: se o seu ritmo mudar, a projeção também muda.", "Линейная оценка по расходу и прошедшему времени недели: если темп изменится, прогноз тоже.", "ہفتے کے استعمال اور گزرے وقت کی بنیاد پر خطی اندازہ: اگر آپ کی رفتار بدلے تو پیش گوئی بھی بدلے گی۔"],
           ["Al actualizar, el medidor consulta el uso y comprueba también las solicitudes pendientes de cancelación y de conversión a script, así que puede tardar un poco.", "When updating, the meter checks usage and also pending cancellation and script-conversion requests, so it may take a little while.", "更新时，计量器会查询用量，并检查待处理的取消和转换为脚本的请求，所以可能需要一点时间。", "अपडेट करते समय मीटर उपयोग की जाँच करता है और लंबित रद्दीकरण व स्क्रिप्ट-रूपांतरण अनुरोध भी देखता है, इसलिए थोड़ा समय लग सकता है।", "Lors de la mise à jour, le compteur consulte l’utilisation et vérifie aussi les demandes en attente d’annulation et de conversion en script, ce qui peut prendre un peu de temps.", "عند التحديث، يتحقق العداد من الاستخدام ويفحص أيضًا طلبات الإلغاء والتحويل إلى سكربت المعلّقة، لذا قد يستغرق قليلًا من الوقت.", "আপডেটের সময় মিটার ব্যবহার যাচাই করে এবং মুলতুবি বাতিল ও স্ক্রিপ্টে রূপান্তরের অনুরোধও দেখে, তাই কিছুটা সময় লাগতে পারে।", "Ao atualizar, o medidor consulta o uso e verifica também as solicitações pendentes de cancelamento e de conversão em script, por isso pode demorar um pouco.", "При обновлении счётчик проверяет расход, а также ожидающие запросы на отмену и преобразование в скрипт, поэтому это может занять немного времени.", "اپ ڈیٹ کے وقت میٹر استعمال دیکھتا ہے اور زیر التوا منسوخی اور اسکرپٹ میں تبدیلی کی درخواستیں بھی جانچتا ہے، اس لیے کچھ وقت لگ سکتا ہے۔"],
           ["Últimas ejecuciones", "Latest runs", "最近的执行", "हाल की रन", "Dernières exécutions", "أحدث عمليات التنفيذ", "সাম্প্রতিক রান", "Últimas execuções", "Последние запуски", "حالیہ رنز"],
-          ["Todos los trabajos que pides a mano —cambios en el medidor, capturas, arreglos, subidas y lo demás—, como un registro.", "Every job you ask for by hand — meter changes, screenshots, fixes, uploads and everything else — like a log.", "你手动要求的所有工作——计量器的修改、截图、修复、上传及其他一切——如同一份记录。", "आपके हाथ से माँगे गए सभी काम — मीटर में बदलाव, स्क्रीनशॉट, सुधार, अपलोड और बाकी सब — एक लॉग की तरह।", "Tous les travaux que vous demandez à la main — changements du compteur, captures, corrections, mises en ligne et tout le reste — comme un journal.", "كل الأعمال التي تطلبها يدويًا — تغييرات العداد واللقطات والإصلاحات والرفع وكل ما عداها — كسجلّ.", "আপনার হাতে চাওয়া সব কাজ — মিটারে পরিবর্তন, স্ক্রিনশট, সংশোধন, আপলোড ও বাকি সব — লগের মতো।", "Todos os trabalhos que você pede manualmente — mudanças no medidor, capturas, correções, publicações e todo o resto — como um registro.", "Все задачи, которые вы запрашиваете вручную, — изменения счётчика, скриншоты, исправления, публикации и всё остальное, — как журнал.", "آپ کے ہاتھ سے مانگے گئے تمام کام — میٹر میں تبدیلیاں، اسکرین شاٹ، اصلاحات، اپ لوڈ اور باقی سب — لاگ کی طرح۔"],
+          ["Todos los trabajos que pides a mano, tanto en el chat principal como en los chats paralelos —cambios en el medidor, capturas, arreglos, subidas y lo demás—, como un registro.", "Every job you ask for by hand, in both the main chat and side chats — meter changes, screenshots, fixes, uploads and everything else — like a log.", "你在主聊天和并行聊天中手动要求的所有工作——计量器的修改、截图、修复、上传及其他一切——如同一份记录。", "आपके हाथ से माँगे गए सभी काम, मुख्य चैट और समानांतर चैट दोनों से — मीटर में बदलाव, स्क्रीनशॉट, सुधार, अपलोड और बाकी सब — एक लॉग की तरह।", "Tous les travaux que vous demandez à la main, dans la discussion principale comme dans les discussions parallèles — changements du compteur, captures, corrections, mises en ligne et tout le reste — comme un journal.", "كل الأعمال التي تطلبها يدويًا، في المحادثة الرئيسية والمحادثات الموازية على حد سواء — تغييرات العداد واللقطات والإصلاحات والرفع وكل ما عداها — كسجلّ.", "আপনার হাতে চাওয়া সব কাজ, মূল চ্যাট ও সমান্তরাল চ্যাট দুটো থেকেই — মিটারে পরিবর্তন, স্ক্রিনশট, সংশোধন, আপলোড ও বাকি সব — লগের মতো।", "Todos os trabalhos que você pede manualmente, tanto no chat principal quanto nos chats paralelos — mudanças no medidor, capturas, correções, publicações e todo o resto — como um registro.", "Все задачи, которые вы запрашиваете вручную, как в основном чате, так и в параллельных, — изменения счётчика, скриншоты, исправления, публикации и всё остальное, — как журнал.", "آپ کے ہاتھ سے مانگے گئے تمام کام، مرکزی چیٹ اور متوازی چیٹ دونوں سے — میٹر میں تبدیلیاں، اسکرین شاٹ، اصلاحات، اپ لوڈ اور باقی سب — لاگ کی طرح۔"],
           [". Los tokens por tarea son una estimación orientativa: no hay un conteo exacto de cada tarea.", ". Tokens per task are a rough estimate: there is no exact count for each task.", "。每项任务的令牌数只是粗略估算：没有每项任务的精确计数。", "। प्रति कार्य टोकन एक मोटा अनुमान है: हर कार्य की सटीक गिनती नहीं है।", ". Les jetons par tâche sont une estimation approximative : il n’y a pas de comptage exact par tâche.", ". الرموز لكل مهمة تقدير تقريبي: لا يوجد عدّ دقيق لكل مهمة.", "। প্রতি কাজের টোকেন মোটামুটি অনুমান: প্রতিটি কাজের সঠিক গণনা নেই।", ". Os tokens por tarefa são uma estimativa aproximada: não há contagem exata de cada tarefa.", ". Токены на задачу — приблизительная оценка: точного подсчёта по каждой задаче нет.", "۔ فی کام ٹوکن ایک اندازہ ہے: ہر کام کی درست گنتی موجود نہیں۔"],
           ["Ejecuciones programadas", "Scheduled runs", "计划执行", "निर्धारित रन", "Exécutions programmées", "عمليات التنفيذ المجدولة", "নির্ধারিত রান", "Execuções programadas", "Запланированные запуски", "شیڈول شدہ رنز"],
           ["Tareas automáticas y detectores, separados de los trabajos a petición.", "Automatic tasks and detectors, kept separate from on-demand jobs.", "自动任务和检测器，与按需工作分开。", "स्वचालित कार्य और डिटेक्टर, माँग पर किए कामों से अलग।", "Tâches automatiques et détecteurs, séparés des travaux à la demande.", "مهام تلقائية وكاشفات، منفصلة عن الأعمال عند الطلب.", "স্বয়ংক্রিয় কাজ ও ডিটেক্টর, চাহিদাভিত্তিক কাজ থেকে আলাদা।", "Tarefas automáticas e detectores, separados dos trabalhos sob demanda.", "Автоматические задачи и детекторы, отдельно от задач по запросу.", "خودکار کام اور ڈیٹیکٹر، درخواست پر کاموں سے الگ۔"],
@@ -1936,7 +1960,7 @@
           ["Queda", "Remaining", "剩余", "शेष", "Reste", "المتبقي", "বাকি", "Resta", "Остаётся", "باقی"],
           ["del límite de esta semana", "of this week’s limit", "本周限额", "इस सप्ताह की सीमा का", "de la limite de cette semaine", "من حد هذا الأسبوع", "এই সপ্তাহের সীমার", "do limite desta semana", "от лимита этой недели", "اس ہفتے کی حد کا"],
           ["Reinicio del límite semanal", "Weekly limit reset", "每周限额重置", "साप्ताहिक सीमा रीसेट", "Réinitialisation de la limite hebdomadaire", "إعادة تعيين الحد الأسبوعي", "সাপ্তাহিক সীমা রিসেট", "Reinicialização do limite semanal", "Сброс недельного лимита", "ہفتہ وار حد ری سیٹ"],
-          ["Todos los trabajos que pides a mano —cambios en el medidor, capturas, arreglos, subidas y lo demás—, como un registro. Los tokens por tarea son una estimación orientativa: no hay un conteo exacto.", "Every job you ask for by hand — meter changes, screenshots, fixes, uploads and everything else — like a log. Tokens per task are a rough estimate: there is no exact count.", "你手动要求的所有工作——计量器的修改、截图、修复、上传及其他一切——如同一份记录。每项任务的令牌数只是粗略估算：没有精确计数。", "आपके हाथ से माँगे गए सभी काम — मीटर में बदलाव, स्क्रीनशॉट, सुधार, अपलोड और बाकी सब — एक लॉग की तरह। प्रति कार्य टोकन एक मोटा अनुमान है: सटीक गिनती नहीं है।", "Tous les travaux que vous demandez à la main — changements du compteur, captures, corrections, mises en ligne et tout le reste — comme un journal. Les jetons par tâche sont une estimation approximative : il n’y a pas de comptage exact.", "كل الأعمال التي تطلبها يدويًا — تغييرات العداد واللقطات والإصلاحات والرفع وكل ما عداها — كسجلّ. الرموز لكل مهمة تقدير تقريبي: لا يوجد عدّ دقيق.", "আপনার হাতে চাওয়া সব কাজ — মিটারে পরিবর্তন, স্ক্রিনশট, সংশোধন, আপলোড ও বাকি সব — লগের মতো। প্রতি কাজের টোকেন মোটামুটি অনুমান: সঠিক গণনা নেই।", "Todos os trabalhos que você pede manualmente — mudanças no medidor, capturas, correções, publicações e todo o resto — como um registro. Os tokens por tarefa são uma estimativa aproximada: não há contagem exata.", "Все задачи, которые вы запрашиваете вручную, — изменения счётчика, скриншоты, исправления, публикации и всё остальное, — как журнал. Токены на задачу — приблизительная оценка: точного подсчёта нет.", "آپ کے ہاتھ سے مانگے گئے تمام کام — میٹر میں تبدیلیاں، اسکرین شاٹ، اصلاحات، اپ لوڈ اور باقی سب — لاگ کی طرح۔ فی کام ٹوکن ایک اندازہ ہے: درست گنتی موجود نہیں۔"],
+          ["Todos los trabajos que pides a mano, tanto en el chat principal como en los chats paralelos —cambios en el medidor, capturas, arreglos, subidas y lo demás—, como un registro. Los tokens por tarea son una estimación orientativa: no hay un conteo exacto.", "Every job you ask for by hand, in both the main chat and side chats — meter changes, screenshots, fixes, uploads and everything else — like a log. Tokens per task are a rough estimate: there is no exact count.", "你在主聊天和并行聊天中手动要求的所有工作——计量器的修改、截图、修复、上传及其他一切——如同一份记录。每项任务的令牌数只是粗略估算：没有精确计数。", "आपके हाथ से माँगे गए सभी काम, मुख्य चैट और समानांतर चैट दोनों से — मीटर में बदलाव, स्क्रीनशॉट, सुधार, अपलोड और बाकी सब — एक लॉग की तरह। प्रति कार्य टोकन एक मोटा अनुमान है: सटीक गिनती नहीं है।", "Tous les travaux que vous demandez à la main, dans la discussion principale comme dans les discussions parallèles — changements du compteur, captures, corrections, mises en ligne et tout le reste — comme un journal. Les jetons par tâche sont une estimation approximative : il n’y a pas de comptage exact.", "كل الأعمال التي تطلبها يدويًا، في المحادثة الرئيسية والمحادثات الموازية على حد سواء — تغييرات العداد واللقطات والإصلاحات والرفع وكل ما عداها — كسجلّ. الرموز لكل مهمة تقدير تقريبي: لا يوجد عدّ دقيق.", "আপনার হাতে চাওয়া সব কাজ, মূল চ্যাট ও সমান্তরাল চ্যাট দুটো থেকেই — মিটারে পরিবর্তন, স্ক্রিনশট, সংশোধন, আপলোড ও বাকি সব — লগের মতো। প্রতি কাজের টোকেন মোটামুটি অনুমান: সঠিক গণনা নেই।", "Todos os trabalhos que você pede manualmente, tanto no chat principal quanto nos chats paralelos — mudanças no medidor, capturas, correções, publicações e todo o resto — como um registro. Os tokens por tarefa são uma estimativa aproximada: não há contagem exata.", "Все задачи, которые вы запрашиваете вручную, как в основном чате, так и в параллельных, — изменения счётчика, скриншоты, исправления, публикации и всё остальное, — как журнал. Токены на задачу — приблизительная оценка: точного подсчёта нет.", "آپ کے ہاتھ سے مانگے گئے تمام کام، مرکزی چیٹ اور متوازی چیٹ دونوں سے — میٹر میں تبدیلیاں، اسکرین شاٹ، اصلاحات، اپ لوڈ اور باقی سب — لاگ کی طرح۔ فی کام ٹوکن ایک اندازہ ہے: درست گنتی موجود نہیں۔"],
           ["Tareas automáticas y detectores, separados de los trabajos a petición. Las comprobaciones hechas solo por script no gastan tokens del agente.", "Automatic tasks and detectors, kept separate from on-demand jobs. Checks done by script alone use no agent tokens.", "自动任务和检测器，与按需工作分开。仅由脚本完成的检查不消耗智能体的令牌。", "स्वचालित कार्य और डिटेक्टर, माँग पर किए कामों से अलग। केवल स्क्रिप्ट से की गई जाँच एजेंट के टोकन नहीं खर्च करती।", "Tâches automatiques et détecteurs, séparés des travaux à la demande. Les vérifications faites uniquement par script ne consomment pas de jetons de l’agent.", "مهام تلقائية وكاشفات، منفصلة عن الأعمال عند الطلب. الفحوصات التي يقوم بها السكربت وحده لا تستهلك رموز الوكيل.", "স্বয়ংক্রিয় কাজ ও ডিটেক্টর, চাহিদাভিত্তিক কাজ থেকে আলাদা। শুধু স্ক্রিপ্ট দিয়ে করা যাচাই এজেন্টের টোকেন খরচ করে না।", "Tarefas automáticas e detectores, separados dos trabalhos sob demanda. As verificações feitas só por script não gastam tokens do agente.", "Автоматические задачи и детекторы, отдельно от задач по запросу. Проверки, выполняемые только скриптом, не тратят токены агента.", "خودکار کام اور ڈیٹیکٹر، درخواست پر کاموں سے الگ۔ صرف اسکرپٹ سے کی گئی جانچ ایجنٹ کے ٹوکن خرچ نہیں کرتی۔"],
           ["Conversión incompatible (últimas 24 horas)", "Incompatible conversion (last 24 hours)", "不兼容转换（最近 24 小时）", "असंगत रूपांतरण (पिछले 24 घंटे)", "Conversion incompatible (dernières 24 heures)", "تحويل غير متوافق (آخر ٢٤ ساعة)", "অসঙ্গত রূপান্তর (শেষ ২৪ ঘণ্টা)", "Conversão incompatível (últimas 24 horas)", "Несовместимое преобразование (последние 24 часа)", "غیر مطابق تبدیلی (پچھلے 24 گھنٹے)"],
           ["Tareas evaluadas que hoy no se pueden convertir en script. Solo se muestran en el panel durante 24 horas desde que se detectan; después pasan al historial «Scripts incompatibles» del menú de configuración.", "Assessed tasks that cannot be turned into a script today. They are shown in the panel only for 24 hours after detection; then they move to the “Incompatible scripts” history in the settings menu.", "经评估目前无法转换为脚本的任务。它们只在检测后 24 小时内显示在面板中；之后会移到设置菜单的“不兼容脚本”历史记录中。", "मूल्यांकित कार्य जिन्हें आज स्क्रिप्ट में नहीं बदला जा सकता। वे पैनल में केवल पता चलने के 24 घंटे तक दिखते हैं; फिर सेटिंग मेनू के «असंगत स्क्रिप्ट» इतिहास में चले जाते हैं।", "Tâches évaluées qui ne peuvent pas devenir un script aujourd’hui. Elles ne s’affichent dans le panneau que pendant 24 heures après leur détection ; ensuite, elles passent à l’historique « Scripts incompatibles » du menu de configuration.", "مهام جرى تقييمها ولا يمكن تحويلها إلى سكربت اليوم. تظهر في اللوحة فقط لمدة ٢٤ ساعة منذ اكتشافها؛ ثم تنتقل إلى سجل «السكربتات غير المتوافقة» في قائمة الإعدادات.", "মূল্যায়িত কাজ যা আজ স্ক্রিপ্টে রূপান্তর করা যায় না। এগুলো শনাক্ত হওয়ার পর প্যানেলে শুধু ২৪ ঘণ্টা দেখা যায়; তারপর সেটিংস মেনুর «অসঙ্গত স্ক্রিপ্ট» ইতিহাসে চলে যায়।", "Tarefas avaliadas que hoje não podem virar script. Elas aparecem no painel só por 24 horas desde a detecção; depois passam ao histórico “Scripts incompatíveis” do menu de configuração.", "Оценённые задачи, которые сегодня нельзя преобразовать в скрипт. В панели они показываются только 24 часа с момента обнаружения; затем переходят в историю «Несовместимые скрипты» в меню настроек.", "جانچے گئے کام جنہیں آج اسکرپٹ میں نہیں بدلا جا سکتا۔ یہ پینل میں صرف شناخت کے 24 گھنٹے تک نظر آتے ہیں؛ پھر ترتیبات مینو کی «غیر مطابق اسکرپٹ» تاریخ میں چلے جاتے ہیں۔"],
@@ -1955,7 +1979,7 @@
         /* Textos compuestos (con fechas, números o títulos dentro):
            $n = fragmento traducido, #n = número con formato local,
            ~n = dígitos locales, @n = fragmento tal cual. */
-        var I18N_PATTERNS = [
+          I18N_PATTERNS = [
           ["^queda (.+)$", "@1 remaining", "剩余 @1", "@1 शेष", "reste @1", "المتبقي @1", "@1 বাকি", "resta @1", "остаётся @1", "@1 باقی"],
           ["^(.+): (.+) usado, queda (.+)$", "$1: @2 used, @3 remaining", "$1：已用 @2，剩余 @3", "$1: @2 उपयोग हुआ, @3 शेष", "$1 : @2 utilisé, reste @3", "$1: مستخدَم @2، والمتبقي @3", "$1: @2 ব্যবহৃত, @3 বাকি", "$1: @2 usado, resta @3", "$1: использовано @2, остаётся @3", "$1: @2 استعمال شدہ، @3 باقی"],
           ["^quedan (.+) millones de tokens$", "@1 million tokens remaining", "剩余 @1 百万令牌", "@1 मिलियन टोकन शेष", "il reste @1 millions de jetons", "يتبقى @1 مليون رمز", "@1 মিলিয়ন টোকেন বাকি", "restam @1 milhões de tokens", "остаётся @1 млн токенов", "@1 ملین ٹوکن باقی"],
@@ -2046,16 +2070,17 @@
           ["^(.+) \\((.+)\\)$", "@1 ($2)", "@1（$2）", "@1 ($2)", "@1 ($2)", "@1 ($2)", "@1 ($2)", "@1 ($2)", "@1 ($2)", "@1 ($2)"],
           ["^· (.+)$", "· $1", "· $1", "· $1", "· $1", "· $1", "· $1", "· $1", "· $1", "· $1"]
         ];
-        var I18N_EXACT = {};
-        I18N_ROWS.forEach(function (row) { I18N_EXACT[row[0]] = row; });
-        var I18N_COMPILED = I18N_PATTERNS.map(function (row) {
-          return { re: new RegExp(row[0]), row: row };
-        });
+          I18N_EXACT = {};
+          I18N_ROWS.forEach(function (row) { I18N_EXACT[row[0]] = row; });
+          I18N_COMPILED = I18N_PATTERNS.map(function (row) {
+            return { re: new RegExp(row[0]), row: row };
+          });
+        }
         function normalizeText(s) {
           return String(s).replace(/\s+/g, " ").trim();
         }
         function localizeDigits(s) {
-          var fmt = new Intl.NumberFormat(LOCALE, { useGrouping: false });
+          var fmt = nf(LOCALE, { useGrouping: false });
           return String(s).replace(/[0-9]/g, function (d) {
             return fmt.format(Number(d));
           });
@@ -2066,6 +2091,7 @@
         function tr(text) {
           var s = normalizeText(text);
           if (!s || currentLanguage === "es") return s;
+          ensureI18n();
           var col = languageInfo(currentLanguage).col;
           var exact = I18N_EXACT[s];
           if (exact) return exact[col];
@@ -2080,7 +2106,7 @@
               if (kind === "$") return tr(capture);
               if (kind === "@") return capture;
               if (kind === "~") return localizeDigits(capture);
-              return new Intl.NumberFormat(LOCALE).format(Number(capture));
+              return nf(LOCALE).format(Number(capture));
             });
             return out.replace(/ {2,}/g, " ").replace(/\s+$/, "");
           }
@@ -2194,8 +2220,11 @@
             meta.setAttribute("content", tr(
               "Copia pública de demostración del Medidor de uso de tokens, con datos de ejemplo."));
           }
+          if (info.code !== "es") startI18nObserver();
           if (i18nObserver) i18nObserver.disconnect();
-          translateSubtree(document.body);
+          /* En español y sin haber traducido nunca, la página ya está en
+             español: no hace falta recorrer todo el DOM. */
+          if (info.code !== "es" || I18N_EXACT) translateSubtree(document.body);
           if (promptLanguageHook) promptLanguageHook(info.code);
           if (i18nObserver) {
             i18nObserver.observe(document.body, {
@@ -2210,12 +2239,16 @@
         function currentTz() {
           return (typeof state !== "undefined" && state && state.timezone) || DEFAULT_TZ;
         }
+        var validTzCache = {};
         function validTimezone(value) {
           if (!value) return DEFAULT_TZ;
-          try {
-            new Intl.DateTimeFormat(LOCALE, { timeZone: value });
-            return value;
-          } catch (e) { return DEFAULT_TZ; }
+          if (validTzCache[value] == null) {
+            try {
+              dtf(LOCALE, { timeZone: value });
+              validTzCache[value] = true;
+            } catch (e) { validTzCache[value] = false; }
+          }
+          return validTzCache[value] ? value : DEFAULT_TZ;
         }
         function zonePhrase(tz) {
           if (tz === DEFAULT_TZ) return "hora de Madrid";
@@ -2225,9 +2258,20 @@
         function hoursPhrase(tz) {
           return tz === DEFAULT_TZ ? "Horas de Madrid" : "Horas en " + tz;
         }
+        var gmtOffsetCache = {};
         function gmtOffsetMinutes(tz, nowMs) {
+          /* Cacheado por zona y hora: el GMT solo cambia con el horario
+             de verano, y la lista completa de zonas lo pide cientos de
+             veces al calcularse (una sola vez, ver timezoneOptions). */
+          var cacheKey = tz + "|" + Math.floor(nowMs / 3600000);
+          if (gmtOffsetCache[cacheKey] != null) return gmtOffsetCache[cacheKey];
+          var result = computeGmtOffsetMinutes(tz, nowMs);
+          gmtOffsetCache[cacheKey] = result;
+          return result;
+        }
+        function computeGmtOffsetMinutes(tz, nowMs) {
           try {
-            var parts = new Intl.DateTimeFormat("en-GB", {
+            var parts = dtf("en-GB", {
               timeZone: tz, timeZoneName: "longOffset"
             }).formatToParts(new Date(nowMs));
             var part = parts.filter(function (x) { return x.type === "timeZoneName"; })[0];
@@ -2236,8 +2280,9 @@
             return (match[1] === "-" ? -1 : 1) * (Number(match[2]) * 60 + Number(match[3]));
           } catch (e) { return 0; }
         }
-        function timezoneLabel(tz, nowMs) {
-          var offset = gmtOffsetMinutes(tz, nowMs);
+        function timezoneLabel(tz, nowMs, knownOffset) {
+          var offset = knownOffset != null ? knownOffset
+            : gmtOffsetMinutes(tz, nowMs);
           var abs = Math.abs(offset);
           var hh = String(Math.floor(abs / 60)).padStart(2, "0");
           var mm = String(abs % 60).padStart(2, "0");
@@ -2252,8 +2297,9 @@
               if (!seen[v]) { seen[v] = true; values.push(v); }
             });
           return values.map(function (value) {
-            return { value: value, label: timezoneLabel(value, nowMs),
-              offset: gmtOffsetMinutes(value, nowMs) };
+            var offset = gmtOffsetMinutes(value, nowMs);
+            return { value: value,
+              label: timezoneLabel(value, nowMs, offset), offset: offset };
           }).sort(function (a, b) {
             return a.offset - b.offset || a.value.localeCompare(b.value);
           });
@@ -2262,7 +2308,7 @@
           var target = Date.UTC(year, month - 1, day, hour, minute);
           var utc = target;
           for (var i = 0; i < 3; i++) {
-            var parts = new Intl.DateTimeFormat("en-GB", {
+            var parts = dtf("en-GB", {
               timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit",
               hour: "2-digit", minute: "2-digit", hour12: false
             }).formatToParts(new Date(utc));
@@ -2284,7 +2330,7 @@
           var target = Date.UTC(year, month - 1, day, hour, minute);
           var utc = target;
           for (var i = 0; i < 3; i++) {
-            var parts = new Intl.DateTimeFormat("en-GB", {
+            var parts = dtf("en-GB", {
               timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit",
               hour: "2-digit", minute: "2-digit", hour12: false
             }).formatToParts(new Date(utc));
@@ -2299,7 +2345,7 @@
         }
         /* Fecha relativa al día del visitante, a una hora de pared de Madrid. */
         function madridDaysAhead(days, hour, minute) {
-          var parts = new Intl.DateTimeFormat("en-GB", {
+          var parts = dtf("en-GB", {
             timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit"
           }).formatToParts(new Date(now0 + days * DAY));
           var get = function (type) {
@@ -2309,27 +2355,27 @@
           return madridWallToUtc(get("year"), get("month"), get("day"), hour, minute);
         }
         function fmtDateTime(ms) {
-          return new Intl.DateTimeFormat(LOCALE, {
+          return dtf(LOCALE, {
             timeZone: currentTz(), weekday: "short", day: "numeric", month: "short",
             hour: "2-digit", minute: "2-digit"
           }).format(new Date(ms));
         }
         function fmtPct(pct) {
-          return new Intl.NumberFormat(LOCALE, {
+          return nf(LOCALE, {
             style: "percent",
             maximumFractionDigits: pct % 1 === 0 ? 0 : 1
           }).format(pct / 100);
         }
         function fmtNum(v) {
-          return new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 }).format(v);
+          return nf(LOCALE, { maximumFractionDigits: 1 }).format(v);
         }
         function dataTimeLabel(ms) {
           var dayKey = function (t) {
-            return new Intl.DateTimeFormat("en-CA", {
+            return dtf("en-CA", {
               timeZone: currentTz(), year: "numeric", month: "2-digit", day: "2-digit"
             }).format(new Date(t));
           };
-          var time = new Intl.DateTimeFormat(LOCALE, {
+          var time = dtf(LOCALE, {
             timeZone: currentTz(), hour: "2-digit", minute: "2-digit"
           }).format(new Date(ms));
           return dayKey(ms) === dayKey(Date.now())
@@ -2350,7 +2396,7 @@
         function nextAutoUpdate(autoTime, tzOverride) {
           var tz = tzOverride || currentTz();
           var bits = autoTime.split(":").map(Number);
-          var parts = new Intl.DateTimeFormat("en-GB", {
+          var parts = dtf("en-GB", {
             timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit"
           }).formatToParts(new Date());
           var get = function (type) {
@@ -2373,8 +2419,9 @@
         };
 
         /* Solo trabajos a petición/manual: todos los que se piden a mano,
-           no solo actualizaciones del medidor — también cambios en el
-           propio medidor, capturas, arreglos, subidas y lo demás. */
+           en el chat principal y en los paralelos, no solo actualizaciones
+           del medidor — también cambios en el propio medidor, capturas,
+           arreglos, subidas y lo demás. Ejemplos variados e inventados. */
         var manualRuns = [
           { at: now0 - 0.7 * HOUR, title: "Añadir el selector de idioma al medidor",
             desc: "Selector con los idiomas más hablados; se aplica al pulsar «Aceptar».",
@@ -2592,6 +2639,19 @@
         }
 
         function el(id) { return document.getElementById(id); }
+        /* Escrituras guardadas: si el texto o el HTML de una lista no han
+           cambiado, no se toca el DOM (sin repintado, sin perder foco ni
+           desplazamiento, y sin trabajo para el observador de idiomas). */
+        function setText(node, value) {
+          if (node && node.textContent !== value) node.textContent = value;
+        }
+        var listHtmlCache = {};
+        function setListHtml(id, html) {
+          if (listHtmlCache[id] === html) return false;
+          listHtmlCache[id] = html;
+          el(id).innerHTML = html;
+          return true;
+        }
         function esc(s) {
           return String(s).replace(/[&<>"']/g, function (c) {
             return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -2625,7 +2685,7 @@
         var CIRC = 2 * Math.PI * 52;
         var paceSummary = "";
         function fmtOne(v) {
-          return new Intl.NumberFormat(LOCALE, {
+          return nf(LOCALE, {
             minimumFractionDigits: 1, maximumFractionDigits: 1
           }).format(v);
         }
@@ -2685,8 +2745,8 @@
             var arc = el(arcId);
             arc.setAttribute("stroke-dasharray", String(CIRC));
             arc.setAttribute("stroke-dashoffset", String(CIRC * (1 - Math.min(100, Math.max(0, pct)) / 100)));
-            el(pctId).textContent = fmtPct(pct);
-            el(leftId).textContent = "queda " + fmtPct(Math.max(0, 100 - pct));
+            setText(el(pctId), fmtPct(pct));
+            setText(el(leftId), "queda " + fmtPct(Math.max(0, 100 - pct)));
             el(ringId).setAttribute("aria-label", name + ": " + fmtPct(pct) +
               " usado, queda " + fmtPct(Math.max(0, 100 - pct)));
           };
@@ -2694,22 +2754,22 @@
             usage.weeklyUsedPct, "Límite semanal");
           setRing("ring-extra-arc", "extra-pct", "extra-left", "ring-extra",
             usage.extraUsedPct, "Tokens adicionales");
-          el("balance-pill").textContent = "quedan " + fmtNum(usage.balanceMillions) + " millones de tokens";
-          el("reset-when").textContent = fmtDateTime(usage.resetAt);
-          el("reset-until").textContent = " · " + untilLabel(usage.resetAt);
+          setText(el("balance-pill"), "quedan " + fmtNum(usage.balanceMillions) + " millones de tokens");
+          setText(el("reset-when"), fmtDateTime(usage.resetAt));
+          setText(el("reset-until"), " · " + untilLabel(usage.resetAt));
           var progress = Math.min(1, Math.max(0, 1 - (usage.resetAt - Date.now()) / (7 * DAY)));
           el("week-fill").style.width = (progress * 100) + "%";
           el("week-bar").setAttribute("aria-valuenow", String(Math.round(progress * 100)));
           el("week-bar").setAttribute("aria-valuetext",
             fmtPct(progress * 100) + " de la semana transcurrido");
-          el("week-text").textContent = "Semana actual: " + fmtPct(progress * 100) + " transcurrido";
+          setText(el("week-text"), "Semana actual: " + fmtPct(progress * 100) + " transcurrido");
           renderPace(progress);
           Array.prototype.forEach.call(document.querySelectorAll(".data-time"), function (node) {
-            node.textContent = dataTimeLabel(usage.updatedAt);
+            setText(node, dataTimeLabel(usage.updatedAt));
           });
-          el("updated-line").textContent =
+          setText(el("updated-line"),
             "Última actualización: " + fmtDateTime(usage.updatedAt) +
-            " (" + zonePhrase(currentTz()) + ")";
+            " (" + zonePhrase(currentTz()) + ")");
         }
 
         var refreshing = false;
@@ -2760,12 +2820,14 @@
             var fade = box.parentElement.querySelector(".scroll-fade");
             if (count <= rows) {
               var hadFocus = document.activeElement === box;
-              box.classList.remove("scrollable");
-              box.style.maxHeight = "";
-              box.removeAttribute("tabindex");
-              box.removeAttribute("role");
-              box.removeAttribute("aria-label");
-              if (fade) fade.hidden = true;
+              if (box.classList.contains("scrollable")) {
+                box.classList.remove("scrollable");
+              }
+              if (box.style.maxHeight) box.style.maxHeight = "";
+              if (box.hasAttribute("tabindex")) box.removeAttribute("tabindex");
+              if (box.hasAttribute("role")) box.removeAttribute("role");
+              if (box.hasAttribute("aria-label")) box.removeAttribute("aria-label");
+              if (fade && !fade.hidden) fade.hidden = true;
               if (hadFocus) {
                 var head = box.closest("section.panel") &&
                   box.closest("section.panel").querySelector("[data-toggle]");
@@ -2776,21 +2838,35 @@
               }
               return;
             }
-            box.classList.add("scrollable");
-            box.setAttribute("tabindex", "0");
-            box.setAttribute("role", "group");
-            box.setAttribute("aria-label", "Lista desplazable: " +
+            if (!box.classList.contains("scrollable")) {
+              box.classList.add("scrollable");
+            }
+            if (box.getAttribute("tabindex") !== "0") {
+              box.setAttribute("tabindex", "0");
+            }
+            if (box.getAttribute("role") !== "group") {
+              box.setAttribute("role", "group");
+            }
+            var scrollLabel = "Lista desplazable: " +
               box.getAttribute("data-label") + ". Se muestran " + rows +
-              " elementos; desplázate para ver el resto.");
+              " elementos; desplázate para ver el resto.";
+            if (box.getAttribute("aria-label") !== scrollLabel) {
+              box.setAttribute("aria-label", scrollLabel);
+            }
             var items = box.querySelectorAll("li");
             var last = items[Math.min(rows, items.length) - 1];
             if (last) {
               var height = box.scrollTop + last.getBoundingClientRect().bottom -
                 box.getBoundingClientRect().top;
-              if (height > 0) box.style.maxHeight = height + "px";
+              var maxH = height > 0 ? height + "px" : "";
+              if (maxH && box.style.maxHeight !== maxH) {
+                box.style.maxHeight = maxH;
+              }
             }
             if (fade) {
-              fade.hidden = !(box.scrollHeight - box.scrollTop - box.clientHeight > 4);
+              var fadeHidden =
+                !(box.scrollHeight - box.scrollTop - box.clientHeight > 4);
+              if (fade.hidden !== fadeHidden) fade.hidden = fadeHidden;
             }
           });
         }
@@ -2798,14 +2874,27 @@
           box.addEventListener("scroll", function () {
             var fade = box.parentElement.querySelector(".scroll-fade");
             if (fade) {
-              fade.hidden = !(box.scrollHeight - box.scrollTop - box.clientHeight > 4);
+              var fadeHidden =
+                !(box.scrollHeight - box.scrollTop - box.clientHeight > 4);
+              if (fade.hidden !== fadeHidden) fade.hidden = fadeHidden;
             }
           });
           if (window.ResizeObserver && box.firstElementChild) {
-            new ResizeObserver(function () { measureScrolls(); }).observe(box.firstElementChild);
+            new ResizeObserver(scheduleMeasureScrolls).observe(box.firstElementChild);
           }
         });
-        window.addEventListener("resize", measureScrolls);
+        /* Medir coalescido: varios avisos seguidos (resize, observadores)
+           se juntan en una sola medición por fotograma. */
+        var measureQueued = false;
+        function scheduleMeasureScrolls() {
+          if (measureQueued) return;
+          measureQueued = true;
+          window.requestAnimationFrame(function () {
+            measureQueued = false;
+            measureScrolls();
+          });
+        }
+        window.addEventListener("resize", scheduleMeasureScrolls);
         if (window.matchMedia("(min-width: 1024px)").addEventListener) {
           window.matchMedia("(min-width: 1024px)").addEventListener("change", measureScrolls);
         }
@@ -2822,21 +2911,21 @@
           }).join("");
         }
         function renderRuns() {
-          el("manual-list").innerHTML = runRows(manualRuns);
-          el("scheduled-list").innerHTML = runRows(scheduledRuns);
-          el("summary-ejecuciones").textContent =
-            manualRuns.length + " trabajos a petición · último: " + manualRuns[0].title;
-          el("summary-programadas").textContent =
-            scheduledRuns.length + " ejecuciones automáticas · limpieza de caché a las " + state.autoTime;
+          setListHtml("manual-list", runRows(manualRuns));
+          setListHtml("scheduled-list", runRows(scheduledRuns));
+          setText(el("summary-ejecuciones"),
+            manualRuns.length + " trabajos a petición · último: " + manualRuns[0].title);
+          setText(el("summary-programadas"),
+            scheduledRuns.length + " ejecuciones automáticas · limpieza de caché a las " + state.autoTime);
           Array.prototype.forEach.call(document.querySelectorAll(".hours-phrase"), function (node) {
-            node.textContent = hoursPhrase(currentTz());
+            setText(node, hoursPhrase(currentTz()));
           });
           measureScrolls();
         }
 
         /* ---------- Clasificación ---------- */
         function renderRanking() {
-          el("ranking-list").innerHTML = ranking.map(function (item, i) {
+          setListHtml("ranking-list", ranking.map(function (item, i) {
             return '<li class="rank-row"><span class="rank-pos tnum" aria-hidden="true">' + (i + 1) + "</span>" +
               '<div class="rank-body"><p class="title">' + esc(item.title) + "</p>" +
               '<p class="freq tnum">' + esc(item.freq) + " · ≈ " + fmtPct(item.share) +
@@ -2844,15 +2933,15 @@
               '<p class="detail"><span class="k">Base del cálculo:</span> ' + esc(item.basis) + "</p>" +
               '<p class="detail"><span class="k teal">Para reducirlo:</span> ' + esc(item.suggestion) +
               "</p></div></li>";
-          }).join("");
-          el("summary-clasificacion").textContent =
-            "1.º " + ranking[0].title + " · " + ranking[0].freq;
+          }).join(""));
+          setText(el("summary-clasificacion"),
+            "1.º " + ranking[0].title + " · " + ranking[0].freq);
           measureScrolls();
         }
 
         /* ---------- Tareas únicas ---------- */
         function renderOneoff() {
-          el("oneoff-list").innerHTML = oneoffTasks.map(function (t) {
+          var oneoffChanged = setListHtml("oneoff-list", oneoffTasks.map(function (t) {
             var action = state.cancelled[t.id]
               ? '<span class="sent-pill js-focus" tabindex="-1" data-sent-cancel="' + t.id +
                 '">Solicitud enviada</span>'
@@ -2862,8 +2951,8 @@
               '</p><p class="when tnum">' + esc(fmtDateTime(t.at)) +
               " (" + esc(zonePhrase(currentTz())) + ")</p></div>" +
               action + "</li>";
-          }).join("");
-          Array.prototype.forEach.call(
+          }).join(""));
+          if (oneoffChanged) Array.prototype.forEach.call(
             el("oneoff-list").querySelectorAll("[data-cancel]"), function (btn) {
               btn.addEventListener("click", function () {
                 var id = btn.getAttribute("data-cancel");
@@ -2878,10 +2967,10 @@
               });
             });
           var pending = oneoffTasks.filter(function (t) { return !state.cancelled[t.id]; });
-          el("summary-unicas").textContent = pending.length
+          setText(el("summary-unicas"), pending.length
             ? pending.length + (pending.length === 1 ? " tarea" : " tareas") +
               " · próxima: " + fmtDateTime(pending[0].at)
-            : "Sin tareas pendientes";
+            : "Sin tareas pendientes");
           measureScrolls();
         }
 
@@ -2919,7 +3008,7 @@
           }).sort(function (a, b) { return b.detectedAt - a.detectedAt; });
         }
         function fmtIncompatibleDate(ms) {
-          return new Intl.DateTimeFormat(LOCALE, {
+          return dtf(LOCALE, {
             timeZone: currentTz(), weekday: "long", day: "numeric",
             month: "long", year: "numeric", hour: "2-digit", minute: "2-digit"
           }).format(new Date(ms));
@@ -2953,13 +3042,14 @@
           /* Conservar el desplazamiento interno si el historial está
              abierto y se vuelve a pintar (cada minuto, al actualizar). */
           var historyScroll = el("incompatible-history-scroll").scrollTop;
-          el("incompatible-history-list").innerHTML = html;
-          el("incompatible-history-scroll").scrollTop = historyScroll;
+          if (setListHtml("incompatible-history-list", html)) {
+            el("incompatible-history-scroll").scrollTop = historyScroll;
+          }
           el("incompatible-history-scroll")
             .setAttribute("data-count", String(history.length));
           el("incompatible-history-empty").hidden = history.length > 0;
-          el("incompatible-history-count").textContent = String(history.length);
-          el("print-incompatible-history-list").innerHTML = html;
+          setText(el("incompatible-history-count"), String(history.length));
+          setListHtml("print-incompatible-history-list", html);
           el("print-incompatible-history-empty").hidden = history.length > 0;
           return history;
         }
@@ -3056,18 +3146,18 @@
           /* Conservar el desplazamiento interno si el menú está abierto
              y se vuelve a pintar (cada minuto, al actualizar). */
           var recoverScroll = el("recover-scroll").scrollTop;
-          el("recover-list").innerHTML = deleted.map(function (c) {
+          var recoverChanged = setListHtml("recover-list", deleted.map(function (c) {
             return recoverRow(c, false);
-          }).join("");
-          el("recover-scroll").scrollTop = recoverScroll;
+          }).join(""));
+          if (recoverChanged) el("recover-scroll").scrollTop = recoverScroll;
           el("recover-scroll").setAttribute("data-count", String(deleted.length));
           el("recover-empty").hidden = deleted.length > 0;
-          el("recover-count").textContent = String(deleted.length);
-          el("print-recover-list").innerHTML = deleted.map(function (c) {
+          setText(el("recover-count"), String(deleted.length));
+          setListHtml("print-recover-list", deleted.map(function (c) {
             return recoverRow(c, true);
-          }).join("");
+          }).join(""));
           el("print-recover-empty").hidden = deleted.length > 0;
-          Array.prototype.forEach.call(
+          if (recoverChanged) Array.prototype.forEach.call(
             el("recover-list").querySelectorAll("[data-recover-script]"), function (btn) {
               btn.addEventListener("click", function () {
                 var id = btn.getAttribute("data-recover-script");
@@ -3111,11 +3201,12 @@
           var history = renderIncompatibleHistory();
           renderDeletedScripts();
           scheduleIncompatibleMove(recent);
-          el("candidates-list").innerHTML = cand.map(candidateRow).join("");
+          var candChanged = setListHtml("candidates-list",
+            cand.map(candidateRow).join(""));
           el("incompatible-block").hidden = recent.length === 0;
-          el("incompatible-list").innerHTML = recent.map(candidateRow).join("");
+          setListHtml("incompatible-list", recent.map(candidateRow).join(""));
           el("candidates-scroll").setAttribute("data-count", String(cand.length + recent.length));
-          Array.prototype.forEach.call(
+          if (candChanged) Array.prototype.forEach.call(
             el("candidates-list").querySelectorAll("[data-request]"), function (btn) {
               btn.addEventListener("click", function () {
                 var id = btn.getAttribute("data-request");
@@ -3129,15 +3220,16 @@
                   (cand ? cand.title : id) + "». Se implementará en la siguiente comprobación.");
               });
             });
-          el("summary-candidatos").textContent =
+          setText(el("summary-candidatos"),
             cand.length + (cand.length === 1 ? " candidato" : " candidatos") + " · " +
             recent.length + (recent.length === 1
               ? " incompatible reciente" : " incompatibles recientes") + " · " +
-            history.length + " en el historial";
-          el("scripts-list").innerHTML = impl.map(scriptRow).join("");
+            history.length + " en el historial");
+          var scriptsChanged = setListHtml("scripts-list",
+            impl.map(scriptRow).join(""));
           el("scripts-scroll").setAttribute("data-count", String(impl.length));
           el("scripts-empty").hidden = impl.length > 0;
-          Array.prototype.forEach.call(
+          if (scriptsChanged) Array.prototype.forEach.call(
             el("scripts-list").querySelectorAll("[data-delete-script]"), function (btn) {
               btn.addEventListener("click", function () {
                 var id = btn.getAttribute("data-delete-script");
@@ -3172,14 +3264,14 @@
               });
             });
           var deletedCount = deletedScripts().length;
-          el("summary-scripts").textContent = (impl.length
+          setText(el("summary-scripts"), (impl.length
             ? impl.length + (impl.length === 1 ? " script" : " scripts") +
               " · 0 tokens del agente"
             : "Sin scripts implementados") +
             (deletedCount
               ? " · " + deletedCount + (deletedCount === 1
                   ? " eliminado recuperable" : " eliminados recuperables")
-              : "");
+              : ""));
           measureScrolls();
         }
 
@@ -3188,8 +3280,17 @@
            paneles y valores de ejemplo (también los ocultos o plegados
            en pantalla), para guardarlo o imprimirlo. La vista de
            impresión del navegador (@media print) muestra lo mismo. */
+        /* Contexto de medición del PDF, creado una vez y precargado al
+           abrir la configuración (ver preloadConfigAssets). */
+        var pdfMeasureCtx = null;
+        function reportMeasureCtx() {
+          if (!pdfMeasureCtx) {
+            pdfMeasureCtx = document.createElement("canvas").getContext("2d");
+          }
+          return pdfMeasureCtx;
+        }
         function fmtFull(ms) {
-          return new Intl.DateTimeFormat(LOCALE, {
+          return dtf(LOCALE, {
             timeZone: currentTz(), weekday: "long", day: "numeric",
             month: "long", year: "numeric", hour: "2-digit", minute: "2-digit"
           }).format(new Date(ms));
@@ -3235,7 +3336,7 @@
            lee bien impreso en blanco y negro. */
         function buildReportPdf() {
           var W = 595.28, H = 841.89, M = 42, CW = W - 2 * M, BOTTOM = 54;
-          var ctx = document.createElement("canvas").getContext("2d");
+          var ctx = reportMeasureCtx();
           function tw(text, size, bold) {
             text = tr(text);
             if (ctx) {
@@ -3506,7 +3607,8 @@
               heading(TITLES[panel], list.length + " registros",
                 panel === "ejecuciones" ? "pink" : "teal");
               note(panel === "ejecuciones"
-                ? "Todos los trabajos que pides a mano —cambios en el medidor, " +
+                ? "Todos los trabajos que pides a mano, tanto en el chat principal " +
+                  "como en los chats paralelos —cambios en el medidor, " +
                   "capturas, arreglos, subidas y lo demás—, como un registro. " +
                   "Los tokens por " +
                   "tarea son una estimación orientativa: no hay un conteo exacto."
@@ -3975,7 +4077,7 @@
         }
         function renderConfig(forceTime) {
           var c = cfg();
-          var next = new Intl.DateTimeFormat(LOCALE, {
+          var next = dtf(LOCALE, {
             timeZone: c.timezone, weekday: "short", day: "numeric", month: "short",
             hour: "2-digit", minute: "2-digit"
           }).format(new Date(nextAutoUpdate(c.autoTime, c.timezone)));
@@ -3984,31 +4086,31 @@
           var themeValue = THEME_NAMES[c.theme] ? c.theme : "original";
           el("theme-select").value = themeValue;
           el("language-select").value = languageInfo(c.language).code;
-          el("theme-preview-desc").textContent = THEME_PREVIEW[themeValue].desc;
+          setText(el("theme-preview-desc"), THEME_PREVIEW[themeValue].desc);
           THEME_PREVIEW[themeValue].sw.forEach(function (color, i) {
             el("theme-sw-" + (i + 1)).style.background = color;
           });
-          el("auto-desc").textContent = c.autoEnabled
+          setText(el("auto-desc"), c.autoEnabled
             ? "El medidor se actualiza una vez al día a la hora elegida."
-            : "Desactivada: el medidor solo se actualiza al pulsar «Actualizar ahora».";
-          el("cleanup-desc").textContent = !c.autoEnabled
+            : "Desactivada: el medidor solo se actualiza al pulsar «Actualizar ahora».");
+          setText(el("cleanup-desc"), !c.autoEnabled
             ? "En pausa: sin actualización automática no hay limpieza; en manual no se limpia."
             : c.cleanupEnabled
               ? "Un script borra la caché y los temporales antiguos a la hora de la actualización."
-              : "Desactivada: no se borrará la caché en la actualización automática.";
+              : "Desactivada: no se borrará la caché en la actualización automática.");
           /* No pisar lo que la persona está escribiendo en la hora (ni un
              valor vacío/inválido pendiente de corregir) salvo al abrir/cerrar. */
           if (forceTime || el("config-modal").hidden) el("auto-time").value = c.autoTime;
-          el("tz-label").textContent = timezoneLabel(c.timezone, Date.now());
-          el("next-auto").textContent = c.autoEnabled
+          setText(el("tz-label"), timezoneLabel(c.timezone, Date.now()));
+          setText(el("next-auto"), c.autoEnabled
             ? "Próxima actualización automática: " + next + " (" + zonePhrase(c.timezone) + ")"
-            : "Actualización automática desactivada: solo se actualiza con «Actualizar ahora».";
-          el("next-cleanup").textContent = !c.cleanupEnabled
+            : "Actualización automática desactivada: solo se actualiza con «Actualizar ahora».");
+          setText(el("next-cleanup"), !c.cleanupEnabled
             ? "No se hará la limpieza hasta que actives este interruptor."
             : !c.autoEnabled
               ? "No se hará la limpieza hasta que actives la actualización automática."
               : "Próxima limpieza de caché: " + next + " (" + zonePhrase(c.timezone) +
-                "), junto con la actualización automática.";
+                "), junto con la actualización automática.");
         }
         function ensureDraft() {
           if (!configDraft) {
@@ -4148,7 +4250,33 @@
         el("recover-modal").addEventListener("click", function (event) {
           if (event.target === this) closeRecoverScripts();
         });
+        /* Al abrir la configuración se precarga, en tiempo ocioso, lo que
+           luego puede hacer falta dentro del menú: el avatar decodificado,
+           el contexto de medición del informe PDF y la lista completa de
+           zonas horarias (calculada una sola vez y cacheada), para que
+           abrir el seleccionable o generar el informe sea inmediato. */
+        var configAssetsPreloaded = false;
+        function preloadConfigAssets() {
+          if (configAssetsPreloaded) return;
+          configAssetsPreloaded = true;
+          var warm = function () {
+            var avatar = document.querySelector(".muse-avatar");
+            if (avatar && avatar.decode) {
+              avatar.decode().catch(function () {});
+            }
+            reportMeasureCtx();
+            if (!tzOptionsCache) {
+              tzOptionsCache = timezoneOptions(cfg().timezone, Date.now());
+            }
+          };
+          if (window.requestIdleCallback) {
+            window.requestIdleCallback(warm, { timeout: 800 });
+          } else {
+            window.setTimeout(warm, 0);
+          }
+        }
         function openConfig() {
+          preloadConfigAssets();
           ensureDraft();
           configReturnFocus = document.activeElement;
           validateTime(false);
@@ -4329,10 +4457,15 @@
             el("tz-search").removeAttribute("aria-activedescendant");
             return;
           }
-          tzActiveIndex = Math.max(0, Math.min(index, options.length - 1));
-          Array.prototype.forEach.call(options, function (opt, i) {
-            opt.classList.toggle("tz-active", i === tzActiveIndex);
-          });
+          var nextIndex = Math.max(0, Math.min(index, options.length - 1));
+          if (tzActiveIndex >= 0 && options[tzActiveIndex] &&
+              tzActiveIndex !== nextIndex) {
+            options[tzActiveIndex].classList.remove("tz-active");
+          }
+          tzActiveIndex = nextIndex;
+          if (!options[tzActiveIndex].classList.contains("tz-active")) {
+            options[tzActiveIndex].classList.add("tz-active");
+          }
           var active = options[tzActiveIndex];
           el("tz-search").setAttribute("aria-activedescendant", active.id);
           if (scroll !== false) {
@@ -4353,21 +4486,15 @@
             : tzOptionsCache;
           el("tz-list").innerHTML = tzFiltered.length === 0
             ? '<p class="tz-empty">Ninguna zona coincide con «' + esc(el("tz-search").value.trim()) + "».</p>"
-            : tzFiltered.map(function (o) {
+            : tzFiltered.map(function (o, i) {
                 return '<div class="tz-option tnum" role="option" tabindex="-1" id="' +
                   tzOptionId(o.value) + '" data-tz="' + esc(o.value) +
+                  '" data-index="' + i +
                   '" aria-selected="' + String(o.value === cfg().timezone) + '">' +
                   esc(o.label) + "</div>";
               }).join("");
-          Array.prototype.forEach.call(el("tz-list").querySelectorAll("[data-tz]"),
-            function (opt, i) {
-              opt.addEventListener("click", function () {
-                selectTz(opt.getAttribute("data-tz"));
-              });
-              opt.addEventListener("mousemove", function () {
-                if (tzActiveIndex !== i) setTzActive(i, false);
-              });
-            });
+          /* Sin cientos de oyentes por opción: dos delegados en la lista
+             (abajo) sirven para todas, también al filtrar al teclear. */
           var startIndex = 0;
           if (preferSelected) {
             var sel = tzFiltered.map(function (o) { return o.value; })
@@ -4380,6 +4507,16 @@
             : tzFiltered.length + (tzFiltered.length === 1
                 ? " zona horaria coincide." : " zonas horarias coinciden.");
         }
+        el("tz-list").addEventListener("click", function (event) {
+          var opt = event.target.closest ? event.target.closest("[data-tz]") : null;
+          if (opt) selectTz(opt.getAttribute("data-tz"));
+        });
+        el("tz-list").addEventListener("mousemove", function (event) {
+          var opt = event.target.closest ? event.target.closest("[data-tz]") : null;
+          if (!opt) return;
+          var i = Number(opt.getAttribute("data-index"));
+          if (tzActiveIndex !== i) setTzActive(i, false);
+        });
         function selectTz(value) {
           ensureDraft().timezone = validTimezone(value);
           closeTz();
@@ -4627,7 +4764,7 @@
           "",
           "1. «Uso de Muse», siempre desplegado, con un iconito pequeño y que se aprecie bien junto al título con el avatar de mi Muse (el de mi asistente, con el nombre que yo le haya puesto; no copies el avatar genérico de la demo). Dos anillos, uno con el porcentaje usado de mi límite semanal y otro con el de mis tokens adicionales, indicando cuánto queda de cada uno, el saldo de tokens adicionales y cuándo se reinicia el límite semanal (con cuánto falta y una barra de progreso de la semana). El botón «Actualizar ahora» va centrado entre los dos anillos en la versión de escritorio, un poco más abajo de las etiquetas de cuánto queda, y en el móvil centrado debajo del aviso del saldo de tokens, un pelín más grande. Dentro de este mismo panel va también una tarjeta «Ritmo de consumo y proyección»: en la versión de escritorio a la derecha de los dos anillos, ocupando el hueco libre del panel y desplazada unos 1 cm a la izquierda, más pegada a los anillos, y en el móvil abajo, dentro del panel, debajo del botón «Actualizar ahora». Muestra el ritmo de consumo del límite semanal en % al día de media según el tiempo transcurrido de la semana y una proyección lineal hasta el reinicio: el % estimado al reinicio si a ese ritmo no se agota el límite, o cuándo se agotaría si se llegaría al 100 % antes del reinicio, aclarando que es una estimación lineal y que si el ritmo cambia, la proyección también; al principio de la semana, cuando aún no hay datos suficientes, dilo en lugar de mostrar un ritmo engañoso. Al actualizar, además de consultar el uso, comprueba también las solicitudes pendientes de cancelación y de conversión a script.",
           "",
-          "2. «Últimas ejecuciones»: todos los trabajos que te pido a mano, no solo las actualizaciones manuales del medidor: también los cambios en el propio medidor, las capturas de pantalla, los arreglos, las subidas o publicaciones y cualquier otro trabajo que te pida, como un registro con fecha, hora, descripción breve y una estimación orientativa de tokens por tarea, aclarando que no hay un conteo exacto por tarea. Anota cada trabajo a petición en este registro cuando lo hagas, para que no falte ninguno. Se ven 3 elementos en escritorio y 2 en el móvil, y el resto se alcanza con un desplazamiento interno discreto; si hay ese número o menos, la lista tiene su altura natural, sin desplazamiento interno.",
+          "2. «Últimas ejecuciones»: todos los trabajos que te pido a mano, tanto en el chat principal como en los chats paralelos, no solo las actualizaciones manuales del medidor: también los cambios en el propio medidor, las capturas de pantalla, los arreglos, las subidas o publicaciones y cualquier otro trabajo que te pida, como un registro con fecha, hora, descripción breve y una estimación orientativa de tokens por tarea, aclarando que no hay un conteo exacto por tarea. Anota cada trabajo a petición en este registro cuando lo hagas, venga del chat principal o de un chat paralelo, para que no falte ninguno. Se ven 3 elementos en escritorio y 2 en el móvil, y el resto se alcanza con un desplazamiento interno discreto; si hay ese número o menos, la lista tiene su altura natural, sin desplazamiento interno.",
           "",
           "3. «Ejecuciones programadas»: solo las tareas automáticas y los detectores. Esta sección y la anterior deben estar siempre separadas y no mezclarse nunca: ningún trabajo a petición en la de programadas y ninguna tarea automática en la de últimas ejecuciones (en escritorio van lado a lado, cada una en su columna). Las comprobaciones hechas solo por script deben marcarse como 0 tokens. También aquí se ven 3 elementos en escritorio y 2 en el móvil, con desplazamiento interno para el resto.",
           "",
@@ -4724,7 +4861,6 @@
         renderOpen();
         renderLayout();
         applyLanguage(state.language);
-        startI18nObserver();
         measureScrolls();
         window.setTimeout(measureScrolls, 60);
         /* Cada minuto: uso y configuración, y candidatos (para que el
